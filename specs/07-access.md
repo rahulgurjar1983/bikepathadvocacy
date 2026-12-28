@@ -13,7 +13,7 @@ Find the places and the homes. For each place, measure how far each home is by a
 
 | Type | OpenStreetMap tags |
 |------|--------------------|
-| `school` | `amenity=school`, only when it is a primary or secondary school (owner, 28 December 2026). A preschool, university building, office, shelter or unnamed ground with this tag is left out. One school with two mapped sites of the same name counts once. The state school lists settle a doubt. This filter runs when the region lists the `au_schools_aged_care` adapter (FR-10.7), and every NSW council region lists it. A region without that adapter keeps each `amenity=school` place, so the older FR-7.1 cases stand as they are. |
+| `school` | `amenity=school`, only when it is a primary or secondary school (owner, 28 December 2026). A preschool, university building, office, shelter or unnamed ground with this tag is left out. One school with two mapped sites of the same name counts once. The state school lists settle a doubt. The lists sit in git as `references/nsw-schools.csv`, with source URL, licence, credit line, date and hash in a sidecar, so no snapshot or region file changes. The run applies this filter to the places it reads when the region file has `subdivision: AU-NSW`. `bikeplan.access.places(snapshot)` by itself, and a region elsewhere, keep each `amenity=school` place, so the older FR-7.1 cases stand as they are. |
 | `college` | `amenity=college` |
 | `university` | `amenity=university` |
 | `aged_care` | `amenity=nursing_home`; `amenity=social_facility` with `social_facility` of `nursing_home` or `assisted_living`, or with `social_facility:for=senior` |
@@ -47,7 +47,7 @@ Tests use small graphs whose distances can be checked by hand.
 
 | Spec ID | What the tests show |
 |---------|---------------------|
-| FR-7.1 | Each tag case maps to its type; a way uses its centre; duplicates count once. With the school lists on, a preschool, a university building and an unnamed ground are left out, and two sites of one school count once. With the adapter listed and its file missing, the run fails and names the file |
+| FR-7.1 | Each tag case maps to its type; a way uses its centre; duplicates count once. In a run for an NSW region, a preschool, a university building and an unnamed ground are left out, and two sites of one school count once. With the list file missing, that run fails and names the file |
 | FR-7.2 | Ten shops in a row 100 m apart make one centre; nine do not; a 200 m gap splits a cluster; the order is stable |
 | FR-7.3 | A point 250 m away snaps; one 350 m away is listed |
 | FR-7.4 | A unit of 120 people over 3 residential nodes gives 40 each; the two fallbacks work; a unit outside the boundary is left out |
