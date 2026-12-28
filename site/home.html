@@ -50,12 +50,14 @@ select{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:1px solid
 .bar{height:22px;background:var(--land);border-radius:4px;position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--plan)}.bar i+i{background:var(--now)}
 .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#size table{width:100%;border-collapse:collapse;margin:10px 0 20px}#size th,#size td{text-align:left;padding:13px 16px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;font-weight:400}#size thead th{color:var(--soft);font-size:15px}#size tbody th{font-weight:650}#size td:last-child{width:22%}#size b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.mini{display:block;height:8px;margin-top:5px;background:var(--land);border-radius:4px;overflow:hidden}.mini i{display:block;height:100%;background:var(--plan)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
 textarea{font:inherit;font-size:16px;width:100%;height:270px;padding:14px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:10px;resize:vertical}
 ul{padding-left:1.1em;margin:0}li{margin-bottom:8px}
 footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d);color:#dfe5f0;font-size:15px}footer p{max-width:90ch;margin:0 0 6px}footer a{color:#a9c5ff}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.map{min-height:min(420px,60vh)}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .bar{grid-row:2;grid-column:1/-1}}
+@media(max-width:600px){#size thead{display:none}#size tr{display:block;padding:14px 0;border-bottom:1px solid var(--line)}#size th,#size td,#size td:last-child{display:block;width:auto;border:0;padding:2px 0}#size td::before{content:attr(data-l) ": ";color:var(--soft)}.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .bar{grid-row:2;grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -76,6 +78,12 @@ footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d
   </div>
 </section>
 
+<section class="band" id="size" hidden><div class="in">
+  <h2 id="size-h"></h2>
+  <table><thead><tr><th scope="col">What changes</th><th scope="col">Today</th><th scope="col">Full plan</th><th scope="col">Share</th></tr></thead><tbody id="size-t"></tbody></table>
+  <p class="note">The changes are not spread evenly. A small share across the council can still be most of the parking on one street, so check the street map. The totals for parking, lanes and streets are estimates from open map data. Nobody counted them on site. Streets include laneways and car park lanes.</p>
+  <p class="note">The cost is paid once and would be spread over several years. Spending is for one year. Council would not pay for all of it, because some of these roads belong to the state. Spending figures: <a href="https://www.olg.nsw.gov.au/public/your-council-data-and-reports">NSW Office of Local Government</a> and <a href="https://www.budget.nsw.gov.au/">NSW Budget 2026–27</a>.</p>
+</div></section>
 <section class="band"><div class="in">
   <h2 id="list-h"></h2>
   <p>Each bar is the share of short trips between schools, stations and town centres that pass the all-ages test on the planned routes. Green is today. Blue is the full plan.</p>
@@ -123,8 +131,18 @@ footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d
 <script>
 {
 const C=/*COUNCILS*/[];
+const NSW=/*STATE*/null;
 const $=id=>document.getElementById(id),ready=C.filter(c=>c.plan),NS="http://www.w3.org/2000/svg",n=x=>Math.round(x).toLocaleString("en-AU");
 const money=s=>s.high===0?"$0":"$"+Math.floor(s.low)+"–"+Math.ceil(s.high)+"m";
+const share=x=>x===0?"0%":x<.01?"under 0.01%":x<.1?x.toFixed(2)+"%":x<10?x.toFixed(1)+"%":Math.round(x)+"%";
+const round=x=>n(Math.round(x/100)*100);
+const part=(a,b)=>b?share(a/b*100):"";
+const range=(s,total)=>{
+  const low=Math.floor(s.low)*1e6/total,high=Math.ceil(s.high)*1e6/total;
+  if(high>1)return low.toFixed(1)+"–"+high.toFixed(1)+" times";
+  const a=share(low*100),b=share(high*100);
+  return b.startsWith("under")||a===b?b:a.startsWith("under")?"up to "+b:a.replace("%","")+"–"+b;
+};
 const K=Math.cos(33.85*Math.PI/180),px=([x,y])=>((x-151)*K*1000).toFixed(1)+" "+((-y-33.85)*1000).toFixed(1);
 const shapes=new Map();
 for(const c of [...C.filter(c=>!c.plan),...ready]){
@@ -150,10 +168,25 @@ for(const [label,items] of [["Plan ready",ready],["Not built yet",C.filter(c=>!c
 function letter(c){
   const s=c.plan&&c.plan.stages.full;
   return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops, at any age.\n\n"+
-   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces, and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
+   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces"+(c.plan.parking?" ("+part(s.park,c.plan.parking)+" of the total)":"")+", and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
    "\n\nThe street that matters most to me is: \n\nThank you.";
 }
 let written="";
+function size(c){
+  const s=c.plan&&c.plan.stages.full,b=c.plan&&c.plan.base;
+  $("size").hidden=!s;if(!s)return;
+  $("size-h").textContent="How big is the change in "+c.name+"?";
+  const km=x=>x>0&&x<.1?n(x*1000)+" m":(x<10?x.toFixed(1):n(x))+" km",rows=[];
+  if(c.plan.parking)rows.push(["Street parking","about "+round(c.plan.parking)+" spaces",n(s.park)+" spaces removed",part(s.park,c.plan.parking),s.park/c.plan.parking]);
+  if(b){
+    rows.push(["Traffic lanes","about "+km(b.lane_km)+" of lane",km(s.lane)+" of lane removed",part(s.lane,b.lane_km),s.lane/b.lane_km]);
+    rows.push(["Streets set to "+b.target_kmh+" km/h","about "+km(b.street_km)+" of street, "+km(b.slow_km)+" at "+b.target_kmh+" km/h or less",km(s.slow)+" of street slowed",part(s.slow,b.street_km),s.slow/b.street_km]);
+  }
+  rows.push(["Cost against council spending","$"+n(c.money.total/1e6)+"m in "+c.money.year,money(s)+", once",range(s,c.money.total),s.high*1e6/c.money.total]);
+  rows.push(["Cost against council roads spending","$"+n(c.money.roads/1e6)+"m in "+c.money.year,money(s)+", once",range(s,c.money.roads),s.high*1e6/c.money.roads]);
+  rows.push(["Cost against state spending","$"+n(NSW.total/1e9)+" billion in "+NSW.year,money(s)+", once",range(s,NSW.total),s.high*1e6/NSW.total]);
+  $("size-t").innerHTML=rows.map(([a,t,p,x,w])=>`<tr><th scope="row">${a}</th><td data-l="Today">${t}</td><td data-l="Full plan">${p}</td><td data-l="Share"><b>${x}</b><span class="mini" aria-hidden="true"><i style="width:${Math.min(100,w*100)}%"></i></span></td></tr>`).join("");
+}
 function show(id,keep){
   const c=C.find(c=>c.id===id);if(!c)return;
   for(const [k,p] of shapes)p.classList.toggle("on",k===id);
@@ -164,11 +197,12 @@ function show(id,keep){
   const gain=(k,name)=>t[k]?`<b>${s.today.safe[k]||0} → ${s.full.safe[k]||0}</b><span>of ${t[k]} ${t[k]===1?name.slice(0,-1):name} with an all-ages route</span>`:"";
   $("card").innerHTML=s?`<h2>${c.name}</h2>
    <div class="big">${gain('school','schools')}${gain('station','stations')}
-   <b class="cost">${n(s.full.park)}</b><span>street parking spaces change</span>
-   <b class="cost">${money(s.full)}</b><span>rough cost of the full plan</span></div>
+   <b class="cost">${n(s.full.park)}</b><span>street parking spaces change${c.plan.parking?`, out of about ${round(c.plan.parking)} (${part(s.full.park,c.plan.parking)})`:""}</span>
+   <b class="cost">${money(s.full)}</b><span>rough cost of the full plan, equal to ${range(s.full,c.money.total)} of one year of council spending</span></div>
    ${s.full.score<50?`<p>Even the full plan leaves ${n(100-s.full.score)}% of short trips short of the all-ages test here. This council needs more than this plan.</p>`:""}<div class="acts"><a class="go" href="${c.slug}/index.html">Read the report</a>${c.map?`<a class="go" style="background:none;color:inherit" href="${c.slug}/map.html">Open the street map</a>`:""}</div>
    <p class="note" style="margin-top:14px">Five-minute read. Map data from ${c.plan.date}.${s.full.missing?" The cost leaves out "+n(s.full.missing)+" works with no rate.":""}</p>`
   :`<h2>${c.name}</h2><p>This plan is not built yet. You can still use the letter below to ask for one.</p>`;
+  size(c);
   if($("letter").value===written)$("letter").value=written=letter(c);
 }
 $("pick").onchange=e=>show(e.target.value);

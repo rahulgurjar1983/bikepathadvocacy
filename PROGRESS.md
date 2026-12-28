@@ -73,6 +73,7 @@ The approved order is proposal and trade-offs, network map, options, neighbourho
 - [~] **Q1.9** [reasoning] Public checks prove every part of each claim; plain Python recipes derive answers from raw data (FR-15.8). Part 1 shipped: `UNPROVED_PARTS` in `checks.py` keeps a requirement at `tested only` while a part lacks release-output proof (FR-13.10 byte rebuild, FR-15.8 stop recompute). Left: `scripts/release.sh` and the release workflow run `verify --full --region --snapshot` (inputs, see Q1.8); then empty the FR-15.8 entry
 - [ ] **C1.10** [reasoning] Fresh Bayside community report in the approved order, honest unknowns, selected-package agreement, browser/print proof, all recipes, full checks and a green public release (FR-16.13)
 - [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
+- [ ] **C1.15** [reasoning] Every change in the report shows its share of what is there today: parking, traffic lanes, lower speed limits, and cost against a year of council, council roads and state spending; the site then reads these totals from the report (FR-20.16)
 
 ## Later data and run work
 

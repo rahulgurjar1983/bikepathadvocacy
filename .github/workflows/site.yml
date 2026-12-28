@@ -126,12 +126,14 @@ jobs:
           fi
           uv run --frozen bikeplan snapshot verify "$data" --region "$region"
           uv run --frozen bikeplan report "$region" --snapshot "$data" --out built
+          uv run --frozen python scripts/baseline.py "$region" "$data" baseline.json
           (cd built && sha256sum --check --strict SHA256SUMS && sha256sum --check --strict MAP-SHA256SUMS)
       - name: Keep the report for the site
         run: |
           mkdir -p up
           cp built/report.html "up/$ID-report.html"
           cp built/map.html "up/$ID-map.html"
+          cp baseline.json "up/$ID-baseline.json"
           tar -czf "up/$ID.$DATE.tar.gz" -C built .
           gh release upload "$STORE" up/* --clobber
 
@@ -156,7 +158,7 @@ jobs:
         run: |
           mkdir reports
           if gh release view "$STORE" >/dev/null 2>&1 && [ -n "$(gh release view "$STORE" --json assets --jq '.assets[] | select(.name | endswith("-report.html")) | .name')" ]; then
-            gh release download "$STORE" --dir reports --pattern '*-report.html' --pattern '*-map.html'
+            gh release download "$STORE" --dir reports --pattern '*-report.html' --pattern '*-map.html' --pattern '*-baseline.json'
           fi
           gh release download --dir reports --clobber --pattern '*-report.html' --pattern '*-map.html'
           python3 scripts/build_site.py reports public
