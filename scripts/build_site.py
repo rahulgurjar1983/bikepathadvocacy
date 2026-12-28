@@ -11,6 +11,23 @@ MARK = "/*COUNCILS*/[]"
 STATE_MARK = "/*STATE*/null"
 STAGES = {"today": "today", "first": "first", "full": "works"}
 
+NOT_A_SCHOOL = re.compile(
+    r"pre-?school|pre.?k\b|early learning|office -|dance|swim school|scout|bus shelter"
+    r"|courtyard|quadrangle|faculty|department of|innovation centre|language centre|university",
+    re.IGNORECASE,
+)
+
+
+def real_schools(places: list[dict]) -> dict[str, list[int]]:
+    schools = {}
+    for place in places:
+        name = " ".join(place["name"].split()).casefold()
+        if place["type"] != "school" or not name or NOT_A_SCHOOL.search(name):
+            continue
+        best = schools.get(name, [0] * len(place["t"]))
+        schools[name] = [max(pair) for pair in zip(best, place["t"], strict=True)]
+    return schools
+
 
 def summary(html: str) -> dict:
     found = DATA.search(html)
@@ -19,8 +36,10 @@ def summary(html: str) -> dict:
         raise ValueError("report has no plan data or no snapshot date")
     data = json.loads(found[1])
     totals = {name: sum(data["joined"][name].values()) for name in data["joined"]}
+    schools = real_schools(data["places"])
+    totals["school"] = len(schools)
     stages = {}
-    for name, key in STAGES.items():
+    for at, (name, key) in enumerate(STAGES.items()):
         stage = data["stages"][key]
         stages[name] = {
             "km": stage["km"],
@@ -31,7 +50,7 @@ def summary(html: str) -> dict:
             "low": stage["cost_low"],
             "high": stage["cost_high"],
             "missing": stage["cost_missing"],
-            "safe": stage["places"],
+            "safe": stage["places"] | {"school": sum(trips[at] > 0 for trips in schools.values())},
         }
     return {
         "date": dated[1],
