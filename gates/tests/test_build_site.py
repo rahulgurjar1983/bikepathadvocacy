@@ -26,6 +26,14 @@ def report(name):
         "joined": {"school": {"joined": 2, "unjoined": 1}},
         "stages": {"today": stage, "first": stage, "works": stage},
         "label": name,
+        "places": [
+            {"type": "school", "name": "Hill Street School", "t": [0, 0, 2]},
+            {"type": "school", "name": "hill street  school", "t": [0, 1, 1]},
+            {"type": "school", "name": "Bay Primary School", "t": [1, 0, 0]},
+            {"type": "school", "name": "Hill Street Bus Shelter", "t": [3, 3, 3]},
+            {"type": "school", "name": "", "t": [3, 3, 3]},
+            {"type": "station", "name": "Hill Street", "t": [3, 3, 3]},
+        ],
         "parking_total": 100,
     }
     return (
@@ -57,7 +65,9 @@ def test_site_copies_reports_unchanged_and_lists_every_council(tmp_path):
     assert len(listed) == 33
     ready = [item for item in listed if "plan" in item]
     assert [item["id"] for item in ready] == [ident]
-    assert ready[0]["plan"]["totals"]["school"] == 3
+    assert ready[0]["plan"]["totals"]["school"] == 2
+    safe = [stage["safe"]["school"] for stage in ready[0]["plan"]["stages"].values()]
+    assert safe == [1, 1, 1]
     assert ready[0]["plan"]["date"] == "1 October 2026"
     assert ready[0]["map"] is False
     assert (tmp_path / "out" / ready[0]["slug"] / "index.html").read_bytes() == source.read_bytes()
