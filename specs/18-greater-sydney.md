@@ -4,6 +4,8 @@
 
 On 16 October 2026 the owner cancelled the ask for every council: each release builds Bayside only. The release workflow names its councils in `RELEASE_REGIONS`, set to `regions/au-nsw-bayside.yaml`. The tool stays generic: `bikeplan region new`, the set file, the 33 region files and the published snapshots stay, so one line can bring the councils back. FR-18.4, FR-18.5 and FR-18.8 are retired. FR-18.6 and FR-18.7 apply to Bayside. On 23 October 2026 the owner asked for a report for Canterbury-Bankstown or Inner West. Releases now build Bayside and Inner West: `RELEASE_REGIONS` names both region files. Inner West uses the same settings and the same `bikeplan report` command; a part whose data it lacks, such as a council plan or wards, is left out as FR-20.25 says.
 
+On 28 December 2026 the owner asked for a cheap website that shares the reports, and then for a report on every other council in Sydney. Releases stay as they are: they build Bayside and Inner West on each merge. The `site` workflow builds the other councils on demand, from their published snapshots, and keeps them in the `site-reports` release. It then puts every report on GitHub Pages, which is free. `scripts/build_site.py` makes the home page from `site/home.html` and copies each report unchanged. The council outlines in `site/councils.json` come from OpenStreetMap.
+
 ## 1. Problem
 
 - Each release reports on one council, Bayside. People ride across council lines, and the owner wants every council in Greater Sydney in each release.

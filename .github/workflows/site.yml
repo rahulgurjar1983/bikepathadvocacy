@@ -1,0 +1,160 @@
+name: site
+
+on:
+  workflow_dispatch:
+    inputs:
+      councils:
+        description: Council ids to build, space separated; empty means every council that has a snapshot release and no report in the site store
+        default: ""
+      publish_only:
+        description: Skip the builds and publish the reports that exist
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [site/**, scripts/build_site.py, .github/workflows/site.yml]
+  schedule:
+    - cron: "17 15 * * 0"
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  STORE: site-reports
+  IN_RELEASE: au-nsw-bayside au-nsw-inner-west
+
+jobs:
+  plan:
+    name: plan
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      councils: ${{ steps.plan.outputs.councils }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: List the councils to build
+        id: plan
+        env:
+          WANTED: ${{ inputs.councils }}
+        run: |
+          if ! gh release view "$STORE" >/dev/null 2>&1; then
+            gh release create "$STORE" --latest=false --title "Site reports" --notes "Council reports shown on the website. The site workflow writes them."
+          fi
+          gh release view "$STORE" --json assets --jq '.assets[].name' >"$RUNNER_TEMP/have"
+          councils="$(python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          wanted = os.environ["WANTED"].split()
+          have = set(Path(os.environ["RUNNER_TEMP"], "have").read_text().split())
+          skip = set(os.environ["IN_RELEASE"].split())
+          found = re.findall(r"^\s*-?\s*id:\s*(\S+)", Path("regions/sets/greater-sydney.yaml").read_text(), re.M)
+          missing = sorted(set(wanted) - set(found))
+          if missing:
+              raise SystemExit(f"site: not in the set: {' '.join(missing)}")
+          picked = []
+          for council in found:
+              if council in skip or (wanted and council not in wanted):
+                  continue
+              if not wanted and f"{council}-report.html" in have:
+                  continue
+              region = Path(f"regions/{council}.yaml").read_text()
+              date = re.search(r"osm_date:\s*[\"']?(\d{4}-\d{2}-\d{2})", region)[1]
+              tag = f"snapshot-{council}-{date}"
+              seen = subprocess.run(
+                  ["gh", "release", "view", tag, "--json", "assets", "--jq", ".assets[].name"],
+                  capture_output=True,
+                  text=True,
+              )
+              if "manifest.json" in seen.stdout.split():
+                  picked.append({"id": council, "date": date})
+              elif wanted:
+                  raise SystemExit(f"site: {tag} has no manifest; run the snapshots workflow first")
+          print(json.dumps(picked))
+          PY
+          )"
+          echo "site: build $councils"
+          echo "councils=$councils" >>"$GITHUB_OUTPUT"
+
+  build:
+    name: build ${{ matrix.council.id }}
+    needs: plan
+    if: needs.plan.outputs.councils != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ID: ${{ matrix.council.id }}
+      DATE: ${{ matrix.council.date }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        council: ${{ fromJSON(needs.plan.outputs.councils) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+        with:
+          version: "0.11.3"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Build one council
+        run: |
+          data="data/cache/$ID/$DATE"
+          gh release download "snapshot-$ID-$DATE" --dir "$data"
+          uv run --frozen bikeplan snapshot verify "$data" --region "regions/$ID.yaml"
+          uv run --frozen bikeplan report "regions/$ID.yaml" --snapshot "$data" --out built
+          (cd built && sha256sum --check --strict SHA256SUMS && sha256sum --check --strict MAP-SHA256SUMS)
+      - name: Keep the report for the site
+        run: |
+          mkdir -p up
+          cp built/report.html "up/$ID-report.html"
+          cp built/map.html "up/$ID-map.html"
+          tar -czf "up/$ID.tar.gz" -C built .
+          gh release upload "$STORE" up/* --clobber
+
+  publish:
+    name: publish
+    needs: [plan, build]
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Collect every report and build the site
+        run: |
+          mkdir reports
+          if gh release view "$STORE" >/dev/null 2>&1 && [ -n "$(gh release view "$STORE" --json assets --jq '.assets[] | select(.name | endswith("-report.html")) | .name')" ]; then
+            gh release download "$STORE" --dir reports --pattern '*-report.html' --pattern '*-map.html'
+          fi
+          gh release download --dir reports --clobber --pattern '*-report.html' --pattern '*-map.html'
+          python3 scripts/build_site.py reports public
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
