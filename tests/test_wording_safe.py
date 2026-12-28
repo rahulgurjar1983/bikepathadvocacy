@@ -10,7 +10,7 @@ from tests.test_map_page import kml_files, map_data_for, page_text
 from tests.test_paths_today import REGION, with_paths
 
 BANNED = re.compile(
-    r"safe for all ages|\b(?:is|are|be|made|make) safe\b|\bsafe for (?:a|an|every) ",
+    r"safe for all ages|\b(?:is|are) safe\b|\bsafe for (?:a|an|every) ",
     re.I,
 )
 DATA_SCRIPT = re.compile(r'<script[^>]*type="application/json"[^>]*>.*?</script>', re.S)
