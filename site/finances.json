@@ -1,0 +1,189 @@
+{
+ "councils": {
+  "source": "NSW Office of Local Government, Your Council time series data",
+  "page": "https://www.olg.nsw.gov.au/public/your-council-data-and-reports",
+  "files": {
+   "2025–26": {
+    "url": "https://www.olg.nsw.gov.au/sites/default/files/2026-12/time-series-data-2025-2026.xlsx",
+    "sha256": "e185f282f261fc6b6429182e1e09f4fe84a3b977ea6a3c525bccb9452b8b0bc5"
+   },
+   "2024–25": {
+    "url": "https://www.olg.nsw.gov.au/sites/default/files/2026-05/time-series-data-2024-2025.xlsx",
+    "sha256": "11d79f8642a7610579dbcfcab68f9acd2c84e17b60ab7544ba846e6ebbc0cdc3"
+   }
+  },
+  "figures": {
+   "au-nsw-bayside": {
+    "year": "2025–26",
+    "total": 233227000,
+    "roads": 24269000
+   },
+   "au-nsw-blacktown": {
+    "year": "2025–26",
+    "total": 575891000,
+    "roads": 83016000
+   },
+   "au-nsw-blue-mountains": {
+    "year": "2025–26",
+    "total": 163791000,
+    "roads": 21123000
+   },
+   "au-nsw-burwood": {
+    "year": "2024–25",
+    "total": 65236000,
+    "roads": 8392000
+   },
+   "au-nsw-camden": {
+    "year": "2025–26",
+    "total": 214766000,
+    "roads": 19928000
+   },
+   "au-nsw-campbelltown": {
+    "year": "2025–26",
+    "total": 255398000,
+    "roads": 25705000
+   },
+   "au-nsw-canada-bay": {
+    "year": "2025–26",
+    "total": 135898000,
+    "roads": 16613000
+   },
+   "au-nsw-canterbury-bankstown": {
+    "year": "2025–26",
+    "total": 430047000,
+    "roads": 53255000
+   },
+   "au-nsw-cumberland": {
+    "year": "2025–26",
+    "total": 258372000,
+    "roads": 37230000
+   },
+   "au-nsw-fairfield": {
+    "year": "2025–26",
+    "total": 219096000,
+    "roads": 43091000
+   },
+   "au-nsw-georges-river": {
+    "year": "2024–25",
+    "total": 185429000,
+    "roads": 30316000
+   },
+   "au-nsw-hawkesbury": {
+    "year": "2025–26",
+    "total": 153392000,
+    "roads": 27687000
+   },
+   "au-nsw-hornsby": {
+    "year": "2025–26",
+    "total": 165975000,
+    "roads": 16075000
+   },
+   "au-nsw-hunters-hill": {
+    "year": "2025–26",
+    "total": 25165000,
+    "roads": 3988000
+   },
+   "au-nsw-inner-west": {
+    "year": "2025–26",
+    "total": 330657000,
+    "roads": 21465000
+   },
+   "au-nsw-ku-ring-gai": {
+    "year": "2025–26",
+    "total": 169928000,
+    "roads": 17936000
+   },
+   "au-nsw-lane-cove": {
+    "year": "2025–26",
+    "total": 72522000,
+    "roads": 5072000
+   },
+   "au-nsw-liverpool": {
+    "year": "2025–26",
+    "total": 295169000,
+    "roads": 37623000
+   },
+   "au-nsw-mosman": {
+    "year": "2025–26",
+    "total": 59123000,
+    "roads": 5401000
+   },
+   "au-nsw-north-sydney": {
+    "year": "2025–26",
+    "total": 147135000,
+    "roads": 11656000
+   },
+   "au-nsw-northern-beaches": {
+    "year": "2025–26",
+    "total": 431635000,
+    "roads": 44960000
+   },
+   "au-nsw-parramatta": {
+    "year": "2025–26",
+    "total": 379209000,
+    "roads": 44817000
+   },
+   "au-nsw-penrith": {
+    "year": "2025–26",
+    "total": 375325000,
+    "roads": 54000564.47
+   },
+   "au-nsw-randwick": {
+    "year": "2025–26",
+    "total": 212798000,
+    "roads": 18116000
+   },
+   "au-nsw-ryde": {
+    "year": "2025–26",
+    "total": 196974000,
+    "roads": 37632000
+   },
+   "au-nsw-strathfield": {
+    "year": "2025–26",
+    "total": 67657000,
+    "roads": 9872000
+   },
+   "au-nsw-sutherland": {
+    "year": "2025–26",
+    "total": 326699000,
+    "roads": 61067000
+   },
+   "au-nsw-sydney": {
+    "year": "2025–26",
+    "total": 797530000,
+    "roads": 84558000
+   },
+   "au-nsw-the-hills": {
+    "year": "2025–26",
+    "total": 222839000,
+    "roads": 39862000
+   },
+   "au-nsw-waverley": {
+    "year": "2025–26",
+    "total": 175339000,
+    "roads": 19630000
+   },
+   "au-nsw-willoughby": {
+    "year": "2025–26",
+    "total": 144954000,
+    "roads": 14750000
+   },
+   "au-nsw-wollondilly": {
+    "year": "2025–26",
+    "total": 108629000,
+    "roads": 4719000
+   },
+   "au-nsw-woollahra": {
+    "year": "2025–26",
+    "total": 135819000,
+    "roads": 17571000
+   }
+  }
+ },
+ "state": {
+  "source": "NSW Budget 2026–27, Budget Paper No. 1, Table 1.2",
+  "url": "https://files.parliament.nsw.gov.au/fileapi/ParlFiles/GetArtifact/2026-27%20Budget%20Paper%20No.01%20-%20Budget%20Statement.pdf?serverRelativeUrl=%2Ftp%2Ffiles%2F211353%2F2026-27+Budget+Paper+No.01+-+Budget+Statement.pdf",
+  "year": "2026–27",
+  "total": 133032000000
+ }
+}

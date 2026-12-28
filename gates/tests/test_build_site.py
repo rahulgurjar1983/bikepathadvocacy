@@ -14,6 +14,8 @@ def report(name):
         "km": 10.0,
         "score": 50.0,
         "park": 7,
+        "lane": 0.5,
+        "slow": 1.5,
         "cost_low": 1.0,
         "cost_high": 2.0,
         "cost_missing": 0,
@@ -24,6 +26,7 @@ def report(name):
         "joined": {"school": {"joined": 2, "unjoined": 1}},
         "stages": {"today": stage, "first": stage, "works": stage},
         "label": name,
+        "parking_total": 100,
     }
     return (
         "<p>I used OpenStreetMap data from 1 October 2026.</p>"
@@ -73,3 +76,26 @@ def test_site_fails_without_a_readable_report(tmp_path, text, why):
     result = run(reports, tmp_path / "out")
     assert result.returncode != 0
     assert why in result.stderr
+
+
+@pytest.mark.parametrize(("counted", "kept"), [(100, True), (99, False)])
+def test_a_baseline_is_used_only_when_it_matches_the_report(tmp_path, counted, kept):
+    ident = json.loads((ROOT / "site/councils.json").read_text())[-1]["id"]
+    (tmp_path / f"{ident}-report.html").write_text(report(ident))
+    base = {"park": counted, "street_km": 9.0, "lane_km": 20.0, "slow_km": 1.0, "target_kmh": 30}
+    (tmp_path / f"{ident}-baseline.json").write_text(json.dumps(base))
+    result = run(tmp_path, tmp_path / "out")
+    assert result.returncode == 0, result.stderr
+    plan = next(item for item in councils(tmp_path / "out") if "plan" in item)["plan"]
+    assert plan["parking"] == 100
+    assert plan["base"] == (base if kept else None)
+    assert ("does not match" in result.stdout) is not kept
+
+
+def test_every_council_has_a_year_of_spending():
+    found = json.loads((ROOT / "site/finances.json").read_text())
+    idents = {item["id"] for item in json.loads((ROOT / "site/councils.json").read_text())}
+    assert set(found["councils"]["figures"]) == idents
+    for row in found["councils"]["figures"].values():
+        assert row["year"] in found["councils"]["files"]
+        assert 0 < row["roads"] < row["total"] < found["state"]["total"]
