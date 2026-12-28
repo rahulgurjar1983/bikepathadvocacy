@@ -46,6 +46,7 @@ TABLE_3 = {
     "other": ([3, 3, 3, 3], [3, 3, 3, 3]),
 }
 OFF_ROAD_FACILITIES = {"off_road", "protected"}
+PATH_HIGHWAYS = FOOT_PATHS | {"cycleway"}
 WIDE_LANE_M = 1.83
 MIN_LANE_M = 1.22
 WIDE_REACH_M = 4.57
@@ -292,6 +293,33 @@ def main_street(legs: list[dict]):
     )
 
 
+def is_path_leg(data: dict) -> bool:
+    return data.get("bike_facility") == "off_road" or first(data.get("highway")) in PATH_HIGHWAYS
+
+
+def edge_id(key: tuple) -> tuple:
+    return (frozenset(key[:2]), key[2])
+
+
+def edge_sides(graph, node, main: list[dict], legs: list[dict]) -> dict:
+    axis = math.radians(main[0]["bearing"])
+    sides = {}
+    for leg in legs:
+        if any(leg is street for street in main):
+            continue
+        for u, v, k in leg["keys"]:
+            bearing = leg_bearing(graph, node, u, v, graph.edges[u, v, k])
+            sides[edge_id((u, v, k))] = math.sin(math.radians(bearing) - axis)
+    return sides
+
+
+def is_turn(sides: dict, leg: dict, key: tuple) -> bool:
+    if not is_path_leg(leg["data"]):
+        return False
+    side = sides[edge_id(key)]
+    return not any(other * side < 0 for other in sides.values())
+
+
 def raise_for_crossings(graph, lts: dict, profile: Profile) -> tuple[dict, dict]:
     flags = junction_points(graph)
     final = dict(lts)
@@ -306,10 +334,13 @@ def raise_for_crossings(graph, lts: dict, profile: Profile) -> tuple[dict, dict]
         lanes = max(leg["data"]["lanes_total"] for leg in main)
         speed = max(leg["data"]["speed_kmh"] for leg in main)
         score = crossing_lts(speed, lanes, flags[node]["refuge"])
+        sides = edge_sides(graph, node, main, legs)
         for leg in legs:
             if any(leg is street for street in main):
                 continue
             for key in leg["keys"]:
+                if is_turn(sides, leg, key):
+                    continue
                 if score > final[key]:
                     final[key] = score
                     crossings[key] = {

@@ -2813,3 +2813,13 @@ uv run bikeplan report regions/au-nsw-burwood.yaml --snapshot data/cache/au-nsw-
 
 Expect: five tests pass. In each run the facts line of `map.html` and the full plan of the report give equal parking and cost: Mosman 369 spaces, Burwood 392, each "$7 to 13 million".
 Artifact: `artifacts/C1.18/parity.json`
+
+### C1.14
+
+```bash
+uv run pytest tests/test_path_turns.py -q
+uv run python artifacts/C1.14/check.py data/cache/au-nsw-bayside/2026-10-22 artifacts/C1.14/places.json
+```
+
+Expect: seven tests pass. On the Bayside snapshot of 22 October 2026 the junction check counts crossing spots near each named street before and after the change. Veron Road (Bexley Road at Veron Road) goes from 2 to 0, Cooks River Avenue from 3 to 0 and Bestic Street from 64 to 62. Hercules Street and New South Head Road have none before or after. Whole network 3804 to 3720.
+Artifact: `artifacts/C1.14/places.json`
