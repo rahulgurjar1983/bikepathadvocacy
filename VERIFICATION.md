@@ -2793,3 +2793,12 @@ diff -r /tmp/c-cold /tmp/c-warm
 
 Expect: five tests pass. The diff prints nothing. Each log names `mode` full, `cache` cold or warm, wall time, CPU, peak memory, runner and key. Burwood took 396.9 s cold and 247.4 s warm; the same build took 1,376 s before this row.
 Artifact: `artifacts/Q1.11/burwood-cold.json`
+
+### C1.17
+
+```bash
+uv run pytest tests/test_wording_safe.py -v
+```
+
+Expect: five tests pass. The test-grid map page heads its stages "Trips that pass the all-ages test", and its search example is a street from its own street changes.
+Artifact: `artifacts/C1.17/wording.txt`

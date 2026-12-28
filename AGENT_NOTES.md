@@ -1724,3 +1724,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - `--cache-dir` stores `graph-<key>.pkl`. The key hashes schema, every snapshot file, the config and the code (`code_record`). Any source edit changes the key, so the cache never goes stale; a file whose stored key differs raises `CacheError`.
 - Reports built before a source edit differ from later ones only in the code hash and hashes that follow from it. Mask 64-hex strings to compare.
 - Left on Q1.11: the fast shortlist mode, reuse of the access work across scenarios, a release run with the cache wired into the workflow (an input), and Inner West timing on a release runner.
+
+- C1.17: run Python that imports `tests.*` with `PYTHONPATH=.`. Share fixtures by writing local ones, as ruff flags fixture imports (F811).
