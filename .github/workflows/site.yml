@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       councils:
-        description: Council ids to build, space separated; empty means every council that has a snapshot release and no report in the site store
+        description: Council ids to build, space separated; empty means every council whose newest snapshot has no report in the site store
         default: ""
       publish_only:
         description: Skip the builds and publish the reports that exist
@@ -14,7 +14,7 @@ on:
     branches: [main]
     paths: [site/**, scripts/build_site.py, .github/workflows/site.yml]
   schedule:
-    - cron: "17 15 * * 0"
+    - cron: "41 21 * * *"
 
 concurrency:
   group: site
@@ -30,7 +30,7 @@ env:
 jobs:
   plan:
     name: plan
-    if: github.event_name == 'workflow_dispatch' && !inputs.publish_only
+    if: github.event_name != 'push' && !inputs.publish_only
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -68,8 +68,6 @@ jobs:
           for council in found:
               if council in skip or (wanted and council not in wanted):
                   continue
-              if not wanted and f"{council}-report.html" in have:
-                  continue
               region = Path(f"regions/{council}.yaml").read_text()
               date = re.search(r"osm_date:\s*[\"']?(\d{4}-\d{2}-\d{2})", region)[1]
               tag = f"snapshot-{council}-{date}"
@@ -78,10 +76,15 @@ jobs:
                   capture_output=True,
                   text=True,
               )
-              if "manifest.json" in seen.stdout.split():
+              older = Path(f"site/older/{council}.json")
+              if "manifest.json" not in seen.stdout.split():
+                  if not older.exists():
+                      if wanted:
+                          raise SystemExit(f"site: {tag} has no manifest; run the snapshots workflow first")
+                      continue
+                  date = json.loads(older.read_text())["snapshot_id"]
+              if wanted or f"{council}.{date}.tar.gz" not in have:
                   picked.append({"id": council, "date": date})
-              elif wanted:
-                  raise SystemExit(f"site: {tag} has no manifest; run the snapshots workflow first")
           print(json.dumps(picked))
           PY
           )"
@@ -116,15 +119,20 @@ jobs:
         run: |
           data="data/cache/$ID/$DATE"
           gh release download "snapshot-$ID-$DATE" --dir "$data"
-          uv run --frozen bikeplan snapshot verify "$data" --region "regions/$ID.yaml"
-          uv run --frozen bikeplan report "regions/$ID.yaml" --snapshot "$data" --out built
+          region="regions/$ID.yaml"
+          if [ ! -f "$data/manifest.json" ]; then
+            cp "site/older/$ID.json" "$data/manifest.json"
+            sed -i -e "s/osm_date: .*/osm_date: '${DATE}T00:00:00Z'/" -e '/- osm_backdrop/d' -e '/- osm_corridors/d' "$region"
+          fi
+          uv run --frozen bikeplan snapshot verify "$data" --region "$region"
+          uv run --frozen bikeplan report "$region" --snapshot "$data" --out built
           (cd built && sha256sum --check --strict SHA256SUMS && sha256sum --check --strict MAP-SHA256SUMS)
       - name: Keep the report for the site
         run: |
           mkdir -p up
           cp built/report.html "up/$ID-report.html"
           cp built/map.html "up/$ID-map.html"
-          tar -czf "up/$ID.tar.gz" -C built .
+          tar -czf "up/$ID.$DATE.tar.gz" -C built .
           gh release upload "$STORE" up/* --clobber
 
   publish:

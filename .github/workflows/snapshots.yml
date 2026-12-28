@@ -1,6 +1,8 @@
 name: snapshots
 
 on:
+  schedule:
+    - cron: "23 14 * * *"
   workflow_dispatch:
     inputs:
       ref:
@@ -29,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || 'main' }}
       - name: List the councils to fetch
         id: plan
         env:
@@ -58,6 +60,7 @@ jobs:
               if listed.returncode == 0 and not wanted:
                   continue
               picked.append(council)
+          picked.sort(key=lambda council: Path("site/older", f"{council}.json").exists())
           missing = sorted(set(wanted) - set(found))
           if missing:
               raise SystemExit(f"snapshots: not in the set: {' '.join(missing)}")
@@ -77,13 +80,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix:
         council: ${{ fromJSON(needs.plan.outputs.councils) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || 'main' }}
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
         with:
           version: "0.11.3"
@@ -97,7 +100,7 @@ jobs:
           restore-keys: snapshot-${{ matrix.council }}-
       - name: Fetch, check and publish
         run: |
-          uv run --frozen bikeplan snapshot set regions/sets/greater-sydney.yaml --only "${{ matrix.council }}" --seconds 19800
+          uv run --frozen python scripts/fetch_snapshot.py regions/sets/greater-sydney.yaml "${{ matrix.council }}" --seconds 19800
           date="$(python3 -c 'import re, sys; print(re.search(r"osm_date:\s*[\"\x27]?(\d{4}-\d{2}-\d{2})", open(sys.argv[1]).read())[1])' "regions/${{ matrix.council }}.yaml")"
           manifest="snapshots/${{ matrix.council }}/$date/manifest.json"
           test -f "$manifest"

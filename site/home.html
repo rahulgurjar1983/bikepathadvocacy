@@ -6,6 +6,12 @@
 <title>Sydney bike route plans</title>
 <meta name="claude:search" content="Home page for resident-made bike route plans, one per council in Greater Sydney. Pick a council on the map or in the list to see headline numbers, then open its five-minute report or street map. White page with a large blue council map.">
 <meta name="description" content="Bike routes that suit all ages, planned council by council across Sydney. See what changes, what it costs and what to ask for.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sydney bike route plans">
+<meta property="og:description" content="Bike routes for all ages, council by council. See what changes, what it costs and what to ask for.">
+<meta property="og:url" content="https://rahulgurjar1983.github.io/bikepathadvocacy/">
+<meta property="og:image" content="https://rahulgurjar1983.github.io/bikepathadvocacy/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#16213a,#eef1f7);--soft:light-dark(#4a5568,#b3bdcf);--line:light-dark(#d9dee8,#2c3850);--sea:light-dark(#cfe2f3,#14263f);--land:light-dark(#f4f2ee,#26324a);--edge:light-dark(#b9b4a8,#46546f);--plan:light-dark(#1c64f2,#6b9bff);--on:light-dark(#fff,#0f1626);--pick:light-dark(#0b2f86,#d5e2ff);--now:light-dark(#2f9e44,#5fd07a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -72,7 +78,8 @@ footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d
 
 <section class="band"><div class="in">
   <h2 id="list-h"></h2>
-  <p>Each bar is the share of short trips between schools, stations and town centres that would meet the all-ages test. Green is today. Blue is the full plan.</p>
+  <p>Each bar is the share of short trips between schools, stations and town centres that pass the all-ages test on the planned routes. Green is today. Blue is the full plan.</p>
+  <p><strong>Why is today near 0%?</strong> A trip passes only if every street and every crossing on its route passes. One busy crossing fails the whole trip. Many good paths exist now, and the maps show them. They just do not join up.</p>
   <div id="list"></div>
   <p class="note" id="next" style="margin-top:18px"></p>
 </div></section>
@@ -95,6 +102,7 @@ footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d
     <h2>What these plans are</h2>
     <p>One resident made them with open data and open code. They are not council plans, and no council has approved or funded them.</p>
     <p>Every council gets the same method and the same settings. Each number in a report links to a recipe that anyone can run.</p>
+    <p>You know your streets better than a model does. If something is wrong, please <a href="https://github.com/rahulgurjar1983/bikepathadvocacy/issues">tell me on GitHub</a>.</p>
   </div>
   <div>
     <h2>What they cannot tell you</h2>
@@ -141,7 +149,7 @@ for(const [label,items] of [["Plan ready",ready],["Not built yet",C.filter(c=>!c
 function letter(c){
   const s=c.plan&&c.plan.stages.full;
   return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops, at any age.\n\n"+
-   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces, and its rough cost is "+money(s)+".\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
+   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces, and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
    "\n\nThe street that matters most to me is: \n\nThank you.";
 }
 let written="";
@@ -157,7 +165,7 @@ function show(id,keep){
    <div class="big">${gain('school','schools')}${gain('station','stations')}
    <b class="cost">${n(s.full.park)}</b><span>street parking spaces change</span>
    <b class="cost">${money(s.full)}</b><span>rough cost of the full plan</span></div>
-   <div class="acts"><a class="go" href="${c.slug}/index.html">Read the report</a>${c.map?`<a class="go" style="background:none;color:inherit" href="${c.slug}/map.html">Open the street map</a>`:""}</div>
+   ${s.full.score<50?`<p>Even the full plan leaves ${n(100-s.full.score)}% of short trips short of the all-ages test here. This council needs more than this plan.</p>`:""}<div class="acts"><a class="go" href="${c.slug}/index.html">Read the report</a>${c.map?`<a class="go" style="background:none;color:inherit" href="${c.slug}/map.html">Open the street map</a>`:""}</div>
    <p class="note" style="margin-top:14px">Five-minute read. Map data from ${c.plan.date}.${s.full.missing?" The cost leaves out "+n(s.full.missing)+" works with no rate.":""}</p>`
   :`<h2>${c.name}</h2><p>This plan is not built yet. You can still use the letter below to ask for one.</p>`;
   if($("letter").value===written)$("letter").value=written=letter(c);
