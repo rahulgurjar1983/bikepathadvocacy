@@ -72,6 +72,7 @@ The approved order is proposal and trade-offs, network map, options, neighbourho
 - [~] **Q1.8** [reasoning] Recompute fixes, safety, margins, access and stop from inputs; reject tampered but rehashed outputs (FR-15.7). Part 1 shipped: `recompute.py` and `bikeplan verify --full --region --snapshot` recompute scores, fixes, flags, margins, safety lengths, picks and stop. Part 2 shipped: report folders recompute, and a real Bayside run passed. Left: the release workflow and `scripts/release.sh` calling it (inputs).
 - [~] **Q1.9** [reasoning] Public checks prove every part of each claim; plain Python recipes derive answers from raw data (FR-15.8). Part 1 shipped: `UNPROVED_PARTS` in `checks.py` keeps a requirement at `tested only` while a part lacks release-output proof (FR-13.10 byte rebuild, FR-15.8 stop recompute). Left: `scripts/release.sh` and the release workflow run `verify --full --region --snapshot` (inputs, see Q1.8); then empty the FR-15.8 entry
 - [ ] **C1.10** [reasoning] Fresh Bayside community report in the approved order, honest unknowns, selected-package agreement, browser/print proof, all recipes, full checks and a green public release (FR-16.13)
+- [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
 
 ## Later data and run work
 
