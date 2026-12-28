@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sydney bike route plans</title>
+<meta name="claude:search" content="Home page for resident-made bike route plans, one per council in Greater Sydney. Pick a council on the map or in the list to see headline numbers, then open its five-minute report or street map. White page with a large blue council map.">
+<meta name="description" content="Bike routes that suit all ages, planned council by council across Sydney. See what changes, what it costs and what to ask for.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#16213a,#eef1f7);--soft:light-dark(#4a5568,#b3bdcf);--line:light-dark(#d9dee8,#2c3850);--sea:light-dark(#cfe2f3,#14263f);--land:light-dark(#f4f2ee,#26324a);--edge:light-dark(#b9b4a8,#46546f);--plan:light-dark(#1c64f2,#6b9bff);--on:light-dark(#fff,#0f1626);--pick:light-dark(#0b2f86,#d5e2ff);--now:light-dark(#2f9e44,#5fd07a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(2rem,1.3rem + 2.4vw,3.1rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem);line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}a{color:var(--plan)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(760px,94vh)}
+.say{padding:clamp(24px,4vw,56px) clamp(16px,3.5vw,48px)}
+.map{background:var(--sea);position:relative;min-height:440px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+path{fill:var(--land);stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
+path.ready{fill:var(--plan);stroke:var(--bg);stroke-width:1.5}
+path.on{fill:var(--pick)}path:hover{opacity:.85}
+.map.far{background:light-dark(#fff,#0f1626);border-left:1px solid var(--line)}
+.zoom{position:absolute;left:14px;top:14px;display:flex;gap:8px}
+.key{position:absolute;right:12px;bottom:12px;background:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 6px 0 10px}.key i:first-child{margin-left:0}
+button,.go{font:inherit;font-weight:650;min-height:44px;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.go,button[aria-pressed=true]{background:var(--plan);color:var(--on);border-color:var(--plan)}
+:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
+label{display:block;font-weight:650;margin-bottom:6px}
+select{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
+.card{margin-top:22px}.card h2{margin-bottom:4px}
+.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:baseline;margin:14px 0 18px}
+.big b{font-size:1.75rem;line-height:1.35;color:var(--plan);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .cost{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:15px;color:var(--soft)}
+.band{padding:clamp(36px,5vw,72px) clamp(16px,3.5vw,48px);border-top:1px solid var(--line)}
+.in{max-width:1240px;margin:auto}
+.row{display:grid;grid-template-columns:11rem minmax(0,1fr) 11rem;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row strong{color:var(--plan)}.row:hover strong{text-decoration:underline}
+.bar{height:22px;background:var(--land);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--plan)}.bar i+i{background:var(--now)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
+textarea{font:inherit;font-size:16px;width:100%;height:270px;padding:14px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:10px;resize:vertical}
+ul{padding-left:1.1em;margin:0}li{margin-bottom:8px}
+footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d);color:#dfe5f0;font-size:15px}footer p{max-width:90ch;margin:0 0 6px}footer a{color:#a9c5ff}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.map{min-height:min(420px,60vh)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .bar{grid-row:2;grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <div class="say">
+    <h1>Bike routes for all ages, council by council</h1>
+    <p>I plan routes that join schools, stations and shops. Pick your council to see what would change, and what it would cost.</p>
+    <label for="pick">Your council</label>
+    <select id="pick"></select>
+    <div class="card" id="card" aria-live="polite"></div>
+  </div>
+  <div class="map">
+    <svg id="map" role="group" aria-label="Map of the councils of Greater Sydney"></svg>
+    <div class="zoom"><button type="button" id="z-near" aria-pressed="true">Inner Sydney</button><button type="button" id="z-far" aria-pressed="false">All councils</button></div>
+    <div class="key"><i style="background:var(--plan)"></i>Plan ready<i style="background:var(--land);border:1px solid var(--edge)"></i>Not built yet</div>
+  </div>
+</section>
+
+<section class="band"><div class="in">
+  <h2 id="list-h"></h2>
+  <p>Each bar is the share of short trips between schools, stations and town centres that would meet the all-ages test. Green is today. Blue is the full plan.</p>
+  <div id="list"></div>
+  <p class="note" id="next" style="margin-top:18px"></p>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Ask your council</h2>
+    <p>Change the words to suit you. Say which street matters to you and why. Then send it to your councillors; their addresses are on the council website.</p>
+    <p class="note">This page does not send anything or keep what you type.</p>
+  </div>
+  <div>
+    <label for="letter">Letter to council</label>
+    <textarea id="letter"></textarea>
+    <button type="button" id="copy">Copy the letter</button> <span id="copied" role="status"></span>
+  </div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>What these plans are</h2>
+    <p>One resident made them with open data and open code. They are not council plans, and no council has approved or funded them.</p>
+    <p>Every council gets the same method and the same settings. Each number in a report links to a recipe that anyone can run.</p>
+  </div>
+  <div>
+    <h2>What they cannot tell you</h2>
+    <ul>
+      <li>Street ratings come from a model. Nobody measured the streets on site.</li>
+      <li>Costs are rough and use 2025 Victorian rates.</li>
+      <li>A route that meets the all-ages test is not a promise of safety.</li>
+      <li>Reports use map data from the date each one shows. Streets may have changed since.</li>
+    </ul>
+  </div>
+</div></section>
+</main>
+<footer>
+  <p>By Rahul Gurjar, Kogarah. <a href="https://github.com/rahulgurjar1983/bikepathadvocacy">Code, data and checks</a></p>
+  <p>Map data © OpenStreetMap contributors (ODbL). Population © Kontur (CC BY 4.0). NSW data © State of New South Wales (CC BY 4.0).</p>
+</footer>
+<script>
+{
+const C=/*COUNCILS*/[];
+const $=id=>document.getElementById(id),ready=C.filter(c=>c.plan),NS="http://www.w3.org/2000/svg",n=x=>Math.round(x).toLocaleString("en-AU");
+const money=s=>s.high===0?"$0":"$"+Math.round(s.low)+"–"+Math.round(s.high)+"m";
+const K=Math.cos(33.85*Math.PI/180),px=([x,y])=>((x-151)*K*1000).toFixed(1)+" "+((-y-33.85)*1000).toFixed(1);
+const shapes=new Map();
+for(const c of [...C.filter(c=>!c.plan),...ready]){
+  const p=document.createElementNS(NS,"path"),t=document.createElementNS(NS,"title");
+  p.setAttribute("d",c.rings.map(r=>"M"+r.map(px).join("L")+"Z").join(""));
+  t.textContent=c.name+(c.plan?": plan ready":": not built yet");p.append(t);
+  if(c.plan)p.classList.add("ready");
+  p.addEventListener("click",()=>show(c.id));
+  shapes.set(c.id,p);$("map").append(p);
+}
+function view(far){
+  $("map").setAttribute("viewBox",far?"-890 -900 1220 1560":"-60 -155 330 340");
+  $("map").setAttribute("preserveAspectRatio","xMidYMid "+(far?"meet":"slice"));
+  $("map").parentNode.classList.toggle("far",far);
+  $("z-far").setAttribute("aria-pressed",far);$("z-near").setAttribute("aria-pressed",!far);
+}
+$("z-far").onclick=()=>view(true);$("z-near").onclick=()=>view(false);view(false);
+for(const [label,items] of [["Plan ready",ready],["Not built yet",C.filter(c=>!c.plan)]]){
+  const g=document.createElement("optgroup");g.label=label;
+  for(const c of items)g.append(new Option(c.name,c.id));
+  if(items.length)$("pick").append(g);
+}
+function letter(c){
+  const s=c.plan&&c.plan.stages.full;
+  return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops, at any age.\n\n"+
+   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces, and its rough cost is "+money(s)+".\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
+   "\n\nThe street that matters most to me is: \n\nThank you.";
+}
+let written="";
+function show(id,keep){
+  const c=C.find(c=>c.id===id);if(!c)return;
+  for(const [k,p] of shapes)p.classList.toggle("on",k===id);
+  $("map").append(shapes.get(id));$("pick").value=id;
+  const slug=c.id.replace("au-nsw-","");
+  if(!keep)history.replaceState(null,"","#"+slug);
+  const s=c.plan&&c.plan.stages,t=c.plan&&c.plan.totals;
+  const gain=(k,name)=>t[k]?`<b>${s.today.safe[k]||0} → ${s.full.safe[k]||0}</b><span>of ${t[k]} ${t[k]===1?name.slice(0,-1):name} with an all-ages route</span>`:"";
+  $("card").innerHTML=s?`<h2>${c.name}</h2>
+   <div class="big">${gain('school','schools')}${gain('station','stations')}
+   <b class="cost">${n(s.full.park)}</b><span>street parking spaces change</span>
+   <b class="cost">${money(s.full)}</b><span>rough cost of the full plan</span></div>
+   <div class="acts"><a class="go" href="${c.slug}/index.html">Read the report</a>${c.map?`<a class="go" style="background:none;color:inherit" href="${c.slug}/map.html">Open the street map</a>`:""}</div>
+   <p class="note" style="margin-top:14px">Five-minute read. Map data from ${c.plan.date}.${s.full.missing?" The cost leaves out "+n(s.full.missing)+" works with no rate.":""}</p>`
+  :`<h2>${c.name}</h2><p>This plan is not built yet. You can still use the letter below to ask for one.</p>`;
+  if($("letter").value===written)$("letter").value=written=letter(c);
+}
+$("pick").onchange=e=>show(e.target.value);
+$("list-h").textContent=ready.length+" of "+C.length+" councils have a plan";
+$("list").innerHTML=[...ready].sort((a,b)=>b.plan.stages.full.score-a.plan.stages.full.score).map(c=>{const s=c.plan.stages;
+  return `<a class="row" href="${c.slug}/index.html"><strong>${c.name}</strong><span class="bar" aria-hidden="true"><i style="width:${s.full.score}%"></i><i style="width:${s.today.score}%"></i></span><span>${n(s.today.score)}% → ${n(s.full.score)}%</span></a>`}).join("");
+const rest=C.filter(c=>!c.plan).map(c=>c.name);
+$("next").textContent=rest.length?"Still to build: "+rest.join(", ")+".":"";
+$("copy").onclick=()=>navigator.clipboard.writeText($("letter").value).then(()=>$("copied").textContent="Copied",()=>{$("letter").select();$("copied").textContent="Press Ctrl+C or Cmd+C to copy"});
+const from=()=>C.find(c=>c.id==="au-nsw-"+location.hash.slice(1));
+addEventListener("hashchange",()=>{const c=from();if(c)show(c.id,true)});
+show((from()||ready[0]||C[0]).id,true);
+}
+</script>
+</body>
+</html>
