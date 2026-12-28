@@ -1,0 +1,20 @@
+[
+  {
+    "region": "Mosman 2026-10-01",
+    "street_parking": 361,
+    "spot_parking": 8,
+    "facts_parking": 369,
+    "report_full_plan_parking": 369,
+    "facts_cost": "$7 to 13 million",
+    "report_full_plan_cost": "$7 to 13 million"
+  },
+  {
+    "region": "Burwood 2026-10-01",
+    "street_parking": 328,
+    "spot_parking": 64,
+    "facts_parking": 392,
+    "report_full_plan_parking": 392,
+    "facts_cost": "$7 to 13 million",
+    "report_full_plan_cost": "$7 to 13 million"
+  }
+]

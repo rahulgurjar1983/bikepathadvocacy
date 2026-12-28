@@ -2802,3 +2802,14 @@ uv run pytest tests/test_wording_safe.py -v
 
 Expect: five tests pass. The test-grid map page heads its stages "Trips that pass the all-ages test", and its search example is a street from its own street changes.
 Artifact: `artifacts/C1.17/wording.txt`
+
+### C1.18
+
+```bash
+uv run pytest tests/test_full_plan.py -v
+uv run bikeplan report regions/au-nsw-mosman.yaml --snapshot data/cache/au-nsw-mosman/2026-10-01 --out /tmp/c118m
+uv run bikeplan report regions/au-nsw-burwood.yaml --snapshot data/cache/au-nsw-burwood/2026-10-01 --out /tmp/c118b
+```
+
+Expect: five tests pass. In each run the facts line of `map.html` and the full plan of the report give equal parking and cost: Mosman 369 spaces, Burwood 392, each "$7 to 13 million".
+Artifact: `artifacts/C1.18/parity.json`

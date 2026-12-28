@@ -1726,3 +1726,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - Left on Q1.11: the fast shortlist mode, reuse of the access work across scenarios, a release run with the cache wired into the workflow (an input), and Inner West timing on a release runner.
 
 - C1.17: run Python that imports `tests.*` with `PYTHONPATH=.`. Share fixtures by writing local ones, as ruff flags fixture imports (F811).
+
+- C1.18: `drop_unstepped` in `ladder.py` runs once in `run.py` right after `build_options_report`; it renumbers works, steps and lines. Map data holds `plan` (street plus spot parking, full plan cost text) for the facts line. A site-packages `tests` package shadows `tests` in plain `python` runs; run helper code as a temporary pytest file instead.
