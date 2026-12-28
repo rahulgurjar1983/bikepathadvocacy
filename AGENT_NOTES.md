@@ -1728,3 +1728,10 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.17: run Python that imports `tests.*` with `PYTHONPATH=.`. Share fixtures by writing local ones, as ruff flags fixture imports (F811).
 
 - C1.18: `drop_unstepped` in `ladder.py` runs once in `run.py` right after `build_options_report`; it renumbers works, steps and lines. Map data holds `plan` (street plus spot parking, full plan cost text) for the facts line. A site-packages `tests` package shadows `tests` in plain `python` runs; run helper code as a temporary pytest file instead.
+
+### C1.14 notes
+- A path leg that ends at a main street with no leg on the far side is a turn: `is_turn` in `stress.py` skips its crossing raise, so it is never a spot. A road side street still counts as a crossing (FR-14.5 tests).
+- `layer`, `tunnel` and `bridge` are now kept as way tags. `passes_under_or_over` in `spots.py` drops a crossing spot when a bike path with one of them lies within `fit.spot_max_m` and has its ends on both sides of the main street.
+- `bikeplan.stress` is also a function name in `bikeplan/__init__.py`; use `importlib.import_module("bikeplan.stress")` to patch the module.
+- Bayside graph build takes about 8 minutes; `check.py` takes an optional pickle path as a third argument to reuse it.
+- Row stays `[~]`: the full Bayside report was not rebuilt. Check the next Bayside release: `options.json` must hold no spot named "Bexley Road at Veron Road".

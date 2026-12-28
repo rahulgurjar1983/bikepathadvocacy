@@ -1,0 +1,102 @@
+{
+ "Veron Road": {
+  "crossing_spots_before": 2,
+  "crossing_spots_after": 0,
+  "dropped": [
+   [
+    [
+     14179806024,
+     14179806025
+    ],
+    [
+     "",
+     "Bexley Road"
+    ]
+   ],
+   [
+    [
+     14179806025,
+     14179806024
+    ],
+    [
+     "",
+     "Bexley Road"
+    ]
+   ]
+  ]
+ },
+ "Bestic Street": {
+  "crossing_spots_before": 64,
+  "crossing_spots_after": 62,
+  "dropped": [
+   [
+    [
+     1827326778,
+     11076374984
+    ],
+    [
+     ""
+    ]
+   ],
+   [
+    [
+     11076374984,
+     1827326778
+    ],
+    [
+     ""
+    ]
+   ]
+  ]
+ },
+ "Cooks River Avenue": {
+  "crossing_spots_before": 3,
+  "crossing_spots_after": 0,
+  "dropped": [
+   [
+    [
+     4114086016,
+     7477631854
+    ],
+    [
+     ""
+    ]
+   ],
+   [
+    [
+     4807437128,
+     6499096388
+    ],
+    [
+     "",
+     "Centre Road"
+    ]
+   ],
+   [
+    [
+     5646637350,
+     32846630
+    ],
+    [
+     "",
+     "Centre Road",
+     "Cooks River Avenue"
+    ]
+   ]
+  ]
+ },
+ "Hercules Street": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "New South Head Road": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "whole_network": {
+  "before": 3804,
+  "after": 3720
+ }
+}
