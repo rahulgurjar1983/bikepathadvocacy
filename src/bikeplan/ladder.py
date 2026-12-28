@@ -523,3 +523,19 @@ def build_ladder(
         "no_spots_safe": without_spots["safe_trips"],
         "steps": steps,
     }
+
+
+def drop_unstepped(options: list) -> None:
+    for option in options:
+        kept = sorted({index for step in option["steps"] for index in step["works"]})
+        if len(kept) == len(option["works"]):
+            continue
+        number = {old: new for new, old in enumerate(kept)}
+        option["works"] = [option["works"][old] for old in kept]
+        for step in option["steps"]:
+            step["works"] = [number[index] for index in step["works"]]
+        option["lines"] = [
+            line | {"work": None if line["work"] is None else number[line["work"]]}
+            for line in option["lines"]
+            if line["work"] is None or line["work"] in number
+        ]
