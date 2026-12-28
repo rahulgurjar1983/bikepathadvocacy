@@ -423,10 +423,10 @@ def map_section(by_id: dict, proposed_ready: bool) -> str:
         '<section id="map"><section id="report-map"><h2>Map of every street a bike may use</h2>'
         f"<p>Each line is one street segment. The map draws {link(by_id['F4'])} of street. "
         "Hover over a line, or tap it, to read the street name, its type, its stress level and "
-        "whether it is safe for all ages. The dashed line is the council boundary.</p>"
+        "whether it passes the all-ages test. The dashed line is the council boundary.</p>"
         f"<fieldset><legend>Layers</legend>{keys}"
-        '<label><input type="checkbox" id="layer-aaa"> Only streets that are safe for all '
-        "ages</label>"
+        '<label><input type="checkbox" id="layer-aaa"> Only streets that pass the '
+        "all-ages test</label>"
         '<label><input type="checkbox" id="layer-stations"> Stations (white dots)</label>'
         '<label><input type="checkbox" id="layer-schools"> Schools (yellow dots)</label>'
         f'<label><input type="checkbox" id="layer-proposed"{disabled}> Proposed changes</label>'

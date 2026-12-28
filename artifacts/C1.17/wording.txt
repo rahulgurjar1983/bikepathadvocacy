@@ -1,0 +1,2 @@
+<h2 id="h-stages" class="eyebrow">Trips that pass the all-ages test</h2>
+<input id="q" class="search" type="search" placeholder="Try Ash Street" autocomplete="off">

@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
       weight: weights[segment.highway] || 3,
       opacity: 1,
     });
-    const safe = segment.aaa ? "Safe for all ages" : "Not safe for all ages";
+    const safe = segment.aaa ? "Passes the all-ages test" : "Fails the all-ages test";
     mark(layer, {
       "data-id": String(index),
       text:
