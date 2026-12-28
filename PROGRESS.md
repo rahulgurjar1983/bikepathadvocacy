@@ -4,6 +4,15 @@ The loop works these rows from the top down, one row per turn. A row is done (`[
 
 Marks: `[ ]` open, `[~]` started, `[x]` done. 🔒 waits on a sign-off. 👤 needs a person. Each row ends with the spec IDs its tests must cover.
 
+## Launch blockers: work these first, top down
+
+The owner launches the public site when these four rows are done and every council in `site-reports` is rebuilt.
+
+- [ ] **C1.17** [routine] The map page and the glossary promise no safety: the wording of FR-21.9 on every map and report, and a search example from the council itself (FR-21.9)
+- [ ] **C1.18** [reasoning] The report and the map state one full plan: only works and spots that belong to a step, with spot parking in the map line, and equal parking and cost on both (FR-21.10, FR-20.3)
+- [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
+- [ ] **C1.16** [reasoning] Only real schools count as schools: check mapped schools against the NSW government and non-government school lists, drop preschools, university buildings and unnamed grounds, count one school once, and rebuild every report (FR-7.1, spec 07 section 3)
+
 ## Review repairs: work these before the remaining phases
 
 Tags: [reasoning] needs deep checks, with no larger model by default; [routine] is a scoped build; [proof] only adds tests and proof, with no tool change. A row's spec lists its acceptance cases. Each review row reads spec 15 and the older specs named by its IDs. Rows citing FR-16 also read spec 16; its community framing is the approved report policy.
@@ -72,9 +81,7 @@ The approved order is proposal and trade-offs, network map, options, neighbourho
 - [~] **Q1.8** [reasoning] Recompute fixes, safety, margins, access and stop from inputs; reject tampered but rehashed outputs (FR-15.7). Part 1 shipped: `recompute.py` and `bikeplan verify --full --region --snapshot` recompute scores, fixes, flags, margins, safety lengths, picks and stop. Part 2 shipped: report folders recompute, and a real Bayside run passed. Left: the release workflow and `scripts/release.sh` calling it (inputs).
 - [~] **Q1.9** [reasoning] Public checks prove every part of each claim; plain Python recipes derive answers from raw data (FR-15.8). Part 1 shipped: `UNPROVED_PARTS` in `checks.py` keeps a requirement at `tested only` while a part lacks release-output proof (FR-13.10 byte rebuild, FR-15.8 stop recompute). Left: `scripts/release.sh` and the release workflow run `verify --full --region --snapshot` (inputs, see Q1.8); then empty the FR-15.8 entry
 - [ ] **C1.10** [reasoning] Fresh Bayside community report in the approved order, honest unknowns, selected-package agreement, browser/print proof, all recipes, full checks and a green public release (FR-16.13)
-- [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
 - [ ] **C1.15** [reasoning] Every change in the report shows its share of what is there today: parking, traffic lanes, lower speed limits, and cost against a year of council, council roads and state spending; the site then reads these totals from the report (FR-20.16)
-- [ ] **C1.16** [reasoning] Only real schools count as schools: check mapped schools against the NSW government and non-government school lists, drop preschools, university buildings and unnamed grounds, count one school once, and rebuild every report (spec 07 section 3)
 
 ## Later data and run work
 

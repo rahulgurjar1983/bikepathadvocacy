@@ -107,7 +107,7 @@ footer{font-size:var(--step--1);color:var(--ink-3);border-top:1px solid var(--li
       <p class="lede">Every street change in the plan, drawn on Bayside's streets. Tap a street to see what changes there, then open it in Google Maps or Street View.</p>
     </header>
     <section aria-labelledby="h-stages">
-      <h2 id="h-stages" class="eyebrow">Trips that are safe for all ages</h2>
+      <h2 id="h-stages" class="eyebrow">Trips that pass the all-ages test</h2>
       <div class="stages" id="stages"></div>
       <p class="facts" id="facts"></p>
     </section>
@@ -124,7 +124,7 @@ footer{font-size:var(--step--1);color:var(--ink-3);border-top:1px solid var(--li
     <section aria-labelledby="h-changes">
       <h2 id="h-changes">Street changes</h2>
       <label for="q" class="eyebrow">Find a street</label>
-      <input id="q" class="search" type="search" placeholder="Try Bay Street or Rockdale" autocomplete="off">
+      <input id="q" class="search" type="search" placeholder="Find a street" autocomplete="off">
       <div class="chips" id="chips" role="group" aria-label="Show one kind of change"></div>
       <ul class="list" id="list"></ul>
       <button class="btn more" id="more" type="button" hidden></button>
@@ -173,8 +173,9 @@ const go=(links)=>'<div class="go">'+links.map(([t,u])=>'<a class="btn" href="'+
 
 const S=D.stages;
 $("#stages").innerHTML=[["Today",S.today.score],["First stage",S.first.score],["Full plan",S.works.score]].map(([t,v])=>'<div class="stage"><b>'+fmt(v)+'%</b><span>'+t+'</span></div>').join("");
-const kmAll=D.changes.reduce((a,c)=>a+c.km,0),park=D.changes.reduce((a,c)=>a+c.park,0),cost=D.changes.reduce((a,c)=>a+c.cost[1],0);
-$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(park)+" parking spaces change. Likely cost "+money(cost)+" for the street changes, before the spots.";
+const kmAll=D.changes.reduce((a,c)=>a+c.km,0),full=S.works;
+$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(full.park)+" parking spaces change, with the spots. Full plan: "+full.cost_text+", rough cost from 2025 Victorian rates.";
+if(D.changes.length)$("#q").placeholder="Try "+D.changes[0].street;
 
 const R=L.canvas({padding:.5,tolerance:8});
 const map=L.map("map",{renderer:R,zoomSnap:.25,preferCanvas:true,attributionControl:true});
