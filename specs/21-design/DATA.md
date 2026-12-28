@@ -15,7 +15,7 @@
 | `council`, `council_km`, `council_share` | as in `specs/20-design/DATA.md` | How my pick fits the council plan (FR-20.6) |
 | `corridors`, `corridor_counts` | as in `specs/20-design/DATA.md` | How my pick fits the TfNSW lines (FR-19) |
 | `wards` | list of `{name, poly, at}` | Ward lines and label points |
-| `stages` | `today`, `first`, `works`: `{score, km, park}` | Stage values (FR-20.3) |
+| `stages` | `today`, `first`, `works`: `{score, km, park, cost, cost_partial}` | Stage values (FR-20.3), equal to those of the report. `works` is the full plan of FR-21.10. `park` counts street changes and spots together. `cost` holds the low and high cost in dollars, spots included, and is null when no rate is known. `cost_partial` is true when a fix in the stage has no rate (FR-20.4) |
 | `plain`, `kind` | word maps | Plain words for each fix and spot kind |
 
 The page holds some fixed words. The tool fills them from the run:

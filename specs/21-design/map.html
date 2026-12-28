@@ -124,7 +124,7 @@ footer{font-size:var(--step--1);color:var(--ink-3);border-top:1px solid var(--li
     <section aria-labelledby="h-changes">
       <h2 id="h-changes">Street changes</h2>
       <label for="q" class="eyebrow">Find a street</label>
-      <input id="q" class="search" type="search" placeholder="Try Bay Street or Rockdale" autocomplete="off">
+      <input id="q" class="search" type="search" placeholder="Find a street" autocomplete="off">
       <div class="chips" id="chips" role="group" aria-label="Show one kind of change"></div>
       <ul class="list" id="list"></ul>
       <button class="btn more" id="more" type="button" hidden></button>
@@ -173,8 +173,11 @@ const go=(links)=>'<div class="go">'+links.map(([t,u])=>'<a class="btn" href="'+
 
 const S=D.stages;
 $("#stages").innerHTML=[["Today",S.today.score],["First stage",S.first.score],["Full plan",S.works.score]].map(([t,v])=>'<div class="stage"><b>'+fmt(v)+'%</b><span>'+t+'</span></div>').join("");
-const kmAll=D.changes.reduce((a,c)=>a+c.km,0),park=D.changes.reduce((a,c)=>a+c.park,0),cost=D.changes.reduce((a,c)=>a+c.cost[1],0);
-$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(park)+" parking spaces change. Likely cost "+money(cost)+" for the street changes, before the spots.";
+const kmAll=D.changes.reduce((a,c)=>a+c.km,0),full=S.works;
+const million=x=>fmt(x/1e6,1);
+const range=full.cost?(full.cost_partial?"at least ":"")+"$"+million(full.cost[0])+" to "+million(full.cost[1])+" million, a rough cost from 2025 Victorian rates":"cost not known";
+$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(full.park)+" parking spaces change, with the spots. Full plan cost: "+range+".";
+if(D.changes.length)$("#q").placeholder="Try "+D.changes[0].street;
 
 const R=L.canvas({padding:.5,tolerance:8});
 const map=L.map("map",{renderer:R,zoomSnap:.25,preferCanvas:true,attributionControl:true});

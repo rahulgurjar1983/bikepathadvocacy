@@ -11,7 +11,7 @@ The owner launches the public site when these four rows are done and every counc
 - [ ] **C1.17** [routine] The map page and the glossary promise no safety: the wording of FR-21.9 on every map and report, and a search example from the council itself (FR-21.9)
 - [ ] **C1.18** [reasoning] The report and the map state one full plan: only works and spots that belong to a step, with spot parking in the map line, and equal parking and cost on both (FR-21.10, FR-20.3)
 - [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
-- [ ] **C1.16** [reasoning] Only real schools count as schools: check mapped schools against the NSW government and non-government school lists, drop preschools, university buildings and unnamed grounds, count one school once, and rebuild every report (FR-7.1, spec 07 section 3)
+- [ ] **C1.16** [reasoning] Only real schools count as schools: check mapped schools against the NSW government and non-government school lists, drop preschools, university buildings and unnamed grounds, count one school once, and rebuild every report (FR-7.1, the school part of FR-10.7, spec 07 section 3)
 
 ## Review repairs: work these before the remaining phases
 
