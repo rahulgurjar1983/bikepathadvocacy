@@ -36,6 +36,10 @@ def footer(region, data: dict) -> str:
     return "".join(f"<p>{html.escape(line)}</p>" for line in lines)
 
 
+def example(data: dict) -> str:
+    return data["changes"][0]["street"] if data["changes"] else "a street name"
+
+
 def map_page(region, data: dict) -> str:
     text = TEMPLATE.read_text()
     for name, found in SECTIONS.items():
@@ -46,6 +50,7 @@ def map_page(region, data: dict) -> str:
     for key, value in {
         "AREA": html.escape(data["area"]),
         "OPTION": html.escape(data["option"]),
+        "EXAMPLE": html.escape(example(data)),
         "OWNER": html.escape(owner),
         "BIKE_LINK": html.escape(bike_layer(data["centre"])),
         "FOOTER": footer(region, data),

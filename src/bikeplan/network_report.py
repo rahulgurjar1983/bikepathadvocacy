@@ -374,7 +374,8 @@ def no_fix_section(options: list[dict], ref=plain, pick: dict | None = None) -> 
     return (
         '<section id="no-fix"><h2>What blocks trips</h2>'
         f"{blockers_block(pick, ref) if pick else ''}"
-        "<h3>Links with no fix</h3><p>No design in the tool makes these links safe for all ages. "
+        "<h3>Links with no fix</h3><p>No design in the tool makes these links pass the "
+        "all-ages test. "
         "They stay as they are at every step. Km of links with no fix, all options: "
         f"{ref(('nofix',), f'{km:.2f}')}.</p>"
         f"{parts}</section>"

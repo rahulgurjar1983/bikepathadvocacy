@@ -69,7 +69,7 @@ SPENT = {
     "score": ("disruption score", "points", 1),
 }
 TERMS = {
-    "safety score": "a number from zero to one hundred for how many trips are safe for all ages.",
+    "safety score": "a number from zero to one hundred for how many trips pass the all-ages test.",
     "step": "one stage of works for an option; each step makes at least one more trip safe.",
 }
 

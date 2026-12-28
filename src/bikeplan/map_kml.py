@@ -159,7 +159,7 @@ def today_marks(data: dict) -> list:
             "All ages today on my pick",
             words(
                 "All ages today on my pick",
-                "Links safe for all ages today",
+                "Links that pass the all-ages test today",
                 [("Length", f"{km:.1f} km")],
                 [],
             ),
