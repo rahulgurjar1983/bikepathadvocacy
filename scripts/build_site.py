@@ -65,6 +65,7 @@ def build(reports: Path, out: Path) -> list[str]:
     text = json.dumps(councils, separators=(",", ":")).replace("<", "\\u003c")
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page.replace(MARK, text))
+    shutil.copyfile(ROOT / "site/share.png", out / "share.png")
     (out / ".nojekyll").write_text("")
     return ready
 
