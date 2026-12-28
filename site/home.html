@@ -123,7 +123,7 @@ footer{padding:28px clamp(16px,3.5vw,48px);background:light-dark(#16213a,#0a101d
 {
 const C=/*COUNCILS*/[];
 const $=id=>document.getElementById(id),ready=C.filter(c=>c.plan),NS="http://www.w3.org/2000/svg",n=x=>Math.round(x).toLocaleString("en-AU");
-const money=s=>s.high===0?"$0":"$"+Math.round(s.low)+"–"+Math.round(s.high)+"m";
+const money=s=>s.high===0?"$0":"$"+Math.floor(s.low)+"–"+Math.ceil(s.high)+"m";
 const K=Math.cos(33.85*Math.PI/180),px=([x,y])=>((x-151)*K*1000).toFixed(1)+" "+((-y-33.85)*1000).toFixed(1);
 const shapes=new Map();
 for(const c of [...C.filter(c=>!c.plan),...ready]){
