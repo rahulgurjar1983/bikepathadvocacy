@@ -130,6 +130,7 @@ def spot_items(report: dict, owner: str) -> list[dict]:
                 "m": round(spot["m"]),
                 "street": spot["street"],
                 "kind": spot["kind"],
+                "park": spot["park"],
                 "owner": spot["owner"] or owner,
                 "line": owned[0] if owned else [],
             }
@@ -197,6 +198,11 @@ def map_data(report: dict, pick: dict, paths: list, region, tag: str) -> dict:
         "kind": KIND,
         "bbox": bbox,
         "centre": [round((bbox[1] + bbox[3]) / 2, 6), round((bbox[0] + bbox[2]) / 2, 6)],
+    }
+    data["plan"] = {
+        "park": sum(change["park"] for change in changes)
+        + sum(item["park"] for item in data["spots"]),
+        "cost_text": report["stages"]["works"].get("cost_text"),
     }
     data["council_km"] = report.get("council_km", 0.0)
     data["council_share"] = report.get("council_share", 0.0)

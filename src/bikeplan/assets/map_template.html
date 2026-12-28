@@ -178,8 +178,8 @@ const go=(links)=>'<div class="go">'+links.map(([t,u])=>'<a class="btn" href="'+
 
 const S=D.stages;
 $("#stages").innerHTML=[["Today",S.today.score],["First stage",S.first.score],["Full plan",S.works.score]].map(([t,v])=>'<div class="stage"><b>'+fmt(v)+'%</b><span>'+t+'</span></div>').join("");
-const kmAll=D.changes.reduce((a,c)=>a+c.km,0),park=D.changes.reduce((a,c)=>a+c.park,0),cost=D.changes.reduce((a,c)=>a+(c.cost?c.cost[1]:0),0);
-$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(park)+" parking spaces change."+(cost?" Likely cost "+money(cost)+" for the street changes, before the spots.":"");
+const kmAll=D.changes.reduce((a,c)=>a+c.km,0);
+$("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(D.plan.park)+" parking spaces change."+(D.plan.cost_text?" Full plan cost "+D.plan.cost_text+".":"");
 
 const R=L.canvas({padding:.5,tolerance:8});
 const map=L.map("map",{renderer:R,zoomSnap:.25,preferCanvas:true,attributionControl:true});

@@ -28,6 +28,7 @@ from bikeplan.edition import (
     ward_data,
 )
 from bikeplan.fit import segment_fit
+from bikeplan.ladder import drop_unstepped
 from bikeplan.map_data import map_data as page_data
 from bikeplan.map_kml import kml_layers, kml_problems, map_kml
 from bikeplan.map_page import map_page
@@ -316,6 +317,7 @@ def build_all(
     ]
     figures = sorted(figures, key=lambda item: int(item["id"][1:]))
     options, marks, joined = build_options_report(graph, region, profile, snapshot, scores)
+    drop_unstepped(options)
     corridor = corridor_data(graph, region, profile, snapshot, options)
     council = council_data(graph, region, profile, options)
     wards = ward_data(graph, region, profile, options, marks, snapshot)
