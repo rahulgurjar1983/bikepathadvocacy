@@ -1,11 +1,12 @@
+import math
 from weakref import WeakKeyDictionary
 
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 
 from bikeplan.fit import parked_flags, parking_spaces
 from bikeplan.network import first
-from bikeplan.stress import ROAD_RANK, junction_legs, main_street
+from bikeplan.stress import ROAD_RANK, is_path_leg, junction_legs, main_street
 
 ZEBRA = "raised_zebra_crossing"
 SIGNALS = "bike_walk_signals"
@@ -24,6 +25,7 @@ PATH_REACH_M = 200.0
 LOCAL_RANK = ROAD_RANK["unclassified"]
 NO_STREET = "Path away from named streets"
 INDEXES: WeakKeyDictionary = WeakKeyDictionary()
+SEPARATED: WeakKeyDictionary = WeakKeyDictionary()
 SPOT_FIELDS = ("spot", "owner", "assumed", "site_check")
 
 
@@ -60,7 +62,7 @@ def spot_record(street: str, fix: str, legs: list, profile, path_m: float = 0.0)
     }
 
 
-def crossed_legs(graph, edge: tuple, flags: dict) -> list | None:
+def crossed_at(graph, edge: tuple, flags: dict) -> tuple | None:
     found = None
     for node in edge[:2]:
         if flags[node]["signal"]:
@@ -69,15 +71,56 @@ def crossed_legs(graph, edge: tuple, flags: dict) -> list | None:
         main = main_street(legs)
         if main is None or any(edge in leg["keys"] for leg in main):
             continue
-        found = [leg["data"] for leg in main]
+        found = (node, main)
     return found
 
 
+def is_separated(data: dict) -> bool:
+    layer = str(first(data.get("layer")) or "0")
+    tunnel = str(first(data.get("tunnel")) or "no")
+    bridge = str(first(data.get("bridge")) or "no")
+    return layer not in ("0", "") or tunnel != "no" or bridge != "no"
+
+
+def separated_paths(graph) -> list:
+    if graph not in SEPARATED:
+        SEPARATED[graph] = [
+            edge_line(graph, (u, v, k), data)
+            for u, v, k, data in graph.edges(keys=True, data=True)
+            if data.get("bike_ok") and is_path_leg(data) and is_separated(data)
+        ]
+    return SEPARATED[graph]
+
+
+def side_of_axis(bearing: float, node: dict, xy: tuple) -> float:
+    radians = math.radians(bearing)
+    return math.sin(radians) * (xy[1] - node["y"]) - math.cos(radians) * (xy[0] - node["x"])
+
+
+def passes_under_or_over(graph, node, main: list, profile) -> bool:
+    here = graph.nodes[node]
+    point = Point(here["x"], here["y"])
+    reach = profile.fit.spot_max_m.value
+    for line in separated_paths(graph):
+        if line.distance(point) > reach:
+            continue
+        start, end = line.coords[0], line.coords[-1]
+        bearing = main[0]["bearing"]
+        if side_of_axis(bearing, here, start) * side_of_axis(bearing, here, end) < 0:
+            return True
+    return False
+
+
 def crossing_spot(graph, edge: tuple, street: str, profile, flags: dict) -> dict | None:
-    legs = crossed_legs(graph, edge, flags)
-    if legs is None:
+    found = crossed_at(graph, edge, flags)
+    if found is None or passes_under_or_over(graph, found[0], found[1], profile):
         return None
-    return spot_record(street, crossing_kind(legs, profile), legs, profile)
+    return spot_record(
+        street,
+        crossing_kind([leg["data"] for leg in found[1]], profile),
+        [leg["data"] for leg in found[1]],
+        profile,
+    )
 
 
 def short_path_spot(data: dict, street: str, length_m: float, profile) -> dict:

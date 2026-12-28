@@ -53,6 +53,9 @@ WAY_TAGS = [
     "width",
     "width:carriageway",
     "surface",
+    "layer",
+    "tunnel",
+    "bridge",
 ]
 KEPT_APART = ["osmid", "bike_ok", "contraflow", *WAY_TAGS]
 MILE_KMH = 1.609344

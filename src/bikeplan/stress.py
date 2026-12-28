@@ -46,6 +46,7 @@ TABLE_3 = {
     "other": ([3, 3, 3, 3], [3, 3, 3, 3]),
 }
 OFF_ROAD_FACILITIES = {"off_road", "protected"}
+PATH_HIGHWAYS = FOOT_PATHS | {"cycleway"}
 WIDE_LANE_M = 1.83
 MIN_LANE_M = 1.22
 WIDE_REACH_M = 4.57
@@ -292,6 +293,26 @@ def main_street(legs: list[dict]):
     )
 
 
+def is_path_leg(data: dict) -> bool:
+    return data.get("bike_facility") == "off_road" or first(data.get("highway")) in PATH_HIGHWAYS
+
+
+def side_of(main: list[dict], leg: dict) -> float:
+    return math.sin(math.radians(leg["bearing"] - main[0]["bearing"]))
+
+
+def is_turn(main: list[dict], legs: list[dict], leg: dict) -> bool:
+    if not is_path_leg(leg["data"]):
+        return False
+    side = side_of(main, leg)
+    return not any(
+        other is not leg
+        and not any(other is street for street in main)
+        and side_of(main, other) * side < 0
+        for other in legs
+    )
+
+
 def raise_for_crossings(graph, lts: dict, profile: Profile) -> tuple[dict, dict]:
     flags = junction_points(graph)
     final = dict(lts)
@@ -307,7 +328,7 @@ def raise_for_crossings(graph, lts: dict, profile: Profile) -> tuple[dict, dict]
         speed = max(leg["data"]["speed_kmh"] for leg in main)
         score = crossing_lts(speed, lanes, flags[node]["refuge"])
         for leg in legs:
-            if any(leg is street for street in main):
+            if any(leg is street for street in main) or is_turn(main, legs, leg):
                 continue
             for key in leg["keys"]:
                 if score > final[key]:
