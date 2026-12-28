@@ -74,6 +74,7 @@ The approved order is proposal and trade-offs, network map, options, neighbourho
 - [ ] **C1.10** [reasoning] Fresh Bayside community report in the approved order, honest unknowns, selected-package agreement, browser/print proof, all recipes, full checks and a green public release (FR-16.13)
 - [ ] **C1.14** [reasoning] A turn from a path onto a road is not a crossing, and a mapped path under or over a road is used: Bexley Road at Veron Road is no longer a signals spot; check Bestic Street, Cooks River Avenue, Hercules Street and New South Head Road the same way (FR-20.2)
 - [ ] **C1.15** [reasoning] Every change in the report shows its share of what is there today: parking, traffic lanes, lower speed limits, and cost against a year of council, council roads and state spending; the site then reads these totals from the report (FR-20.16)
+- [ ] **C1.16** [reasoning] Only real schools count as schools: check mapped schools against the NSW government and non-government school lists, drop preschools, university buildings and unnamed grounds, count one school once, and rebuild every report (spec 07 section 3)
 
 ## Later data and run work
 

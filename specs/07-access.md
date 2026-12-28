@@ -13,7 +13,7 @@ Find the places and the homes. For each place, measure how far each home is by a
 
 | Type | OpenStreetMap tags |
 |------|--------------------|
-| `school` | `amenity=school` |
+| `school` | `amenity=school`, only when it is a primary or secondary school (owner, 28 December 2026). A preschool, university building, office, shelter or unnamed ground with this tag is left out. One school with two mapped sites of the same name counts once. The state school lists settle a doubt. |
 | `college` | `amenity=college` |
 | `university` | `amenity=university` |
 | `aged_care` | `amenity=nursing_home`; `amenity=social_facility` with `social_facility` of `nursing_home` or `assisted_living`, or with `social_facility:for=senior` |
