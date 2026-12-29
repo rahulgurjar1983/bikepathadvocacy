@@ -1,0 +1,21 @@
+title: NSW school names, government and non-government
+file: nsw-schools.csv
+sha256: 1ca6325da02d347997839f65180b0f500653e11dec0898a370a70c4aeefa8cb5
+read_on: 2026-12-30
+columns: name, list, level
+government:
+  title: Master dataset, NSW government school locations and student enrolment numbers
+  publisher: NSW Department of Education
+  url: https://data.nsw.gov.au/data/dataset/nsw-education-nsw-public-schools-master-dataset
+  download: https://data.nsw.gov.au/data/dataset/78c10ea3-8d04-4c9c-b255-bbf8547e37e7/resource/3e6d5f6a-055c-440d-a690-fc0537c31095/download/master_dataset.csv
+  published: 2026-11-09
+  sha256_of_download: 2bc63daaf71d056e52f09af7e9a75e153e3747147e97de3ab0959d1cebd96972
+  columns_used: School_name, Level_of_schooling
+spatial:
+  title: NSW Features of Interest, Education Facilities, layers Primary School, Combined Primary Secondary School and High School
+  publisher: NSW Spatial Services
+  url: https://portal.spatial.nsw.gov.au/server/rest/services/NSW_FOI_Education_Facilities_multiCRS/FeatureServer
+  query: layers 0, 1 and 2, query?where=1=1&outFields=generalname, paged by OBJECTID
+  note: Holds government and non-government schools. A name already in the government list is kept once, as government. No pre-school, technical college or university layer is read.
+licence: Government list CC BY 4.0 as the department states. The Spatial Services layer does not state a licence.
+credit: School names from the NSW Department of Education, Centre for Education Statistics and Evaluation, and NSW Spatial Services

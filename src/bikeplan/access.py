@@ -171,7 +171,7 @@ def places(snapshot: str | Path, region=None) -> list[dict]:
     folder = Path(snapshot)
     elements = json.loads((folder / "places.json").read_text())["elements"]
     if region is not None:
-        elements = filter_elements(elements, region)
+        elements = filter_elements(elements, region, folder)
     longitude, latitude = boundary_centre(folder / "boundary.geojson")
     transformer = Transformer.from_crs(4326, utm_crs(longitude, latitude), always_xy=True)
     found, shops, suburbs = read_places(elements)

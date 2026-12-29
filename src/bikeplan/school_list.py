@@ -63,8 +63,12 @@ def same_core(short: str, other: str) -> bool:
     return difflib.SequenceMatcher(None, short, other).ratio() >= SIMILAR
 
 
-def applies(region) -> bool:
-    return region.subdivision == "AU-NSW" and region.boundary.osm_relation is not None
+def applies(region, snapshot) -> bool:
+    return (
+        region.subdivision == "AU-NSW"
+        and region.boundary.osm_relation is not None
+        and (Path(snapshot) / "manifest.json").is_file()
+    )
 
 
 def identity(name: str) -> str | None:
@@ -122,5 +126,5 @@ def real_schools(elements: list[dict]) -> list[dict]:
     ]
 
 
-def filter_elements(elements: list[dict], region) -> list[dict]:
-    return real_schools(elements) if applies(region) else elements
+def filter_elements(elements: list[dict], region, snapshot) -> list[dict]:
+    return real_schools(elements) if applies(region, snapshot) else elements
