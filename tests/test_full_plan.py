@@ -123,3 +123,23 @@ def test_fr21_10_the_map_page_facts_line_shows_full_plan_parking_and_cost(tmp_pa
     assert "13 parking spaces change" in facts
     assert report["stages"]["works"]["cost_text"] in facts
     assert "before the spots" not in facts
+
+
+def test_fr21_10_dropping_keeps_links_lines_and_outside_matched():
+    option = planted()
+    count = len(option["lines"])
+    option["links"] = [[float(n), 0.0, float(n), 1.0] for n in range(count)]
+    far = {0, count - 1, count - 2}
+    option["outside"] = sorted(far)
+    option["lines"] = [
+        line | ({"outside": "outside Bayside"} if n in far else {})
+        for n, line in enumerate(option["lines"])
+    ]
+    expected = [
+        option["links"][n] for n, line in enumerate(option["lines"]) if line["work"] not in (5, 6)
+    ]
+    drop_unstepped([option])
+    assert option["links"] == expected
+    assert len(option["links"]) == len(option["lines"])
+    assert option["outside"] == [n for n, line in enumerate(option["lines"]) if line.get("outside")]
+    assert option["outside"] == [0]

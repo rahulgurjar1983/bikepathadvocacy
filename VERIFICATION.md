@@ -2814,6 +2814,16 @@ uv run bikeplan report regions/au-nsw-burwood.yaml --snapshot data/cache/au-nsw-
 Expect: five tests pass. In each run the facts line of `map.html` and the full plan of the report give equal parking and cost: Mosman 369 spaces, Burwood 392, each "$7 to 13 million".
 Artifact: `artifacts/C1.18/parity.json`
 
+Bayside fix (links, lines and outside stay matched after a drop):
+
+```bash
+uv run pytest tests/test_full_plan.py -v
+uv run bikeplan report regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 --out /tmp/c118bay
+```
+
+Expect: six tests pass and the Bayside report run exits 0.
+Artifact: `artifacts/C1.18/bayside.json`
+
 ### C1.14
 
 ```bash

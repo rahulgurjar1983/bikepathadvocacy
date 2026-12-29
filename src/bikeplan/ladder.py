@@ -534,8 +534,22 @@ def drop_unstepped(options: list) -> None:
         option["works"] = [option["works"][old] for old in kept]
         for step in option["steps"]:
             step["works"] = [number[index] for index in step["works"]]
-        option["lines"] = [
-            line | {"work": None if line["work"] is None else number[line["work"]]}
-            for line in option["lines"]
+        survive = [
+            n
+            for n, line in enumerate(option["lines"])
             if line["work"] is None or line["work"] in number
+        ]
+        far = set(option.get("outside", ()))
+        if "links" in option:
+            option["links"] = [option["links"][n] for n in survive]
+        if "outside" in option:
+            option["outside"] = [new for new, old in enumerate(survive) if old in far]
+        option["lines"] = [
+            option["lines"][n]
+            | {
+                "work": None
+                if option["lines"][n]["work"] is None
+                else number[option["lines"][n]["work"]]
+            }
+            for n in survive
         ]
