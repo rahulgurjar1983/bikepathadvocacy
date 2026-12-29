@@ -15,6 +15,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import Point, Polygon
 
 from bikeplan.network import boundary_centre, utm_crs
+from bikeplan.school_list import filter_elements
 from bikeplan.snapshot import gpkg_rings
 from bikeplan.stress import eligible_links, score_edges
 
@@ -166,9 +167,11 @@ def town_centres(
     return centres
 
 
-def places(snapshot: str | Path) -> list[dict]:
+def places(snapshot: str | Path, region=None) -> list[dict]:
     folder = Path(snapshot)
     elements = json.loads((folder / "places.json").read_text())["elements"]
+    if region is not None:
+        elements = filter_elements(elements, region)
     longitude, latitude = boundary_centre(folder / "boundary.geojson")
     transformer = Transformer.from_crs(4326, utm_crs(longitude, latitude), always_xy=True)
     found, shops, suburbs = read_places(elements)
@@ -524,7 +527,7 @@ class Scene(NamedTuple):
 
 def scene(graph, region, snapshot: str | Path) -> Scene:
     to_metres = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True)
-    found = places(snapshot)
+    found = places(snapshot, region)
     for place in found:
         place["x"], place["y"] = to_metres.transform(place["lon"], place["lat"])
     boundary = graph.graph["boundary"]

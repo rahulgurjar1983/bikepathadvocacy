@@ -7,6 +7,7 @@ from pyproj import Transformer
 from shapely.geometry import Point
 
 from bikeplan.access import element_point
+from bikeplan.school_list import real_schools
 
 EDUCATION = {
     "school": "school",
@@ -29,6 +30,8 @@ LIMIT = (
 
 def snapshot_school_inputs(snapshot, graph, model_nodes):
     raw = json.loads((Path(snapshot) / "places.json").read_text())
+    if graph.graph.get("real_schools_only"):
+        raw = {**raw, "elements": real_schools(raw.get("elements", []))}
     transformer = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True)
     found = {}
     for element in sorted(raw.get("elements", []), key=lambda e: (e["type"], e["id"])):

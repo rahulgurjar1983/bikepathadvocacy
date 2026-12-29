@@ -200,7 +200,7 @@ def build_options_report(graph, region, profile, snapshot, scores) -> tuple[list
     graph.graph["ratings"] = ratings
     to_metres = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True)
     to_lonlat = Transformer.from_crs(graph.graph["crs"], 4326, always_xy=True)
-    found = places(snapshot)
+    found = places(snapshot, region)
     for place in found:
         place["x"], place["y"] = to_metres.transform(place["lon"], place["lat"])
     found = in_scope_places(found, graph.graph["boundary"], region.analysis_buffer_m)
