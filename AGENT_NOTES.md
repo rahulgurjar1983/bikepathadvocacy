@@ -1735,3 +1735,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - `bikeplan.stress` is also a function name in `bikeplan/__init__.py`; use `importlib.import_module("bikeplan.stress")` to patch the module.
 - Bayside graph build takes about 8 minutes; `check.py` takes an optional pickle path as a third argument to reuse it.
 - Row stays `[~]`: the full Bayside report was not rebuilt. Check the next Bayside release: `options.json` must hold no spot named "Bexley Road at Veron Road".
+
+- C1.18: `drop_unstepped` must cut `links`, `lines` and `outside` together; `corridors.work_shapes` zips links with lines strictly. A full Bayside report is the only run that hits it.
