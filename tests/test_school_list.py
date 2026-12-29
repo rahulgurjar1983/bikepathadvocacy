@@ -1,4 +1,6 @@
 import json
+import shutil
+from pathlib import Path
 
 import networkx as nx
 import pytest
@@ -22,6 +24,7 @@ def school(osm_id, lon, name=None, lat=-36.95, **extra):
 
 
 def real_folder(tmp_path, elements):
+    tmp_path.mkdir(exist_ok=True)
     folder = snapshot_of(tmp_path, elements)
     (folder / "manifest.json").write_text("{}")
     return folder
@@ -104,20 +107,18 @@ def test_fr7_1_places_without_a_region_keep_every_school(tmp_path):
 
 
 def test_fr7_1_a_missing_school_list_stops_the_run_and_names_the_file(tmp_path, monkeypatch):
-    missing = tmp_path / "nsw-schools.csv"
-    monkeypatch.setattr(school_list, "LIST", missing)
-    school_list.listed.cache_clear()
-    try:
-        with pytest.raises(FileNotFoundError, match=r"nsw-schools\.csv"):
-            places(real_folder(tmp_path, MIXED), load_region(BAYSIDE))
-    finally:
-        school_list.listed.cache_clear()
+    shutil.copy("references/nsw-schools.yaml", tmp_path / "nsw-schools.yaml")
+    monkeypatch.setattr(school_list, "REFERENCES", tmp_path)
+    with pytest.raises(FileNotFoundError, match=r"nsw-schools\.csv"):
+        places(real_folder(tmp_path / "snap", MIXED), load_region(BAYSIDE))
 
 
 def test_fr7_1_the_map_layer_drops_what_the_run_drops(tmp_path):
     folder = real_folder(tmp_path, MIXED)
     every = [p for p in map_places(folder) if p["kind"] == "school"]
-    real = [p for p in map_places(folder, True) if p["kind"] == "school"]
+    real = [
+        p for p in map_places(folder, Path("references/nsw-schools.csv")) if p["kind"] == "school"
+    ]
     assert (len(every), len(real)) == (9, 3)
 
 
@@ -125,7 +126,7 @@ def test_fr7_1_school_sites_for_the_trips_follow_the_run_filter(tmp_path):
     folder = real_folder(tmp_path, MIXED)
     graph = nx.MultiDiGraph(crs="EPSG:4326", boundary=box(144, -38, 146, -36))
     every, _ = snapshot_school_inputs(folder, graph, {})
-    graph.graph["real_schools_only"] = True
+    graph.graph["school_list"] = Path("references/nsw-schools.csv")
     real, _ = snapshot_school_inputs(folder, graph, {})
     assert (len(every), len(real)) == (9, 3)
     assert json.loads((folder / "places.json").read_text())["elements"] == MIXED
