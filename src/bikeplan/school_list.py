@@ -5,7 +5,9 @@ import re
 from functools import cache
 from pathlib import Path
 
-LIST = Path(__file__).resolve().parents[2] / "references" / "nsw-schools.csv"
+import yaml
+
+REFERENCES = Path(__file__).resolve().parents[2] / "references"
 SAME_SITE_M = 1000.0
 GENERIC = {
     "the",
@@ -41,13 +43,13 @@ def core_name(name: str) -> str:
 
 
 @cache
-def listed() -> tuple[frozenset, tuple]:
-    if not LIST.is_file():
-        raise FileNotFoundError(f"School list missing: {LIST}")
-    with LIST.open(newline="") as handle:
+def listed(path: Path) -> tuple[frozenset, tuple]:
+    if not path.is_file():
+        raise FileNotFoundError(f"School list missing: {path}")
+    with path.open(newline="") as handle:
         names = [row["name"] for row in csv.DictReader(handle)]
     if not names:
-        raise ValueError(f"School list is empty: {LIST}")
+        raise ValueError(f"School list is empty: {path}")
     cores = sorted({core_name(n) for n in names} - {""})
     return frozenset(full_name(n) for n in names), tuple(cores)
 
@@ -63,16 +65,18 @@ def same_core(short: str, other: str) -> bool:
     return difflib.SequenceMatcher(None, short, other).ratio() >= SIMILAR
 
 
-def applies(region, snapshot) -> bool:
-    return (
-        region.subdivision == "AU-NSW"
-        and region.boundary.osm_relation is not None
-        and (Path(snapshot) / "manifest.json").is_file()
-    )
+def list_for(region, snapshot) -> Path | None:
+    if region.boundary.osm_relation is None or not (Path(snapshot) / "manifest.json").is_file():
+        return None
+    for side in sorted(REFERENCES.glob("*-schools.yaml")):
+        data = yaml.safe_load(side.read_text())
+        if data["subdivision"] == region.subdivision:
+            return side.parent / data["file"]
+    return None
 
 
-def identity(name: str) -> str | None:
-    full, core = listed()
+def identity(name: str, path: Path) -> str | None:
+    full, core = listed(path)
     whole = full_name(name)
     if not whole:
         return None
@@ -102,14 +106,14 @@ def order(element: dict) -> tuple[int, str]:
     return element["id"], element["type"]
 
 
-def real_schools(elements: list[dict]) -> list[dict]:
+def real_schools(elements: list[dict], path: Path) -> list[dict]:
     kept: dict[int, str | None] = {}
     sites: dict[str, list[tuple[float, float]]] = {}
     for index, element in sorted(
         ((i, e) for i, e in enumerate(elements) if e.get("tags", {}).get("amenity") == "school"),
         key=lambda pair: order(pair[1]),
     ):
-        key = identity(element["tags"].get("name", ""))
+        key = identity(element["tags"].get("name", ""), path)
         point = point_of(element)
         if key is None or point is None:
             kept[index] = None
@@ -127,4 +131,5 @@ def real_schools(elements: list[dict]) -> list[dict]:
 
 
 def filter_elements(elements: list[dict], region, snapshot) -> list[dict]:
-    return real_schools(elements) if applies(region, snapshot) else elements
+    path = list_for(region, snapshot)
+    return elements if path is None else real_schools(elements, path)

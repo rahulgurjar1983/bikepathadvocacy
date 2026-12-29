@@ -179,13 +179,13 @@ def place_kind(tags: dict) -> str | None:
     return None
 
 
-def map_places(snapshot: Path, real_only: bool = False) -> list[dict]:
+def map_places(snapshot: Path, school_list: Path | None = None) -> list[dict]:
     path = snapshot / "places.json"
     if not path.is_file():
         return []
     places = []
     elements = json.loads(path.read_text())["elements"]
-    for element in real_schools(elements) if real_only else elements:
+    for element in real_schools(elements, school_list) if school_list else elements:
         tags = element.get("tags", {})
         point = element if "lat" in element else element.get("center")
         kind = place_kind(tags)
@@ -248,7 +248,7 @@ def map_data(graph, rows: list[list], snapshot: Path, projects: dict) -> dict:
     boundary = json.loads((snapshot / "boundary.geojson").read_text())
     return {
         "boundary": boundary,
-        "places": map_places(snapshot, graph.graph.get("real_schools_only", False)),
+        "places": map_places(snapshot, graph.graph.get("school_list")),
         "projects": projects,
         "segments": merge_pieces(segments),
     }
