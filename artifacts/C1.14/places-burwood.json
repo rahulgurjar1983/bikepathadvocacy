@@ -1,0 +1,31 @@
+{
+ "Veron Road": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Bestic Street": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Cooks River Avenue": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Hercules Street": {
+  "crossing_spots_before": 2,
+  "crossing_spots_after": 2,
+  "dropped": []
+ },
+ "New South Head Road": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "whole_network": {
+  "before": 1562,
+  "after": 1505
+ }
+}

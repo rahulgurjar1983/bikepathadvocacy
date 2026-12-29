@@ -1,0 +1,42 @@
+{
+ "Veron Road": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Bestic Street": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Cooks River Avenue": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "Hercules Street": {
+  "crossing_spots_before": 0,
+  "crossing_spots_after": 0,
+  "dropped": []
+ },
+ "New South Head Road": {
+  "crossing_spots_before": 86,
+  "crossing_spots_after": 85,
+  "dropped": [
+   [
+    [
+     12971880800,
+     911328409
+    ],
+    [
+     "",
+     "Bayswater Road"
+    ]
+   ]
+  ]
+ },
+ "whole_network": {
+  "before": 1207,
+  "after": 1156
+ }
+}

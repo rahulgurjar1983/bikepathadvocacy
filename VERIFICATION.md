@@ -2833,3 +2833,8 @@ uv run python artifacts/C1.14/check.py data/cache/au-nsw-bayside/2026-10-22 arti
 
 Expect: seven tests pass. On the Bayside snapshot of 22 October 2026 the junction check counts crossing spots near each named street before and after the change. Veron Road (Bexley Road at Veron Road) goes from 2 to 0, Cooks River Avenue from 3 to 0 and Bestic Street from 64 to 62. Hercules Street and New South Head Road have none before or after. Whole network 3804 to 3720.
 Artifact: `artifacts/C1.14/places.json`
+
+Other councils: add a fourth argument to `check.py`, the cache file for the built network, and a fifth, the region file. Run `uv run python artifacts/C1.14/check.py data/cache/au-nsw-woollahra/2026-10-01 artifacts/C1.14/places-woollahra.json /tmp/g-woollahra.pkl regions/au-nsw-woollahra.yaml`, and the same with `burwood`.
+Expect: Woollahra, New South Head Road goes from 86 to 85 crossing spots and the whole network from 1207 to 1156. Burwood, Hercules Street stays at 2 and the whole network goes from 1562 to 1505. The other named streets have none there.
+Artifact: `artifacts/C1.14/places-woollahra.json`, `artifacts/C1.14/places-burwood.json`
+Bayside report: the C1.18 run, built after the turn rule landed, exits 0 with no mention of Bexley Road at Veron Road (`artifacts/C1.18/bayside.json`).
