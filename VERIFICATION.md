@@ -2838,3 +2838,16 @@ Other councils: add a fourth argument to `check.py`, the cache file for the buil
 Expect: Woollahra, New South Head Road goes from 86 to 85 crossing spots and the whole network from 1207 to 1156. Burwood, Hercules Street stays at 2 and the whole network goes from 1562 to 1505. The other named streets have none there.
 Artifact: `artifacts/C1.14/places-woollahra.json`, `artifacts/C1.14/places-burwood.json`
 Bayside report: the C1.18 run, built after the turn rule landed, exits 0 with no mention of Bexley Road at Veron Road (`artifacts/C1.18/bayside.json`).
+
+### C1.16
+
+```bash
+uv run pytest tests/test_school_list.py -v
+uv run bikeplan report regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 --out /tmp/c116bay
+uv run python artifacts/C1.16/check.py data/cache/au-nsw-bayside/2026-10-22 /tmp/c116bay
+```
+
+Expect: twelve tests pass. The Bayside run exits 0 (67 minutes) and the check prints 228 mapped schools, 208 real schools, 208 schools on the map, no unnamed school and no preschool or university name.
+Artifact: `artifacts/C1.16/bayside.json`
+
+Left: Inner West and the other councils are rebuilt by their next release run.

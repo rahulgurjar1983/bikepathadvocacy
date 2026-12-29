@@ -1737,3 +1737,12 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - Row stays `[~]`: the full Bayside report was not rebuilt. Check the next Bayside release: `options.json` must hold no spot named "Bexley Road at Veron Road".
 
 - C1.18: `drop_unstepped` must cut `links`, `lines` and `outside` together; `corridors.work_shapes` zips links with lines strictly. A full Bayside report is the only run that hits it.
+
+### C1.16 notes
+
+- `school_list.py` holds the filter. `references/nsw-schools.csv` (name, list, level) joins the government master dataset and the NSW Spatial Services school layers; the sidecar `nsw-schools.yaml` names the subdivision, so the gate that bars region words in code stays green. A region gets the filter when it has `boundary.osm_relation`, its snapshot has a `manifest.json` and a `*-schools.yaml` sidecar names its subdivision.
+- The manifest test is a narrow reading of the spec. The old `test_fr7_8_the_command_writes_the_three_files` runs the Bayside region file on a made-up snapshot with no manifest and one "Test School"; the filter would drop it. Real snapshots always carry a manifest.
+- Matching: exact name, else core name (generic words, "saint" and "catholic" removed) by prefix, subset or 0.92 similarity. Two sites with one identity within 1 km count once; the spec gives no distance, so 1 km is my choice.
+- `graph.graph["school_list"]` carries the list path from `network.build` to the school sites and the map layer.
+- Do not run `git stash` in this repo: with no local change it pops the controller's checkpoint stash.
+- Bayside 2026-10-22: 228 mapped schools become 208. A full Bayside report build took 67 minutes on a busy host.

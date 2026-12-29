@@ -81,7 +81,7 @@ def route_measures(route, region: Region, snapshot) -> dict:
     to_metres = Transformer.from_crs(4326, crs, always_xy=True)
     lines = [LineString(to_metres.itransform(s.points)) for s in sections]
     boundary = graph.graph["boundary"]
-    found = places(snapshot)
+    found = places(snapshot, region)
     for place in found:
         place["x"], place["y"] = to_metres.transform(place["lon"], place["lat"])
     schools = [

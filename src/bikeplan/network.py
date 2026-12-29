@@ -14,6 +14,7 @@ from shapely.geometry import LineString, shape
 from shapely.ops import transform
 
 from bikeplan.config import Profile, Region
+from bikeplan.school_list import list_for as school_list_for
 
 WAY_TAGS = [
     "highway",
@@ -369,6 +370,7 @@ def build(snapshot: str | Path, region: Region, profile: Profile) -> nx.MultiDiG
     if (folder / "parking_evidence.json").is_file():
         graph.graph["parking_evidence"] = json.loads((folder / "parking_evidence.json").read_text())
     graph.graph["boundary"] = boundary_polygon(folder / "boundary.geojson", crs)
+    graph.graph["school_list"] = school_list_for(region, folder)
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
     osm_date = manifest.get("osm_date", region.snapshot.osm_date)
