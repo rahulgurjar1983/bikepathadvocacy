@@ -19,7 +19,7 @@ PLACES = [
 ]
 NEAR_M = 50.0
 snapshot, out = sys.argv[1], sys.argv[2]
-region = load_region("regions/au-nsw-bayside.yaml")
+region = load_region(sys.argv[4] if len(sys.argv) > 4 else "regions/au-nsw-bayside.yaml")
 profile = load_profile(region.profile)
 cache = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 if cache is not None and cache.is_file():
