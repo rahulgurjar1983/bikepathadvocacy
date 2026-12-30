@@ -100,6 +100,7 @@ These rulings answer the loop's open input asks of 16 and 17 October 2026.
 | FR-20.6 | On the test grid, a plan route on my pick is covered, one 300 m away is missed, and the shares match a hand count; the shipped Bayside file holds 24 routes with the source sha256 |
 | FR-20.7 | In headless Chromium, the parts come in order; the word count and Flesch-Kincaid score are measured on the page and a page over either limit fails |
 | FR-20.8 | At both sizes the title, sentence and four numbers lie inside the first screen; at 1440 by 900 the map does too |
+| FR-20.8 | The title for "City of Sydney" has at most 10 words and still names the council and the outcome; the title for Bayside keeps its words |
 | FR-20.9 | With network calls blocked, the backdrop layers draw; each stage button changes the styles and the four numbers to the saved stage values; Play ends on the full plan; a touch drag scrolls the page |
 | FR-20.10 | Typing two letters of a test-grid school lists it; Enter opens its card with the hand-counted trips; `#find-<slug>` opens the same card |
 | FR-20.11 | A test-grid street of known width draws its lanes and parking to scale; an unknown width says "typical width" |
@@ -111,6 +112,8 @@ These rulings answer the loop's open input asks of 16 and 17 October 2026.
 | FR-20.17 | At most three asks, each at most 25 words, naming at most 10 streets |
 | FR-20.18 | "How I know" is at most 80 words; every old section sits inside the closed "Check every number" and every figure link still resolves |
 | FR-20.19 | A planted code word, "step 4", "unnamed" or a four-figure decimal in the visible text fails the check |
+| FR-20.19 | A report whose `path_km.all` is 259.4 and `path_km.pick` is 125.2 shows "259 km" and "125 km" with no decimal, and 12.3 stays "12.3"; no sentence of the page shows a number of 100 or more with a decimal |
+| FR-20.23 | `bikeplan checks --pages <folder>` exits 0 and prints the measured lines on a folder of passing `*-report.html` pages; on a folder holding a page that fails, it exits 1 and names the rule and the measured number; on a folder with no report page it exits 1 |
 | FR-20.20 | No sideways scroll at 360 px; the A4 print has at most 4 pages and holds the named parts |
 | FR-20.21 | axe-core finds no serious or critical violation in the three states; Tab reaches each named control |
 | FR-20.22 | The test-grid page is under 16 MB and opens offline; a page padded past 16 MB fails the size measure; `bikeplan shots` writes two PNG files of the stated sizes whose top rows show the title |
