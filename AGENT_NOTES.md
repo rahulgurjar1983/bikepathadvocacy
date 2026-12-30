@@ -1754,3 +1754,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - `test_fr16_11_map_and_list_links_work_without_a_network` failed once on CI for main (click intercepted at 829,1860) and passed 3 of 3 runs here.
 
 - C1.19: `cadastre_tiles(box, tile_degrees)` takes the start size. `nsw_road_segment` starts at 0.04 on the real endpoint, 0.01 elsewhere. Pick test boxes whose spans the float grid divides cleanly (0.1 / 0.01 gives 11 tiles).
+
+- C1.20: `kmt()` in `report_template.html` is the one km formatter (whole number at 100 or more). `checks --pages <folder>` takes no junit, `--out` or `--release`. The title falls back through shorter sentences until it has 10 words or fewer.

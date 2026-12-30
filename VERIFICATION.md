@@ -2860,3 +2860,16 @@ uv run pytest tests/test_road_segment_tiles.py tests/test_road_segment.py tests/
 
 Expect: all pass. The real endpoint starts from 0.04 degree tiles and any other endpoint from 0.01. A real run over the test box on the live service made 1 request (9 on the old grid) and stored 866 segments.
 Artifact: `artifacts/C1.19/run.json`
+
+### C1.20
+
+```bash
+uv run pytest tests/test_c1_20_page_rules.py -q
+uv run bikeplan run regions/test-grid.yaml --snapshot tests/fixtures/test-grid/snapshot --out /tmp/c120/out
+uv run bikeplan checks --pages /tmp/c120/pages
+```
+
+Expect: the tests pass. The folder run prints 23 measured lines, all met, and exits 0. A page with a planted long number exits 1 and names FR-20.19 and the count; a folder with no report exits 1.
+Artifact: `artifacts/C1.20/pages.txt`
+
+Left: the Camden and Blacktown release pages are rebuilt by their next release run.
