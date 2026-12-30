@@ -391,7 +391,7 @@ main() {
       bounded_backoff "$idle_secs" || exit 2
       continue
     fi
-    if [ "$status" -eq 4 ] || [ "$status" -eq 5 ]; then
+    if [ "$status" -eq 4 ] || [ "$status" -eq 5 ] || [ "$status" -eq 6 ]; then
       log "scheduler waiting; inspect .ralph/status.json; no model turn spent"
       status retry --retry-seconds "$idle_secs" || exit 2
       bounded_backoff "$idle_secs" || exit 2
