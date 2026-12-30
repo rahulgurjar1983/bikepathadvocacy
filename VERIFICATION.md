@@ -2851,3 +2851,12 @@ Expect: the tests pass. The Bayside run exits 0 (41 minutes on 2026-12-30) and t
 Artifact: `artifacts/C1.16/bayside.json`
 
 Left: Inner West and the other councils are rebuilt by their next release run. The Bayside page measures 999 words at load with both credit lines (limit 1,000), by `bikeplan.page_measures.measures`.
+
+### C1.19
+
+```bash
+uv run pytest tests/test_road_segment_tiles.py tests/test_road_segment.py tests/test_cadastre.py -q
+```
+
+Expect: all pass. The real endpoint starts from 0.04 degree tiles and any other endpoint from 0.01. A real run over the test box on the live service made 1 request (9 on the old grid) and stored 866 segments.
+Artifact: `artifacts/C1.19/run.json`

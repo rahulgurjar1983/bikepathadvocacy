@@ -1,0 +1,12 @@
+{
+ "box": [
+  -33.941,
+  151.1065,
+  -33.919,
+  151.1335
+ ],
+ "requests": 1,
+ "segments": 866,
+ "seconds": 51,
+ "url": "https://portal.data.nsw.gov.au/arcgis/rest/services/RoadSegment/MapServer/0"
+}
