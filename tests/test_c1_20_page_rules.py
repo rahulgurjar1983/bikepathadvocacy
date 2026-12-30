@@ -73,7 +73,8 @@ def test_fr20_8_a_long_council_name_keeps_the_title_within_10_words(tmp_path):
 
 def test_fr20_8_the_bayside_title_keeps_its_words(tmp_path, good_page):
     title = script_of(tmp_path, good_page, TITLE)
-    assert title == "All-ages bike routes for Bayside’s schools, stations and shops"
+    quote = "\N{RIGHT SINGLE QUOTATION MARK}"
+    assert title == f"All-ages bike routes for Bayside{quote}s schools, stations and shops"
 
 
 def test_fr20_23_pages_prints_every_measured_line_and_exits_0_when_all_are_met(
