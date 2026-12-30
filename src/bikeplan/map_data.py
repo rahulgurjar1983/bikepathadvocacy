@@ -206,7 +206,7 @@ def map_data(report: dict, pick: dict, paths: list, region, tag: str) -> dict:
     }
     data["council_km"] = report.get("council_km", 0.0)
     data["council_share"] = report.get("council_share", 0.0)
-    for key in ("corridor_counts", "corridor_source"):
+    for key in ("corridor_counts", "corridor_source", "school_credits"):
         if key in report:
             data[key] = report[key]
     return data

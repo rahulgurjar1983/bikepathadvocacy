@@ -33,6 +33,8 @@ def footer(region, data: dict) -> str:
     if "corridor_source" in data:
         source = data["corridor_source"]
         lines.append(f"Corridors: {source['title']}, {source['date']}.")
+    if data.get("school_credits"):
+        lines.append("School lists: " + "; ".join(data["school_credits"]) + ".")
     return "".join(f"<p>{html.escape(line)}</p>" for line in lines)
 
 

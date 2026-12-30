@@ -24,6 +24,8 @@ GENERIC = {
     "parish",
 }
 SIMILAR = 0.92
+LISTED_SUBDIVISIONS = ("AU-NSW",)
+SOURCES = ("government", "spatial")
 NOT_SCHOOLS = re.compile(
     r"\b(pre ?school|kindergarten|kindy|child ?care|day ?care|early learning|nursery|"
     r"long day|early childhood|playgroup|university|tafe|institute of technology)\b"
@@ -65,14 +67,40 @@ def same_core(short: str, other: str) -> bool:
     return difflib.SequenceMatcher(None, short, other).ratio() >= SIMILAR
 
 
+def sidecars() -> list[tuple[Path, dict]]:
+    return [
+        (side, yaml.safe_load(side.read_text()))
+        for side in sorted(REFERENCES.glob("*-schools.yaml"))
+    ]
+
+
 def list_for(region, snapshot) -> Path | None:
     if region.boundary.osm_relation is None or not (Path(snapshot) / "manifest.json").is_file():
         return None
-    for side in sorted(REFERENCES.glob("*-schools.yaml")):
-        data = yaml.safe_load(side.read_text())
+    for side, data in sidecars():
         if data["subdivision"] == region.subdivision:
-            return side.parent / data["file"]
+            path = side.parent / data["file"]
+            listed(path)
+            return path
+    if region.subdivision in LISTED_SUBDIVISIONS:
+        name = f"{region.subdivision.split('-')[-1].lower()}-schools.yaml"
+        raise FileNotFoundError(f"School list missing: references/{name}")
     return None
+
+
+def credit_rows(path: Path) -> list[dict]:
+    for side, data in sidecars():
+        if (side.parent / data["file"]).resolve() == Path(path).resolve():
+            return [
+                {
+                    "source": data[key]["title"],
+                    "licence": data[key]["licence"],
+                    "attribution": data[key]["credit"],
+                    "line": f"{data[key]['credit']}, {data[key]['licence']}",
+                }
+                for key in SOURCES
+            ]
+    raise FileNotFoundError(f"School list sidecar missing for {path}")
 
 
 def identity(name: str, path: Path) -> str | None:

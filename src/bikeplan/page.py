@@ -46,7 +46,7 @@ METHOD = [
 ]
 
 
-def credits_for(manifest: dict) -> list[dict]:
+def credits_for(manifest: dict, extra: list[dict] = ()) -> list[dict]:
     found = {
         (entry["source"], entry["licence"], entry["attribution"]) for entry in manifest["files"]
     }
@@ -60,6 +60,7 @@ def credits_for(manifest: dict) -> list[dict]:
         for source, licence, attribution in found
     ]
     rows.append(dict(OSM_CREDIT))
+    rows.extend(extra)
     unique = {row["line"] + row["source"]: row for row in rows}
     return [unique[key] for key in sorted(unique)]
 

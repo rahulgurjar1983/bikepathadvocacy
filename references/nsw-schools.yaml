@@ -12,11 +12,20 @@ government:
   published: 2026-11-09
   sha256_of_download: 2bc63daaf71d056e52f09af7e9a75e153e3747147e97de3ab0959d1cebd96972
   columns_used: School_name, Level_of_schooling
+  licence: CC BY 4.0
+  licence_quote: "NSW Department of Education data is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence."
+  licence_url: https://data.nsw.gov.au/data/dataset/nsw-education-nsw-public-schools-master-dataset
+  licence_note: The department states CC BY 4.0 on the dataset page, read on 2026-12-30. The Data.NSW licence field there reads Licence Specified by Agency. ICSEA values are outside the licence, and this file holds no ICSEA value.
+  credit: NSW Department of Education, Centre for Education Statistics and Evaluation
 spatial:
   title: NSW Features of Interest, Education Facilities, layers Primary School, Combined Primary Secondary School and High School
   publisher: NSW Spatial Services
   url: https://portal.spatial.nsw.gov.au/server/rest/services/NSW_FOI_Education_Facilities_multiCRS/FeatureServer
   query: layers 0, 1 and 2, query?where=1=1&outFields=generalname, paged by OBJECTID
+  licence: CC BY 4.0
+  licence_basis: Clause 7.2 of the Terms of Service of the NSW Spatial Services portal
+  licence_basis_url: https://portal.spatial.nsw.gov.au/portal/apps/sites/#/homepage/pages/terms-of-service
+  licence_quote: "Unless stated otherwise, Open Data available via the Portal is licensed by the relevant Data Custodian in accordance with the Creative Commons Attribution By 4.0 (CC BY 4.0) Licence."
+  licence_note: The layer item (28fc70ff6b354de7a90a2504bd3c7a92) gives Data Access Policy Open and Terms and Conditions Creative Commons but states no licence version, and the Data.NSW record says License Not Specified. This file claims no explicit licence for the layer itself, only the portal default on the basis above.
+  credit: © State of New South Wales (DCS Spatial Services)
   note: Holds government and non-government schools. A name already in the government list is kept once, as government. No pre-school, technical college or university layer is read.
-licence: Government list CC BY 4.0 as the department states. The Spatial Services layer does not state a licence.
-credit: School names from the NSW Department of Education, Centre for Education Statistics and Evaluation, and NSW Spatial Services

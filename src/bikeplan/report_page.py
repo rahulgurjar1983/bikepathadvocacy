@@ -394,6 +394,8 @@ def credits(data: dict) -> str:
     if "corridor_source" in data:
         source = data["corridor_source"]
         text += f" Corridors: {source['title']}, {source['date']}."
+    if data.get("school_credits"):
+        text += " School lists: " + "; ".join(data["school_credits"]) + "."
     return html.escape(text)
 
 
