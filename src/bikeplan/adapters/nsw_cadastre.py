@@ -38,16 +38,17 @@ def cadastre_url(endpoint: str, tile: tuple[float, float, float, float]) -> str:
 
 def cadastre_tiles(
     box: tuple[float, float, float, float],
+    tile_degrees: float = CADASTRE_TILE_DEGREES,
 ) -> list[tuple[float, float, float, float]]:
     south, west, north, east = box
-    rows = math.ceil((north - south) / CADASTRE_TILE_DEGREES)
-    columns = math.ceil((east - west) / CADASTRE_TILE_DEGREES)
+    rows = math.ceil((north - south) / tile_degrees)
+    columns = math.ceil((east - west) / tile_degrees)
     return [
         (
-            south + row * CADASTRE_TILE_DEGREES,
-            west + column * CADASTRE_TILE_DEGREES,
-            min(south + (row + 1) * CADASTRE_TILE_DEGREES, north),
-            min(west + (column + 1) * CADASTRE_TILE_DEGREES, east),
+            south + row * tile_degrees,
+            west + column * tile_degrees,
+            min(south + (row + 1) * tile_degrees, north),
+            min(west + (column + 1) * tile_degrees, east),
         )
         for row in range(rows)
         for column in range(columns)

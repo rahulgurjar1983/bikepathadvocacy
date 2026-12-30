@@ -16,6 +16,8 @@ ROAD_SEGMENT_ENDPOINT = (
     "https://portal.data.nsw.gov.au/arcgis/rest/services/RoadSegment/MapServer/0"
 )
 ROAD_SEGMENT_LIMIT = 2000
+ROAD_SEGMENT_START_DEGREES = 0.04
+ROAD_SEGMENT_DEFAULT_DEGREES = 0.01
 
 
 def road_segment_url(endpoint: str, tile: tuple[float, float, float, float]) -> str:
@@ -81,14 +83,21 @@ def nsw_road_segment(
     box: tuple[float, float, float, float],
     out: str | Path,
     endpoint: str | None = None,
+    tile_degrees: float | None = None,
 ) -> list[ManifestEntry]:
     out_path = Path(out)
     out_path.mkdir(parents=True, exist_ok=True)
     source = endpoint or ROAD_SEGMENT_ENDPOINT
+    if tile_degrees is None:
+        tile_degrees = (
+            ROAD_SEGMENT_START_DEGREES
+            if source == ROAD_SEGMENT_ENDPOINT
+            else ROAD_SEGMENT_DEFAULT_DEGREES
+        )
     found: dict = {}
     requests = sum(
         cached_segment_tile(source, tile, found, out_path / "road_segment_tiles")
-        for tile in cadastre_tiles(box)
+        for tile in cadastre_tiles(box, tile_degrees)
     )
     frame = geopandas.GeoDataFrame(
         {
