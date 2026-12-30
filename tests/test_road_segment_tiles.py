@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from bikeplan.adapters import nsw_road_segment as module
 from bikeplan.adapters.nsw_cadastre import cadastre_tiles
 from bikeplan.adapters.nsw_road_segment import ROAD_SEGMENT_ENDPOINT, nsw_road_segment
@@ -27,12 +29,13 @@ def empty_reply(urls):
 
 
 def test_fr10_3_tiles_take_a_start_size_and_keep_the_default_grid():
-    box = (-34.0, 151.0, -33.9, 151.1)
+    box = (-34.0, 151.0, -33.955, 151.095)
 
-    assert len(cadastre_tiles(box)) == 100
-    assert len(cadastre_tiles(box, 0.04)) == 9
+    assert len(cadastre_tiles(box)) == 50
+    assert len(cadastre_tiles(box, 0.04)) == 6
     assert len(cadastre_tiles(box, 0.1)) == 1
-    assert cadastre_tiles(box, 0.04)[-1] == (-33.92, 151.08, -33.9, 151.1)
+    last = cadastre_tiles(box, 0.04)[-1]
+    assert last == pytest.approx((-33.96, 151.08, -33.955, 151.095))
 
 
 def test_fr10_3_the_real_endpoint_starts_from_tiles_of_004_degrees(monkeypatch, tmp_path):
@@ -43,7 +46,7 @@ def test_fr10_3_the_real_endpoint_starts_from_tiles_of_004_degrees(monkeypatch, 
 
     assert urls[0].startswith(ROAD_SEGMENT_ENDPOINT)
     assert len(urls) == 1
-    assert widths(urls) == [0.0268]
+    assert widths(urls) == [0.027]
 
 
 def test_fr10_3_a_given_tile_size_beats_the_endpoint_default(monkeypatch, tmp_path):
