@@ -1745,4 +1745,8 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - Matching: exact name, else core name (generic words, "saint" and "catholic" removed) by prefix, subset or 0.92 similarity. Two sites with one identity within 1 km count once; the spec gives no distance, so 1 km is my choice.
 - `graph.graph["school_list"]` carries the list path from `network.build` to the school sites and the map layer.
 - Do not run `git stash` in this repo: with no local change it pops the controller's checkpoint stash.
-- Bayside 2026-10-22: 228 mapped schools become 208. A full Bayside report build took 67 minutes on a busy host.
+- Bayside 2026-10-22: 228 mapped schools become 208. A full Bayside report build took 67 minutes on a busy host, 41 minutes on 2026-12-30.
+- `list_for` raises `FileNotFoundError` naming `references/nsw-schools.yaml` for an `AU-NSW` region with a relation and a manifest when no sidecar matches, and it loads the csv at once so a missing csv fails even with no school in the snapshot. `LISTED_SUBDIVISIONS` in `adapters/school_lists.py` holds the rule (the generic gate bars region words elsewhere in src).
+- Credits: `credit_rows(csv_path)` reads the `government` and `spatial` blocks of the sidecar. `run.py` adds them to `summary.json` credits (so the Data credits list follows) and puts the lines in `data["school_credits"]` for the report credit line and the map footer.
+- The Spatial Services terms page is script-rendered, so a fetch returns nothing. The clause 7.2 quote is the one in spec 07; the government quote was read from the Data.NSW dataset page on 2026-12-30.
+- A fast check of the credit flow: copy `regions/test-grid.yaml` with `osm_relation: 1` in place of the boundary file; the toy run then applies the list in 10 seconds.

@@ -3,5 +3,9 @@
   "real_schools": 208,
   "map_schools": 208,
   "unnamed_on_map": 0,
+  "credit_lines_missing": {
+    "report.html": [],
+    "map.html": []
+  },
   "preschool_or_university_names_on_map": 0
 }

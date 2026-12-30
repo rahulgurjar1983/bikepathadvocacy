@@ -2842,12 +2842,12 @@ Bayside report: the C1.18 run, built after the turn rule landed, exits 0 with no
 ### C1.16
 
 ```bash
-uv run pytest tests/test_school_list.py -v
+uv run pytest tests/test_school_list.py tests/test_school_credits.py -v
 uv run bikeplan report regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 --out /tmp/c116bay
 uv run python artifacts/C1.16/check.py data/cache/au-nsw-bayside/2026-10-22 /tmp/c116bay
 ```
 
-Expect: twelve tests pass. The Bayside run exits 0 (67 minutes) and the check prints 228 mapped schools, 208 real schools, 208 schools on the map, no unnamed school and no preschool or university name.
+Expect: the tests pass. The Bayside run exits 0 (41 minutes on 2026-12-30) and the check prints 228 mapped schools, 208 real schools, 208 schools on the map, no unnamed school, no preschool or university name and no missing credit line in `report.html` or `map.html`.
 Artifact: `artifacts/C1.16/bayside.json`
 
 Left: Inner West and the other councils are rebuilt by their next release run.

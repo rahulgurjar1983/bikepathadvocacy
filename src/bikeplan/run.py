@@ -70,6 +70,7 @@ from bikeplan.report_page import (
     price_works,
     report_data,
 )
+from bikeplan.school_list import credit_rows
 from bikeplan.schools import school_figures, school_section
 from bikeplan.snapshot import verify_snapshot
 from bikeplan.stress import score_edges, stress_features, stress_summary
@@ -242,6 +243,8 @@ def build_all(
         if used is not None:
             used.update(cache=state, key="graph-" + graph_key(snapshot, region, profile))
     weights = {name: item.weight for name, item in region.destinations.items()}
+    school_path = graph.graph.get("school_list")
+    school_credits = credit_rows(school_path) if school_path else []
     scores = score_edges(graph, profile)
     features, stress = network_features(graph, profile, region.proposals.disruption_weights, scores)
     with tempfile.TemporaryDirectory() as scratch:
@@ -272,7 +275,7 @@ def build_all(
         if records
         else "No confirmed project gains enough at the set minimum gain.",
         "not_snapped": access["not_snapped"],
-        "credits": credits_for(manifest),
+        "credits": credits_for(manifest, school_credits),
         **project_summary(records, kinds, stats["corridor_candidates"]),
     }
     network = collection(features)
@@ -384,6 +387,7 @@ def build_all(
         backdrop_layers(Path(snapshot), map_payload["boundary"], region.analysis_buffer_m),
         street_parking(graph, profile),
     )
+    data["school_credits"] = [row["line"] for row in school_credits]
     page_text = five_minute_page(
         region,
         data,
