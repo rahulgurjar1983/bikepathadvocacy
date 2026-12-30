@@ -16,7 +16,7 @@ def test_fr20_7_the_council_card_second_line_keeps_only_the_bay_and_main_roads_n
     driver = shown(tmp_path, data_for(council=council_block() | {"routes": routes}))
     try:
         lines = driver.find_elements(By.CSS_SELECTOR, "#card-council p.line")
-        assert lines[1].text == "Council’s also follows the bay and main roads."
+        assert lines[1].text == "Council\u2019s also follows the bay and main roads."
     finally:
         driver.quit()
 
@@ -60,6 +60,6 @@ def test_fr20_7_the_corridor_line_names_the_area_once(tmp_path):
     driver = shown(tmp_path, data_for())
     try:
         text = driver.find_element(By.ID, "tf-text").text
-        assert text.startswith("Of Bayside’s TfNSW corridor pieces, my routes cover ")
+        assert text.startswith("Of Bayside\u2019s TfNSW corridor pieces, my routes cover ")
     finally:
         driver.quit()
