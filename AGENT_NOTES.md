@@ -1752,3 +1752,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - A fast check of the credit flow: copy `regions/test-grid.yaml` with `osm_relation: 1` in place of the boundary file; the toy run then applies the list in 10 seconds.
 - Word budget (2026-12-30): the two school credit lines add 28 words to the footer, and the Bayside page then measured 1,024 words at load (limit 1,000), so the release run failed FR-20.7. Five lines in `report_template.html` were shortened; the same edits on the built Bayside page give 999 words, and Inner West measures 697 with both credit lines. Measure with `uv run python -c` on `bikeplan.page_measures.measures`, after copying the page to a name that ends `-report.html`. The page has 1 word of room: shorten prose, never the credit lines.
 - `test_fr16_11_map_and_list_links_work_without_a_network` failed once on CI for main (click intercepted at 829,1860) and passed 3 of 3 runs here.
+
+- C1.19: `cadastre_tiles(box, tile_degrees)` takes the start size. `nsw_road_segment` starts at 0.04 on the real endpoint, 0.01 elsewhere. Pick test boxes whose spans the float grid divides cleanly (0.1 / 0.01 gives 11 tiles).
