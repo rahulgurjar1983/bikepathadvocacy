@@ -2850,4 +2850,4 @@ uv run python artifacts/C1.16/check.py data/cache/au-nsw-bayside/2026-10-22 /tmp
 Expect: the tests pass. The Bayside run exits 0 (41 minutes on 2026-12-30) and the check prints 228 mapped schools, 208 real schools, 208 schools on the map, no unnamed school, no preschool or university name and no missing credit line in `report.html` or `map.html`.
 Artifact: `artifacts/C1.16/bayside.json`
 
-Left: Inner West and the other councils are rebuilt by their next release run.
+Left: Inner West and the other councils are rebuilt by their next release run. The Bayside page measures 999 words at load with both credit lines (limit 1,000), by `bikeplan.page_measures.measures`.
