@@ -193,3 +193,126 @@ def test_fr0_34_the_pr_list_asks_github_whether_each_pr_conflicts(repo, tmp_path
     prs = fetch_prs()
     assert prs[0]["mergeable"] == "CONFLICTING"
     assert choose(prs)["state"] == "task"
+
+
+def release(number, status, row="C1.4", run=77):
+    return {
+        "databaseId": run,
+        "status": status,
+        "displayTitle": f"Merge pull request #{number} from owner/loop/{row}-physical-works",
+    }
+
+
+def merged(repo):
+    repo.write(
+        "PROGRESS.md",
+        "- [~] **C1.4** Works (FR-16.6)\n- [ ] **C1.5** Parking (FR-16.7)\n",
+    )
+
+
+def test_fr0_42_a_row_whose_merge_is_still_releasing_gives_way_to_the_next_row(repo):
+    from gates.scheduler import choose
+
+    merged(repo)
+    assert choose([])["row"] == "C1.4"
+    for status in ("queued", "in_progress", "waiting"):
+        picked = choose([], [release(9, status)])
+        assert picked["state"] == "task"
+        assert picked["row"] == "C1.5"
+
+
+def test_fr0_42_a_row_with_nothing_else_to_run_waits_without_a_model_turn(repo):
+    from gates.scheduler import choose
+
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    picked = choose([], [release(9, "in_progress")])
+    assert picked["state"] == "waiting_release"
+    assert picked["row"] == "C1.4"
+    assert picked["run"] == 77
+    assert "release" in picked["reason"]
+
+
+def test_fr0_42_a_finished_release_run_lets_the_row_go_on(repo):
+    from gates.scheduler import choose
+
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    assert choose([], [release(9, "completed")]) == {
+        "state": "task",
+        "row": "C1.4",
+        "title": "Works (FR-16.6)",
+    }
+
+
+def test_fr0_42_a_release_for_another_row_or_an_open_row_holds_nothing(repo):
+    from gates.scheduler import choose
+
+    merged(repo)
+    assert choose([], [release(9, "in_progress", row="C1.9")])["row"] == "C1.4"
+    repo.write("PROGRESS.md", "- [ ] **C1.4** Works (FR-16.6)\n")
+    assert choose([], [release(9, "in_progress")])["row"] == "C1.4"
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    odd = release(9, "in_progress") | {"displayTitle": "docs: tidy"}
+    assert choose([], [odd])["row"] == "C1.4"
+
+
+def test_fr0_42_an_open_pr_of_the_row_is_never_held_by_a_release(repo):
+    from gates.scheduler import choose
+
+    pr = prepared(repo)
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    assert choose([pr], [release(9, "in_progress")])["state"] == "task"
+
+
+def fake_gh(tmp_path, monkeypatch, runs):
+    fake = tmp_path / "bin/gh"
+    fake.parent.mkdir()
+    fake.write_text(
+        "#!/usr/bin/env python3\n"
+        "import sys\n"
+        "if sys.argv[1:3] == ['pr', 'list']:\n"
+        "    print('[]')\n"
+        "elif sys.argv[1:3] == ['run', 'list']:\n"
+        "    assert '--workflow' in sys.argv and 'release.yml' in sys.argv\n"
+        "    assert '--branch' in sys.argv and 'main' in sys.argv\n"
+        f"    {runs}\n"
+        "else:\n"
+        "    sys.exit(9)\n"
+    )
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+
+
+def test_fr0_42_the_release_list_comes_from_github(repo, tmp_path, monkeypatch):
+    from gates.scheduler import fetch_releases
+
+    runs = json.dumps([release(9, "in_progress")])
+    fake_gh(tmp_path, monkeypatch, f"print({runs!r})")
+    assert fetch_releases() == [release(9, "in_progress")]
+
+
+def test_fr0_42_a_github_error_on_the_release_list_is_an_error_not_a_go(
+    repo, tmp_path, monkeypatch, capsys
+):
+    from gates.scheduler import main
+
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    fake_gh(
+        tmp_path, monkeypatch, "print('HTTP 502 from the run list', file=sys.stderr); sys.exit(1)"
+    )
+    assert main(["pick"]) == 2
+    assert "HTTP 502 from the run list" in capsys.readouterr().err
+    assert json.loads((repo.path / ".ralph/status.json").read_text())["phase"] == "scheduler_retry"
+
+
+def test_fr0_42_a_held_row_makes_the_scheduler_exit_with_the_wait_code(
+    repo, tmp_path, monkeypatch, capsys
+):
+    from gates.scheduler import main
+
+    repo.write("PROGRESS.md", "- [~] **C1.4** Works (FR-16.6)\n")
+    runs = json.dumps([release(9, "queued")])
+    fake_gh(tmp_path, monkeypatch, f"print({runs!r})")
+    assert main(["pick"]) == 6
+    assert json.loads((repo.path / ".ralph/status.json").read_text())["phase"] == (
+        "waiting_release"
+    )

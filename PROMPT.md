@@ -27,6 +27,7 @@ You are one turn of a build loop that runs on its own. Do one task well, save it
 
 ## Rules
 
+- **No wide searches, no leftovers.** Never search from `/` or the home folder. Search only the repo and named data folders, and give every search a time limit. Leave no command running in the background when you stop.
 - **Inputs are not yours.** Do not edit `specs/`, `SPECIFICATION.md`, `PROMPT.md`, `CLAUDE.md`, `loop.sh`, `gates/`, `.github/`, `.githooks/`, `deploy/systemd/` or the gate scripts that `specs/00-scaffold.md` lists. The inputs gate fails any `loop/*` PR that does. If an input is wrong, run `git fetch origin` and prove the problem on the fresh `origin/main` in a `git worktree`. Main may have fixed it already. Then write the problem and the proof under `## Spec issues` in `AGENT_NOTES.md`. Write an `input_blocked` result with the proof and stop. If a loop PR is open, its owner waits for changed inputs; the runner spends no model turn on that wait. With no open loop PR, it may pick another eligible row. Do not change the spec to force a pass.
 - **Blocked.** If only a person can unblock a row (a login, a payment, a choice), write the exact ask under `## BLOCKED` in `AGENT_NOTES.md`. Mark the row 👤 with the reason. Write a `human_blocked` result and stop.
 - **Fail hard.** If a tool or check cannot run, the step fails. Do not skip it, warn and go on, or fall back to a weaker check.

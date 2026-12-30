@@ -9,6 +9,7 @@ import sys
 from gates import ledger, loopstate, runnerstatus
 
 OWNER = re.compile(r"^loop/([A-Z]\d+\.\d+)-")
+RELEASE_ROW = re.compile(r"\bloop/([A-Z]\d+\.\d+)-")
 PR_REASON = re.compile(r"\bOpen\b.*?\bPR\s+#?(\d+)\b", re.IGNORECASE)
 
 
@@ -29,7 +30,16 @@ def checks(pr):
     return list(latest.values())
 
 
-def choose(prs):
+def releasing(releases):
+    going = {}
+    for run in releases:
+        match = RELEASE_ROW.search(run["displayTitle"])
+        if match and run["status"] != "completed":
+            going.setdefault(match[1], run["databaseId"])
+    return going
+
+
+def choose(prs, releases=()):
     rows, problems = ledger.load()
     if problems:
         raise ValueError("; ".join(problems))
@@ -67,9 +77,27 @@ def choose(prs):
         if not failed and not conflicting and (pending or (values and pr.get("autoMergeRequest"))):
             return result | {"state": "waiting_ci", "reason": "owner PR awaits CI or merge"}
         return result | {"state": "task"}
-    row = ledger.pick(rows)
+    going = releasing(releases)
+    held = {row.ident: going[row.ident] for row in rows if row.mark == "~" and row.ident in going}
+    row = ledger.pick(rows, skip=frozenset(held))
     if row is not None:
         return {"state": "task", "row": row.ident, "title": row.title}
+    waiting = next(
+        (
+            row
+            for row in rows
+            if row.ident in held and row.pickable and not loopstate.is_blocked(row.ident)
+        ),
+        None,
+    )
+    if waiting is not None:
+        run = held[waiting.ident]
+        return {
+            "state": "waiting_release",
+            "row": waiting.ident,
+            "run": run,
+            "reason": f"release run {run} for the merged work of {waiting.ident} is still going",
+        }
     blocked = [row.ident for row in rows if row.pickable and loopstate.is_blocked(row.ident)]
     if blocked:
         return {
@@ -131,6 +159,29 @@ def fetch_prs():
     return json.loads(result.stdout)
 
 
+def fetch_releases():
+    result = subprocess.run(
+        [
+            "gh",
+            "run",
+            "list",
+            "--workflow",
+            "release.yml",
+            "--branch",
+            "main",
+            "--limit",
+            "10",
+            "--json",
+            "databaseId,status,displayTitle",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=float(os.environ.get("RALPH_GH_SECS", "60")),
+    )
+    return json.loads(result.stdout)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["pick", "repair", "status"])
@@ -141,7 +192,7 @@ def main(argv=None):
         if args.action == "repair":
             print(json.dumps(repaired))
             return 0
-        decision = choose(prs)
+        decision = choose(prs, fetch_releases())
         if args.action == "status":
             print(json.dumps(decision))
             return 0
@@ -156,7 +207,7 @@ def main(argv=None):
             print(decision["row"] + " " + decision["title"])
             return 0
         print(decision.get("reason", state), file=sys.stderr)
-        return {"idle": 3, "blocked": 4, "waiting_ci": 5}[state]
+        return {"idle": 3, "blocked": 4, "waiting_ci": 5, "waiting_release": 6}[state]
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         reason = (
             error.stderr.strip()

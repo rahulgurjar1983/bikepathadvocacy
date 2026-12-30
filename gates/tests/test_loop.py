@@ -933,6 +933,30 @@ def test_fr0_34_blocked_pr_wait_does_not_run_or_block_another_row(loop_repo, tmp
     assert list(json.loads((repo.path / ".ralph/stalls.json").read_text())) == ["P0.2"]
 
 
+def test_fr0_42_a_release_wait_spends_no_model_turn(loop_repo, tmp_path):
+    repo, env, state = loop_repo
+    repo.write("PROGRESS.md", "- [~] **P0.2** Next thing (FR-11.2)\n")
+    binaries = tmp_path / "bin"
+    binaries.mkdir()
+    query = binaries / "gh"
+    run = {
+        "databaseId": 5,
+        "status": "in_progress",
+        "displayTitle": "Merge pull request #7 from owner/loop/P0.2-next",
+    }
+    query.write_text(
+        f"#!{sys.executable}\nimport json, sys\nfrom pathlib import Path\n"
+        f"print('[]' if sys.argv[1] == 'pr' else json.dumps([{run!r}]))\nPath('STOP').touch()\n"
+    )
+    query.chmod(0o755)
+    env.pop("RALPH_PICK_CMD")
+    env["PATH"] = f"{binaries}{os.pathsep}{env['PATH']}"
+    result = run_loop(repo, env, "1")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert count(state) == 0
+    assert "scheduler waiting" in result.stdout
+
+
 def test_fr0_37_scoped_fallback_keeps_stdin_and_cleans_each_provider(loop_repo, tmp_path):
     repo, env, state = loop_repo
     binaries = tmp_path / "bin"

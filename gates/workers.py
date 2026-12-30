@@ -37,6 +37,8 @@ def command(unit, seconds, args):
         "--property=CPUWeight=20",
         "--property=IOWeight=20",
         "--",
+        "ionice",
+        "-c3",
         "timeout",
         "--kill-after=15",
         str(seconds),

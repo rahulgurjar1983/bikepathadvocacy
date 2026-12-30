@@ -70,3 +70,13 @@ def test_fr0_37_scope_collected_during_stop_is_already_clean(monkeypatch):
 
     monkeypatch.setattr(workers.subprocess, "run", run)
     workers.stop("bikepath-worker-12-34.scope")
+
+
+def test_fr0_43_worker_commands_run_at_idle_disk_priority():
+    from gates.workers import command
+
+    args = command("bikepath-worker-12-34.scope", 120, ["agent", "-p", "x"])
+    split = args.index("--")
+    assert args[split + 1 : split + 3] == ["ionice", "-c3"]
+    assert args[split + 3 : split + 5] == ["timeout", "--kill-after=15"]
+    assert args[-3:] == ["agent", "-p", "x"]

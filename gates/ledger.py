@@ -75,10 +75,17 @@ def open_issues(path: Path = NOTES) -> set[str]:
     return found
 
 
-def pick(rows: list[Row]) -> Row | None:
+def pick(rows: list[Row], skip: frozenset[str] = frozenset()) -> Row | None:
     from gates.loopstate import is_blocked
 
-    return next((row for row in rows if row.pickable and not is_blocked(row.ident)), None)
+    return next(
+        (
+            row
+            for row in rows
+            if row.pickable and row.ident not in skip and not is_blocked(row.ident)
+        ),
+        None,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
