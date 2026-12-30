@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from bikeplan.adapters.school_lists import LISTED_SUBDIVISIONS
+
 REFERENCES = Path(__file__).resolve().parents[2] / "references"
 SAME_SITE_M = 1000.0
 GENERIC = {
@@ -24,7 +26,6 @@ GENERIC = {
     "parish",
 }
 SIMILAR = 0.92
-LISTED_SUBDIVISIONS = ("AU-NSW",)
 SOURCES = ("government", "spatial")
 NOT_SCHOOLS = re.compile(
     r"\b(pre ?school|kindergarten|kindy|child ?care|day ?care|early learning|nursery|"
