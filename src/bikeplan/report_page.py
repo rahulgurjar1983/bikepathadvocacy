@@ -727,7 +727,17 @@ def five_minute_page(region, data: dict, head: str, inner: str, figures=()) -> s
         text = drop_last_card(text, "tfnsw")
     if 'id="ly-' not in text:
         text = re.sub(r'\s*<div class="mapctl".*?</div>', "", text, count=1, flags=re.S)
-    headline = f"All-ages bike routes for {area}\u2019s schools, stations and shops"
+    headline = next(
+        text
+        for text in (
+            f"All-ages bike routes for {area}\u2019s schools, stations and shops",
+            f"All-ages bike routes for {area}\u2019s schools and stations",
+            f"All-ages bike routes for {area}\u2019s schools",
+            f"All-ages bike routes in {area}",
+            "All-ages bike routes",
+        )
+        if len(text.split()) <= 10
+    )
     for key, value in {
         "TITLE": f"Bike paths in {html.escape(region.name)}",
         "DESCRIPTION": html.escape(headline),

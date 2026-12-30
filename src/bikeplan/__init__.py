@@ -3,7 +3,7 @@ import sys
 from importlib.metadata import version
 
 from bikeplan.access import write_access
-from bikeplan.checks import write_checks
+from bikeplan.checks import pages_command, write_checks
 from bikeplan.config import ConfigError, config_hash, load_profile, load_region
 from bikeplan.fit import fit_summary
 from bikeplan.network import build, summarise
@@ -135,10 +135,11 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--out", required=True, help="Output directory")
     review.add_argument("--reply", help="Right of reply file")
     checks = commands.add_parser("checks", help=CHECKS_HELP, description=CHECKS_HELP)
-    checks.add_argument("junit", help="Test results in JUnit XML")
+    checks.add_argument("junit", nargs="?", help="Test results in JUnit XML")
     checks.add_argument("--root", default=".", help="Repository folder")
-    checks.add_argument("--out", required=True, help="Output file")
-    checks.add_argument("--release", required=True, help="Folder holding the release reports")
+    checks.add_argument("--out", help="Output file")
+    checks.add_argument("--release", help="Folder holding the release reports")
+    checks.add_argument("--pages", help="Folder of reports to measure against the page rules")
     shots = commands.add_parser("shots", help=SHOTS_HELP, description=SHOTS_HELP)
     shots.add_argument("page", help="Report page")
     shots.add_argument("--out", required=True, help="Output folder")
@@ -520,7 +521,12 @@ def main(argv: list[str] | None = None) -> int:
         return review(args.route, args.claims, args.region, args.snapshot, args.out, args.reply)
     if args.command == "shots":
         return write_shots(args.page, args.out)
+    if args.command == "checks" and args.pages:
+        return pages_command(args.pages)
     if args.command == "checks":
+        if not (args.junit and args.out and args.release):
+            print("checks needs junit, --out and --release, or --pages", file=sys.stderr)
+            return 2
         return write_checks(args.root, args.junit, args.out, args.release)
     if (args.command, getattr(args, "subcommand", None)) == ("config", "show"):
         return config_show(args.region)
