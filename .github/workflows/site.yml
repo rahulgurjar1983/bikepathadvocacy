@@ -128,6 +128,11 @@ jobs:
           uv run --frozen bikeplan report "$region" --snapshot "$data" --out built
           uv run --frozen python scripts/baseline.py "$region" "$data" baseline.json
           (cd built && sha256sum --check --strict SHA256SUMS && sha256sum --check --strict MAP-SHA256SUMS)
+      - name: Check the report against the page rules
+        run: |
+          mkdir -p measured
+          cp built/report.html "measured/$ID-report.html"
+          uv run --frozen bikeplan checks --pages measured
       - name: Keep the report for the site
         run: |
           mkdir -p up
