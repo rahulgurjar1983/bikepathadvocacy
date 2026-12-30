@@ -47,7 +47,7 @@ Tests use small graphs whose distances can be checked by hand.
 
 | Spec ID | What the tests show |
 |---------|---------------------|
-| FR-7.1 | Each tag case maps to its type; a way uses its centre; duplicates count once. In a run for an NSW council, a preschool, a university building and an unnamed ground are left out, and two sites of one school count once. With the list file missing, that run fails and names the file |
+| FR-7.1 | Each tag case maps to its type; a way uses its centre; duplicates count once. In a run for an NSW council, a preschool, a university building and an unnamed ground are left out, and two sites of one school count once. With `references/nsw-schools.yaml` or `references/nsw-schools.csv` missing, a run for a real NSW council fails and names the file; the made-up test grid and a snapshot with no manifest still run |
 | FR-7.2 | Ten shops in a row 100 m apart make one centre; nine do not; a 200 m gap splits a cluster; the order is stable |
 | FR-7.3 | A point 250 m away snaps; one 350 m away is listed |
 | FR-7.4 | A unit of 120 people over 3 residential nodes gives 40 each; the two fallbacks work; a unit outside the boundary is left out |
