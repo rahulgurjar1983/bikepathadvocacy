@@ -382,6 +382,7 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const C={today:css("--today"),plan:css("--plan"),spot:css("--spot"),notyet:css("--notyet"),council:css("--council"),tfnsw:css("--mapline"),bikepath:css("--bikepath"),
   water:css("--mapwater"),park:css("--mappark"),air:css("--mapair"),street:css("--mapstreet"),rail:css("--maprail"),outside:css("--mapout"),line:css("--mapline")};
 const fmt=n=>Math.round(n).toLocaleString("en-AU");
+const kmt=k=>{const r=Math.round(k*10)/10;return r>=100?fmt(k):r.toFixed(1)};
 const src=(u,t,d)=>'Source: <a class="src" href="'+u+'">'+t+'</a>'+(d?', '+d:'')+'.';
 const FIX={path:"Short path and crossing",quietway:"Quiet street: 30 km/h and fewer cars cutting through",cycleway_in_spare:"Protected bike lane in spare road space",
   cycleway_parking_one_side:"Protected bike lane in place of parking on one side",
@@ -570,7 +571,7 @@ function secPair(w){
   const total=Math.max(before.reduce((a,x)=>a+x[1],0),after.reduce((a,x)=>a+x[1],0));
   return '<div class="xs"><figure><figcaption>Before</figcaption>'+xdraw(before,total,false)+'</figure><figure><figcaption>After</figcaption>'+xdraw(after,total,w.fix==="quietway")+'</figure></div><p class="xn">'+(sec.w==null?"typical width":"Road "+sec.w.toFixed(1)+" m kerb to kerb")+'</p>';
 }
-const lenText=km=>km<1?Math.round(km*1000)+" m":km.toFixed(1)+" km";
+const lenText=km=>km<1?Math.round(km*1000)+" m":kmt(km)+" km";
 
 const byFix={};D.works.forEach(w=>{const f=byFix[w.fix]||(byFix[w.fix]={km:0,park:0,n:0});f.km+=w.km;f.park+=w.park;f.n++;});
 const FIXTXT={quietway:"A 30 km/h limit and planters stop cars cutting through.",
@@ -586,7 +587,7 @@ const CROSS={zebra:["Raised zebra crossing","A raised zebra crossing across a tw
   path:["Short path and crossing","A short shared path that ends at a crossing","A short path, then a crossing.","A short shared path and a crossing finish the route."]};
 const crossSvg=k=>'<div class="xs"><figure><svg viewBox="0 0 320 88" role="img" aria-label="'+CROSS[k][1]+'"><rect x="0" y="0" width="320" height="88" fill="#e9e5dc"/><rect x="0" y="16" width="320" height="56" fill="#5b6270"/>'+Array.from({length:7},(_,i)=>'<rect x="'+(130+i*9)+'" y="16" width="5" height="56" fill="#fff"/>').join("")+(k==="path"?'<rect x="0" y="4" width="320" height="10" fill="#7fb98d"/>':'<rect x="120" y="16" width="80" height="56" fill="#2f9e44" opacity=".25"/>')+'<text x="160" y="84" text-anchor="middle" font-size="9" fill="currentColor">'+CROSS[k][2]+'</text></svg></figure></div>';
 if(fixesEl){
-const cards=Object.entries(byFix).map(([fix,v])=>({km:v.km,html:'<h3>'+(FIX[fix]||fix)+'</h3><div class="km"><a class="fig" href="'+fg("fix:"+fix)+'">'+v.km.toFixed(1)+'</a> <small>km</small></div>'+pair(fix)+'<p>'+(FIXTXT[fix]||"")+' <b>'+(v.park?fmt(v.park)+" parking spaces.":"No parking lost.")+'</b></p>'}));
+const cards=Object.entries(byFix).map(([fix,v])=>({km:v.km,html:'<h3>'+(FIX[fix]||fix)+'</h3><div class="km"><a class="fig" href="'+fg("fix:"+fix)+'">'+kmt(v.km)+'</a> <small>km</small></div>'+pair(fix)+'<p>'+(FIXTXT[fix]||"")+' <b>'+(v.park?fmt(v.park)+" parking spaces.":"No parking lost.")+'</b></p>'}));
 Object.keys(CROSS).forEach(k=>{const own=D.spots.filter(s=>s.kind===k);if(!own.length)return;
   const park=own.reduce((a,s)=>a+s.park,0);
   cards.push({km:own.reduce((a,s)=>a+s.m,0)/1000,html:'<h3>'+CROSS[k][0]+'</h3><div class="km"><a class="fig" href="'+fg("spots")+'">'+own.length+'</a> <small>spot'+(own.length===1?"":"s")+'</small></div>'+crossSvg(k)+'<p>'+CROSS[k][3]+' <b>'+(park?fmt(park)+" parking spaces"+(k==="signals"?" (assumed).":"."):"No parking lost.")+'</b></p>'});});
@@ -660,7 +661,7 @@ const placesOf=v=>Object.values(v.places).reduce((a,n)=>a+n,0),placesAll=Object.
 document.getElementById("cost-note").textContent="Each cost is a "+D.cost_note+".";
 const pt=D.parking_total,pk=v=>pt?fmt(v)+" ("+Math.round(v/pt*100)+"%)":fmt(v);
 if(pt)document.getElementById("cost-note").textContent+=" Shares are of "+fmt(pt)+" street parking spaces.";
-const rows=[["Rough cost",st.first.cost_text,st.works.cost_text],["Parking spaces that change",pk(f.park),pk(g.park)],["Traffic lanes removed",st.first.lane.toFixed(1)+" km",st.works.lane.toFixed(1)+" km"],["Streets set to 30 km/h",st.first.slow.toFixed(0)+" km",st.works.slow.toFixed(0)+" km"]];
+const rows=[["Rough cost",st.first.cost_text,st.works.cost_text],["Parking spaces that change",pk(f.park),pk(g.park)],["Traffic lanes removed",kmt(st.first.lane)+" km",kmt(st.works.lane)+" km"],["Streets set to 30 km/h",st.first.slow.toFixed(0)+" km",st.works.slow.toFixed(0)+" km"]];
 const gains=[["Trips that are all-ages",Math.round(f.score)+"%",Math.round(g.score)+"%"],["Places with an all-ages ride",placesOf(st.first)+" of "+placesAll,placesOf(st.works)+" of "+placesAll]];
 document.getElementById("compare").innerHTML='<caption class="sr" style="caption-side:bottom;text-align:left;padding:10px 16px;color:var(--ink-3);font-size:.85rem">Spot parking counts 30 m of kerb a crossing.</caption><thead><tr><th scope="col"><span class="vh">Measure</span></th><th scope="col">First stage</th><th scope="col">Full plan</th></tr></thead><tbody>'+
   gains.map(r=>'<tr class="gainrow"><th scope="row">'+r[0]+'</th><td class="v">'+r[1]+'</td><td class="v">'+r[2]+'</td></tr>').join("")+
@@ -743,7 +744,7 @@ function workNote(w){
 }
 function workCard(ws,title,kind){
   res.innerHTML='<div class="result-grid"><div><p class="eyebrow">'+kind+'</p><h3>'+esc(title)+'</h3><div class="facts"><div class="fact"><b>'+lenText(ws.reduce((a,w)=>a+w.km,0))+'</b><span>of works</span></div><div class="fact"><b>'+fmt(ws.reduce((a,w)=>a+w.park,0))+'</b><span>parking spaces change</span></div><div class="fact"><b>'+(ws.some(w=>w.stage===1)?"First":"Later")+'</b><span>stage</span></div></div><p style="margin-top:12px">'+copyBtn()+'</p></div><div>'+
-   ws.map(w=>'<article class="swork"><p><b>'+FIX[w.fix]+'</b></p><p><b>'+lenText(w.km)+'</b> · '+(w.stage===1?"First stage":"Full plan")+' · '+(w.park?w.park+" parking space"+(w.park===1?"":"s"):"No parking lost")+' · '+(w.lane?w.lane.toFixed(1)+" km of traffic lane":"No traffic lane lost")+'</p>'+secPair(w)+workNote(w)+'</article>').join("")+'</div></div>';
+   ws.map(w=>'<article class="swork"><p><b>'+FIX[w.fix]+'</b></p><p><b>'+lenText(w.km)+'</b> · '+(w.stage===1?"First stage":"Full plan")+' · '+(w.park?w.park+" parking space"+(w.park===1?"":"s"):"No parking lost")+' · '+(w.lane?kmt(w.lane)+" km of traffic lane":"No traffic lane lost")+'</p>'+secPair(w)+workNote(w)+'</article>').join("")+'</div></div>';
   res.classList.add("show");
   res.querySelectorAll("button.maplink").forEach(b=>b.addEventListener("click",()=>{const at=b.dataset.at.split(",").map(Number);document.getElementById("top").scrollIntoView({behavior:reduce?"auto":"smooth"});focusMap(at,17);}));
   const pts=ws.filter(w=>w.at).map(w=>ll(w.at));
@@ -763,13 +764,13 @@ function showWard(w){
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function showPath(p){
-  res.innerHTML='<p class="eyebrow">Bike path today</p><h3>'+esc(p.name)+'</h3><div class="facts"><div class="fact"><b>'+(p.km<1?p.km.toFixed(2):p.km.toFixed(1))+' km</b><span>long</span></div><div class="fact"><b>'+Math.round(p.share*100)+'%</b><span>of it on my pick</span></div></div><p style="margin-top:12px">'+copyBtn()+'</p>';
+  res.innerHTML='<p class="eyebrow">Bike path today</p><h3>'+esc(p.name)+'</h3><div class="facts"><div class="fact"><b>'+(p.km<1?p.km.toFixed(2):kmt(p.km))+' km</b><span>long</span></div><div class="fact"><b>'+Math.round(p.share*100)+'%</b><span>of it on my pick</span></div></div><p style="margin-top:12px">'+copyBtn()+'</p>';
   res.classList.add("show");res.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 }
 if(D.paths.length){
   document.getElementById("key-path").hidden=false;
   const note=document.getElementById("pathnote");
-  note.innerHTML='<a class="fig" href="'+fg("pathkm")+'">'+D.path_km.all.toFixed(1)+'</a> km of bike paths are open today; my pick uses <a class="fig" href="'+fg("pickkm")+'">'+D.path_km.pick.toFixed(1)+'</a> km of them.';
+  note.innerHTML='<a class="fig" href="'+fg("pathkm")+'">'+kmt(D.path_km.all)+'</a> km of bike paths are open today; my pick uses <a class="fig" href="'+fg("pickkm")+'">'+kmt(D.path_km.pick)+'</a> km of them.';
   note.hidden=false;
 }
 function inside(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}

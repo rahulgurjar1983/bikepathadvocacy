@@ -1,0 +1,23 @@
+FR-20.7: test-grid-report.html: words at load: 191 of at most 1,000, met
+FR-20.7: test-grid-report.html: Flesch-Kincaid grade of the prose: 3.1 of at most 8.0, met
+FR-20.8: test-grid-report.html: words in the title: 9 of at most 10, met
+FR-20.8: test-grid-report.html: words in the opening sentence: 11 of at most 25, met
+FR-20.8: test-grid-report.html: hero big numbers missing: 0 of at most 0, met
+FR-20.8: test-grid-report.html: hero parts below the first screen at 1440 by 900: 0 of at most 0, met
+FR-20.8: test-grid-report.html: hero parts below the first screen at 390 by 844: 0 of at most 0, met
+FR-20.8: test-grid-report.html: map below the first screen at 1440 by 900: 0 of at most 0, met
+FR-20.19: test-grid-report.html: plain words broken: 0 of at most 0, met
+FR-20.20: test-grid-report.html: pixels of sideways scroll at 360 px: 0 of at most 0, met
+FR-20.20: test-grid-report.html: pixels body text is short of 17: 0 of at most 0, met
+FR-20.20: test-grid-report.html: pixels a big number is short of 40 at 390 px: 0 of at most 0, met
+FR-20.20: test-grid-report.html: characters the longest line is over 70: 0 of at most 0, met
+FR-20.20: test-grid-report.html: font downloads: 0 of at most 0, met
+FR-20.20: test-grid-report.html: pages printed on A4: 2 of at most 4, met
+FR-20.21: test-grid-report.html: serious or critical axe-core violations at load: 0 of at most 0, met
+FR-20.21: test-grid-report.html: serious or critical axe violations with a place card open: 0 of at most 0, met
+FR-20.21: test-grid-report.html: named controls the Tab key misses: 0 of at most 0, met
+FR-20.21: test-grid-report.html: focus stops without a visible ring: 0 of at most 0, met
+FR-20.22: test-grid-report.html: page size in bytes: 358,909 of at most 16,777,216, met
+FR-20.22: test-grid-report.html: network requests at load: 0 of at most 0, met
+FR-20.25: test-grid-report.html: sections out of the mock's order: 0 of at most 0, met
+FR-20.25: test-grid-report.html: unfilled slots: 0 of at most 0, met

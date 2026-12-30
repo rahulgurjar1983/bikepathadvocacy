@@ -799,3 +799,18 @@ def write_checks(root: str, junit: str, out: str, release: str) -> int:
         print(f"checks: fails: {', '.join(failing)}", file=sys.stderr)
         return 1
     return 0
+
+
+def pages_command(folder: str) -> int:
+    reports = sorted(Path(folder).glob("*-report.html"))
+    if not reports:
+        print(f"checks: no report in {folder}", file=sys.stderr)
+        return 1
+    failing = 0
+    for spec_id, items in measures(reports).items():
+        for item in items:
+            print(f"{spec_id}: {item['line']}")
+            if not item["met"]:
+                print(f"checks: {spec_id}: {item['line']}", file=sys.stderr)
+                failing += 1
+    return 1 if failing else 0
