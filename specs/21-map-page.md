@@ -45,6 +45,7 @@ Every release ships a map page and its Google Maps layer files, built from the s
 | FR-21.2 | The test-grid report map draws a bike path today that is not on my pick, in the teal style, and the key names it; the caption sentence holds the hand-counted km |
 | FR-21.3 | The test-grid `map.html` has the target's section IDs in order and its `:root` tokens with equal values; a run with no council plan has no council section or layer; with network calls blocked, the page draws every layer |
 | FR-21.4 | Each popup of the test-grid page has the links of its kind, and each link matches its section 3 form; `#<id>` opens that item's popup |
+| FR-21.4 | A popup is at full opacity in the first frame after it opens, so its heading reads at once; the map has no fade animation, and the popup text is the same as before |
 | FR-21.5 | Each test-grid layer file parses with `lxml`, holds the hand-counted placemarks and the same links; `map.kml` holds one folder for each layer file; a planted layer of 2,001 placemarks fails |
 | FR-21.7 | A planted console error, network request, wrong count or bad link fails its check in `checks.html` |
 | FR-21.8 | axe-core finds no serious or critical violation in the four states; Tab reaches each named control |
