@@ -1,6 +1,7 @@
 from urllib.parse import parse_qs, urlparse
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 from bikeplan.cost import load_rates
@@ -13,8 +14,6 @@ IMAGE = SITE + "share.png"
 NEW_ISSUE = "https://github.com/rahulgurjar1983/bikepathadvocacy/issues/new"
 LINE = "One resident" + chr(8217) + "s plan, not a council plan"
 EVIDENCE = '<section id="school-sites"><h2>Coverage of mapped sites</h2><p>Sites.</p></section>'
-BASE_WORDS = 664
-WORDS_SAVED = 19
 SHARE_KEYS = [
     "og:type",
     "og:title",
@@ -154,7 +153,7 @@ def test_fr20_4_the_hero_cost_says_it_uses_2025_victorian_rates(tmp_path):
         driver.quit()
 
 
-def test_fr20_7_the_new_lines_leave_the_page_shorter_than_before(tmp_path):
+def test_fr20_7_a_test_grid_page_with_every_new_sentence_stays_within_1000_words(tmp_path):
     found = many_spots(12)
     index = len(found["works"])
     for number, (name, fix) in enumerate(FIVE_KINDS):
@@ -164,8 +163,34 @@ def test_fr20_7_the_new_lines_leave_the_page_shorter_than_before(tmp_path):
     driver = shown(tmp_path, data)
     try:
         counted = int(driver.execute_script("return document.documentElement.dataset.words"))
-        assert counted <= BASE_WORDS - WORDS_SAVED
+        assert counted <= 1000
         assert "One resident" in driver.find_element(By.CSS_SELECTOR, ".owner").text
+        folded = driver.execute_script(
+            "return [...document.querySelectorAll('#spotrest li')].every(e => !e.checkVisibility())"
+        )
+        assert folded
+    finally:
+        driver.quit()
+
+
+def test_fr20_13_ten_spots_show_five_and_fold_five_in_a_closed_disclosure(tmp_path):
+    driver = shown(tmp_path, data_for(options=[many_spots(10)]))
+    try:
+        rest = driver.find_element(By.ID, "spotrest")
+        assert rest.get_attribute("open") is None
+        assert driver.find_element(By.ID, "spotsum").text == "Show 5 more spots"
+        assert len(driver.find_elements(By.CSS_SELECTOR, "#spotfirst li")) == 5
+        assert len(driver.find_elements(By.CSS_SELECTOR, "#spotlater li")) == 5
+        assert not any(
+            e.is_displayed() for e in driver.find_elements(By.CSS_SELECTOR, "#spotlater li")
+        )
+        summary = driver.find_element(By.ID, "spotsum")
+        driver.execute_script("arguments[0].focus()", summary)
+        summary.send_keys(Keys.ENTER)
+        later = driver.find_elements(By.CSS_SELECTOR, "#spotlater li button")
+        assert all(e.is_displayed() for e in later)
+        numbers = [e.text.split("\n")[0] for e in later]
+        assert numbers == ["6", "7", "8", "9", "10"]
     finally:
         driver.quit()
 

@@ -134,6 +134,7 @@ def test_fr20_13_the_sentence_numbers_link_to_their_own_figures(tmp_path):
 def test_fr20_13_the_list_shows_at_most_ten_ranked_by_trips_and_counts_the_rest(tmp_path):
     driver = open_page(shown(tmp_path, data_for(options=[many_spots(10)])))
     try:
+        driver.execute_script("document.getElementById('spotrest').open = true")
         items = texts(driver, "#spotlist li")
         assert len(items) == 10
         trips = [int(item.split("\n")[-2]) for item in items]
