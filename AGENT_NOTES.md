@@ -1756,3 +1756,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.19: `cadastre_tiles(box, tile_degrees)` takes the start size. `nsw_road_segment` starts at 0.04 on the real endpoint, 0.01 elsewhere. Pick test boxes whose spans the float grid divides cleanly (0.1 / 0.01 gives 11 tiles).
 
 - C1.20: `kmt()` in `report_template.html` is the one km formatter (whole number at 100 or more). `checks --pages <folder>` takes no junit, `--out` or `--release`. The title falls back through shorter sentences until it has 10 words or fewer.
+
+- C1.21: report and map page scripts sit inside blocks, so tests reach them through the page (type in the search box), not by calling `showPlace` or reading `map`. Unnamed places keep an empty `name` in the data; the page words fall back to the kind word.
