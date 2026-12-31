@@ -6,10 +6,12 @@ from tests.test_map_page import map_data_for, page_text
 from tests.test_map_page import open_page as open_map
 
 OPEN_AT_ONCE = """
-const pin=[...document.querySelectorAll('.pmark')].find(e=>e.parentElement.title==='Station').parentElement;
+const pin=[...document.querySelectorAll('.pmark')]
+.find(e=>e.parentElement.title==='Station').parentElement;
 pin.click();
 const box=document.querySelector('.leaflet-popup');
-return [getComputedStyle(box).opacity, document.querySelector('#map').classList.contains('leaflet-fade-anim')];
+const map=document.querySelector('#map');
+return [getComputedStyle(box).opacity, map.classList.contains('leaflet-fade-anim')];
 """
 
 
