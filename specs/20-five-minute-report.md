@@ -103,6 +103,7 @@ These rulings answer the loop's open input asks of 16 and 17 October 2026.
 | FR-20.8 | The title for "City of Sydney" has at most 10 words and still names the council and the outcome; the title for Bayside keeps its words |
 | FR-20.9 | With network calls blocked, the backdrop layers draw; each stage button changes the styles and the four numbers to the saved stage values; Play ends on the full plan; a touch drag scrolls the page |
 | FR-20.10 | Typing two letters of a test-grid school lists it; Enter opens its card with the hand-counted trips; `#find-<slug>` opens the same card |
+| FR-20.10 | With two unnamed stations in the data, every example chip has text and no search result is empty; a kind with no named entry has no chip; an unnamed station in a place card list or a map popup is called "Station" |
 | FR-20.11 | A test-grid street of known width draws its lanes and parking to scale; an unknown width says "typical width" |
 | FR-20.12 | Each fix of the test-grid pick has one card with its plain name; no code word shows |
 | FR-20.13 | On the test grid, a signal spot on an unnamed path that crosses a named arterial road beside a named local street is called "<arterial> at <street>", and no spot name holds "A path" or "unnamed"; where one short-path spot joins two quiet-street works, the score without spots and with them, and the spot's trips, match a hand count; the score without spots differs from every ladder step's score; a short-path spot is labelled "short path and crossing"; the spot sentence and list hold the hand-worked values; clicking a spot moves the map |
@@ -116,9 +117,11 @@ These rulings answer the loop's open input asks of 16 and 17 October 2026.
 | FR-20.23 | `bikeplan checks --pages <folder>` exits 0 and prints the measured lines on a folder of passing `*-report.html` pages; on a folder holding a page that fails, it exits 1 and names the rule and the measured number; on a folder with no report page it exits 1 |
 | FR-20.20 | No sideways scroll at 360 px; the A4 print has at most 4 pages and holds the named parts |
 | FR-20.21 | axe-core finds no serious or critical violation in the three states; Tab reaches each named control |
+| FR-20.21 | A page whose first station has no name has no serious or critical violation at load, with a place card open and with a street card open (on base it fails with `button-name`) |
 | FR-20.22 | The test-grid page is under 16 MB and opens offline; a page padded past 16 MB fails the size measure; `bikeplan shots` writes two PNG files of the stated sizes whose top rows show the title |
 | FR-20.24 | On the test grid, a council plan route that is 20% longer than the shortest calm path is taken by Council plan first and not by Calm streets; with no council plan file there is no such option |
 | FR-20.23 | Artifact: the Bayside release `checks.html` shows each measured value "met" |
+| FR-20.23 | `checks --pages` on a page with one planted nameless button exits 1 and prints `button-name`, `critical` and the selector on stderr after the failing line; its existing lines are unchanged |
 
 ## 6. Design target
 
