@@ -35,7 +35,7 @@ def owner_line(region) -> str:
 
 
 def share_tags(region, title: str, description: str, page: str = "") -> str:
-    slug = region.id.split("-", 2)[2]
+    slug = region.id.split("-", 2)[-1]
     pairs = [
         ("property", "og:type", "website"),
         ("property", "og:title", title),
