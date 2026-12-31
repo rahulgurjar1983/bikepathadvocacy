@@ -131,7 +131,11 @@ def test_fr20_3_the_stage_table_says_the_same_and_the_link_opens_the_coverage(tm
         assert "place on the map" in note.text
         assert "2 of 3" in note.text
         assert driver.execute_script("return document.getElementById('evidence').open") is False
-        note.find_element(By.TAG_NAME, "a").click()
+        link = note.find_element(By.TAG_NAME, "a")
+        driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", link
+        )
+        link.click()
         WebDriverWait(driver, 10).until(
             lambda d: d.execute_script("return document.getElementById('evidence').open")
         )
