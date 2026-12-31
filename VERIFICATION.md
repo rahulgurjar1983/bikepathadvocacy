@@ -2901,3 +2901,12 @@ uv run bikeplan checks --pages /tmp/c121/pages
 
 Expect: the tests pass. The test grid report exits 0 with every line met. The same report with an empty button planted exits 1 and prints `axe button-name, critical, main > button` on stderr after each failing line. No Hills snapshot was rebuilt here; the Hills release run proves that page.
 Artifact: `artifacts/C1.21/bad-err.txt`
+
+### C1.22
+
+```bash
+for i in 1 2 3; do uv run pytest tests/test_c1_21_no_empty_names.py tests/test_c1_22_popup_opens_visible.py -q | tail -1; done
+```
+
+Expect: all three runs pass with 6 tests, and the C1.21 popup heading reads "Station" each time. The new test fails on base: the map container carries `leaflet-fade-anim`.
+Artifact: `artifacts/C1.22/runs.txt`
