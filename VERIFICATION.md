@@ -2850,7 +2850,24 @@ uv run python artifacts/C1.16/check.py data/cache/au-nsw-bayside/2026-10-22 /tmp
 Expect: the tests pass. The Bayside run exits 0 (41 minutes on 2026-12-30) and the check prints 228 mapped schools, 208 real schools, 208 schools on the map, no unnamed school, no preschool or university name and no missing credit line in `report.html` or `map.html`.
 Artifact: `artifacts/C1.16/bayside.json`
 
-Left: Inner West and the other councils are rebuilt by their next release run. The Bayside page measures 999 words at load with both credit lines (limit 1,000), by `bikeplan.page_measures.measures`.
+All 33 councils (31 from the `site-reports` release, Bayside and Inner West from release v2026.12.31-pr339, all built on main 029b925, snapshot 22 October 2026). Run it in a clone of the repository with `gh` and `jq`; it downloads each council's snapshot places and built report folder, prints one line per council and diffs it against the table:
+
+```bash
+for c in $(jq -r '.[].council' artifacts/C1.16/councils.json); do
+  store=$(jq -r --arg c "$c" '.[]|select(.council==$c)|.store' artifacts/C1.16/councils.json)
+  tar=$(jq -r --arg c "$c" '.[]|select(.council==$c)|.tar' artifacts/C1.16/councils.json)
+  rm -rf "/tmp/c116/$c" "data/cache/au-nsw-$c/2026-10-22"
+  mkdir -p "/tmp/c116/$c" "data/cache/au-nsw-$c/2026-10-22"
+  gh release download "snapshot-au-nsw-$c-2026-10-22" -p places.json --dir "data/cache/au-nsw-$c/2026-10-22"
+  gh release download "$store" -p "$tar" --dir "/tmp/c116/$c"
+  tar -xzf "/tmp/c116/$c/$tar" -C "/tmp/c116/$c"
+  uv run python artifacts/C1.16/check.py "data/cache/au-nsw-$c/2026-10-22" "/tmp/c116/$c" |
+    jq -c --arg c "$c" '{council:$c,mapped_schools,map_schools,real_schools,unnamed_on_map,preschool_or_university_names_on_map,credit_lines_missing:([.credit_lines_missing[]|length]|add)}'
+done | diff - <(jq -c '.[]|{council,mapped_schools,map_schools,real_schools:.map_schools,unnamed_on_map:0,preschool_or_university_names_on_map:0,credit_lines_missing:0}' artifacts/C1.16/councils.json)
+```
+
+Expect: the diff prints nothing and the loop exits 0 (about 5 minutes). Every council has at least one school on the map, no unnamed school, no preschool or university name and no missing credit line in `report.html` or `map.html`. `councils.json` also holds each council's run, words at load (999 at most, under the limit of 1,000), equal full plan parking and cost on the report and the map, and the first 8 characters of the code hash (`fa90d590` for all 33).
+Artifact: `artifacts/C1.16/councils.json`
 
 ### C1.19
 
