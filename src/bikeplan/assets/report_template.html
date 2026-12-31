@@ -202,7 +202,7 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
 @media print{
   .mockbar,.stages,.mapctl,.touchhint,.search,.chips,.copy,.maplink,.listlink,#find:not(:has(#result.show)),#find .wrap>:not(#result),#streets,#plans,#cost,#how{display:none!important}
   body{background:#fff;font-size:11pt}
-  .hero-grid{grid-template-columns:1fr}.mapbox{min-height:380px;break-inside:avoid}#spotlist li:nth-child(n+6){display:none}
+  .hero-grid{grid-template-columns:1fr}.mapbox{min-height:380px;break-inside:avoid}#spotrest{display:none!important}
   section.band{padding:18px 0;break-inside:avoid-page}
   .card,.panel,.compare,.asks li{box-shadow:none;border:1px solid #ddd}
 }
@@ -287,7 +287,7 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
       <p class="prose" style="color:var(--ink-2);font-size:.95rem">A spot is where a route crosses or runs along a busy road.</p>
     </div>
     <div>
-      <ol class="spotlist" id="spotlist" aria-label="Spots, most trips first"></ol>
+      <div id="spotlist"><ol class="spotlist" id="spotfirst" aria-label="Spots, most trips first"></ol><details id="spotrest" hidden><summary id="spotsum"></summary><ol class="spotlist" id="spotlater" aria-label="More spots, most trips first"></ol></details></div>
       <p style="margin-top:10px;color:var(--ink-2);font-size:.95rem" id="spotmore"></p>
     </div>
   </div>
@@ -610,12 +610,14 @@ document.getElementById("spot-h").innerHTML='<a class="fig" href="'+fg("spots")+
 document.getElementById("spot-p").innerHTML='Fix '+(spotsN===1?'this':'these')+' <a class="fig" href="'+fg("spots")+'">'+spotsN+'</a> spot'+(spotsN===1?'':'s')+', <a class="fig" href="'+fg("spotkm")+'">'+fmt(spotsM)+' m</a> in all, and all-ages trips rise from <a class="fig" href="'+fg("nospots")+'">'+Math.round(sWorks)+'%</a> to <a class="fig" href="'+fg("fullplan")+'">'+Math.round(ceil)+'%</a>.';
 document.getElementById("spot-bars").innerHTML=[["Today",st.today.score,C.notyet],["Street changes",sWorks,"#8fb3f9"],["With the spots",ceil,C.plan]]
   .map(([l,v,c])=>'<div class="bar"><span>'+l+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(v,1)+'%;background:'+c+'"></span></span><b>'+Math.round(v)+'%</b></div>').join("");
-const sl=document.getElementById("spotlist");
-const SHOWN=10,listSpots=D.spots.slice(0,SHOWN);
-listSpots.forEach(s=>{const li=document.createElement("li");
+const SHOWN=10,FIRST=5;
+const listSpots=D.spots.slice(0,SHOWN);
+listSpots.forEach((s,i)=>{const li=document.createElement("li");
   li.innerHTML='<button type="button"><span class="num">'+s.n+'</span><span><b>'+streetName(s.street)+'</b><span class="what">'+KIND[s.kind]+(s.owner?" · TfNSW road":"")+'</span></span><span class="tr">'+fmt(s.trips)+'<small>'+(s.trips===1?"trip":"trips")+'</small></span></button>';
   li.firstChild.addEventListener("click",()=>{document.getElementById("top").scrollIntoView({behavior:reduce?"auto":"smooth"});map.flyTo(ll(s.at),17,{animate:!reduce});spotMarkers[s.n-1].openTooltip();});
-  sl.appendChild(li);});
+  document.getElementById(i<FIRST?"spotfirst":"spotlater").appendChild(li);});
+const rest=listSpots.length-FIRST;
+if(rest>0){const d=document.getElementById("spotrest");d.hidden=false;document.getElementById("spotsum").textContent="Show "+rest+" more spot"+(rest===1?"":"s");}
 document.getElementById("spotmore").textContent=spotsN>SHOWN?"And "+(spotsN-SHOWN)+" more spot"+(spotsN-SHOWN===1?"":"s")+" that hold back fewer trips.":"";
 
 }
