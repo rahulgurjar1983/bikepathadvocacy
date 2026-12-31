@@ -687,7 +687,8 @@ document.getElementById("ask-h").textContent=(NUM[asks.length]||asks.length)+" s
 }
 
 const idx=[];
-D.places.forEach(p=>idx.push({label:p.name,kind:{school:"School",station:"Station",town_centre:"Town centre"}[p.type],go:()=>showPlace(p)}));
+const PK={school:"School",station:"Station",town_centre:"Town centre"};
+D.places.filter(p=>named(p.name)).forEach(p=>idx.push({label:p.name,kind:PK[p.type],go:()=>showPlace(p)}));
 [...new Set(D.works.map(w=>w.street).filter(named))].sort().forEach(s=>idx.push({label:s,kind:"Street",go:()=>showStreet(s)}));
 D.works.forEach(w=>idx.push({label:"Work "+(w.i+1)+": "+(named(w.street)?w.street:FIX[w.fix]),kind:"Work ID",slug:"work-"+(w.i+1),go:()=>showWork(w)}));
 D.wards.forEach(w=>idx.push({label:w.name,kind:"Ward",go:()=>showWard(w)}));
@@ -716,7 +717,7 @@ function showPlace(p){
   const near=D.works.filter(w=>w.at&&dist(w.at,p.at)<500);const byS={};near.forEach(w=>{const k=streetName(w.street);(byS[k]=byS[k]||[]).push(w);});
   const sp=D.spots.filter(s=>s.at&&dist(s.at,p.at)<500);
   const ward=D.wards.find(w=>w.poly.some(pg=>inside(p.at,pg[0])));
-  const names=(p.j||[]).map(i=>D.places[i].name).sort();
+  const names=(p.j||[]).map(i=>named(D.places[i].name)?D.places[i].name:PK[D.places[i].type]).sort();
   const trip=(id,n,t)=>'<div class="fact" id="'+id+'"><b>'+fmt(n)+'</b><span>'+t+'</span></div>';
   const trips=p.t?'<div class="facts">'+trip("pc-today",p.t[0],"safe trips today")+trip("pc-first",p.t[1],"at the first stage")+trip("pc-full",p.t[2],"in the full plan")+'</div>':"";
   const joins=p.t?'<p class="eyebrow">Joined by an all-ages trip in the full plan</p>'+(names.length?'<ul class="worklist" id="pc-joins">'+names.slice(0,8).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>'+(names.length>8?'<p><small>and '+(names.length-8)+' more</small></p>':""):'<p id="pc-joins"><small>None yet.</small></p>'):"";
@@ -732,7 +733,7 @@ function workNote(w){
   const gaps=[];if(!w.sec||w.sec.w==null)gaps.push("road width");gaps.push("parking use and driveway access");
   return '<p class="plan"><b>My pick</b> · '+(w.stage===1?"First stage":"Full plan")+' · Work '+(w.i+1)+'</p>'+
    (ends?'<p class="xn">Ends: '+ends+'</p>':"")+
-   '<p class="xn">'+(w.opens.length?"Route completed: joins "+w.opens.map(i=>D.places[i].name).join(", ").replace(/, ([^,]*)$/," and $1")+".":"Not recorded: places this work joins.")+'</p>'+
+   '<p class="xn">'+(w.opens.length?"Route completed: joins "+w.opens.map(i=>named(D.places[i].name)?D.places[i].name:PK[D.places[i].type]).join(", ").replace(/, ([^,]*)$/," and $1")+".":"Not recorded: places this work joins.")+'</p>'+
    (D.others.length?D.others.map((n,k)=>'<p class="xn">Alternative '+esc(n)+': '+(w.alt.includes(k)?"also builds on this street.":"does not build on this street.")+'</p>').join(""):'<p class="xn">Alternatives: none built for this report.</p>')+
    '<p><b>Lasting change:</b> '+FIX[w.fix]+', '+lenText(w.km)+'</p>'+
    '<p class="xn">Temporary works: effects during building are not measured.</p>'+

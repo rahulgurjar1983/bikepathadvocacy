@@ -193,12 +193,16 @@ def path_marks(items: list, colour: str, label: str, rides: bool) -> list:
     return marks
 
 
+def place_name(place: dict) -> str:
+    return place["name"].strip() or TYPE.get(place["type"], "Place")
+
+
 def place_marks(data: dict) -> list:
     return [
         point_mark(
-            place["name"],
+            place_name(place),
             words(
-                place["name"],
+                place_name(place),
                 TYPE.get(place["type"], "Place"),
                 [],
                 [("Google Maps", pin(place["at"])), ("Street View", street_view(place["at"]))],

@@ -812,5 +812,7 @@ def pages_command(folder: str) -> int:
             print(f"{spec_id}: {item['line']}")
             if not item["met"]:
                 print(f"checks: {spec_id}: {item['line']}", file=sys.stderr)
+                for detail in item.get("detail", []):
+                    print(detail, file=sys.stderr)
                 failing += 1
     return 1 if failing else 0

@@ -1,0 +1,5 @@
+checks: FR-20.21: test-grid-report.html: serious or critical axe-core violations at load: 1 of at most 0, fails
+  axe button-name, critical, main > button
+checks: FR-20.21: test-grid-report.html: serious or critical axe violations with a place card open: 1 of at most 0, fails
+  axe button-name, critical, main > button
+exit 1

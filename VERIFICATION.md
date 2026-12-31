@@ -2873,3 +2873,14 @@ Expect: the tests pass. The folder run prints 23 measured lines, all met, and ex
 Artifact: `artifacts/C1.20/pages.txt`
 
 Left: the Camden and Blacktown release pages are rebuilt by their next release run.
+
+### C1.21
+
+```bash
+uv run pytest tests/test_c1_21_no_empty_names.py -q
+uv run bikeplan run regions/test-grid.yaml --snapshot tests/fixtures/test-grid/snapshot --out /tmp/c121/out
+uv run bikeplan checks --pages /tmp/c121/pages
+```
+
+Expect: the tests pass. The test grid report exits 0 with every line met. The same report with an empty button planted exits 1 and prints `axe button-name, critical, main > button` on stderr after each failing line. No Hills snapshot was rebuilt here; the Hills release run proves that page.
+Artifact: `artifacts/C1.21/bad-err.txt`

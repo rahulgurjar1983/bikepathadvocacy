@@ -98,8 +98,19 @@ PAGES = re.compile(rb"/Count (\d+)")
 SPEC_IDS = ("FR-20.7", "FR-20.8", "FR-20.19", "FR-20.20", "FR-20.21", "FR-20.22", "FR-20.25")
 
 
-def measure(spec_id: str, label: str, name: str, value: float, limit: float) -> dict:
+def fault_lines(faults: list) -> list[str]:
+    return [
+        f"  axe {fault['id']}, {fault['impact']}, {node}"
+        for fault in faults
+        for node in fault["nodes"]
+    ]
+
+
+def measure(
+    spec_id: str, label: str, name: str, value: float, limit: float, faults: list = ()
+) -> dict:
     return {
+        "detail": fault_lines(faults),
         "spec": spec_id,
         "line": f"{name}: {label}: {value:,} of at most {limit:,}, "
         + ("met" if value <= limit else "fails"),
@@ -149,14 +160,14 @@ def printed_pages(driver) -> int:
     return max(int(count) for count in PAGES.findall(pdf))
 
 
-def card_violations(driver) -> dict[str, int]:
-    found: dict[str, int] = {}
+def card_violations(driver) -> dict[str, list]:
+    found: dict[str, list] = {}
     for index in range(driver.execute_script(CHIPS)):
         driver.execute_script(CLICK, index)
         eyebrow = driver.execute_script(EYEBROW)
         kind = "place" if eyebrow.startswith(PLACES) else "street" if eyebrow == "Street" else ""
         if kind and kind not in found:
-            found[kind] = len(violations(driver))
+            found[kind] = violations(driver)
     return found
 
 
@@ -182,7 +193,8 @@ def page_measures(path: str, size: int) -> tuple:
     try:
         driver.get(uri)
         asked = len(remote_requests(driver))
-        found = len(violations(driver))
+        load_faults = violations(driver)
+        found = len(load_faults)
         words = driver.execute_script(WORDS)
         text = driver.execute_script(TEXT)
         level = grade(driver.execute_script(PROSE))
@@ -239,12 +251,19 @@ def page_measures(path: str, size: int) -> tuple:
         ),
         measure("FR-20.20", "font downloads", name, wide["fonts"], 0),
         measure("FR-20.20", "pages printed on A4", name, printed, MAX_PRINT_PAGES),
-        measure("FR-20.21", "serious or critical axe-core violations at load", name, found, 0),
+        measure(
+            "FR-20.21",
+            "serious or critical axe-core violations at load",
+            name,
+            found,
+            0,
+            load_faults,
+        ),
     ]
     for kind, label in (("place", "place card"), ("street", "street card")):
         if kind in cards:
             text_label = f"serious or critical axe violations with a {label} open"
-            out.append(measure("FR-20.21", text_label, name, cards[kind], 0))
+            out.append(measure("FR-20.21", text_label, name, len(cards[kind]), 0, cards[kind]))
     out += [
         measure("FR-20.21", "named controls the Tab key misses", name, missed, 0),
         measure("FR-20.21", "focus stops without a visible ring", name, ringless, 0),

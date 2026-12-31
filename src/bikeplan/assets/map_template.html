@@ -266,9 +266,9 @@ D.spots.forEach(s=>{
   m.bindPopup('<div class="pop"><h3>Spot '+s.n+': '+esc(s.street)+'</h3><p class="fx">'+D.kind[s.kind]+'</p><dl><dt>Length</dt><dd>'+fmt(s.m)+' m of busy road</dd><dt>Owner</dt><dd>'+esc(s.owner)+'</dd></dl>'+go([["Google Maps",G.pin(s.at)],["Street View",G.sv(s.at)]])+'</div>',{maxWidth:300});
   spotMarker[s.n]=m;groups.spots.addLayer(m);
 });
-D.places.forEach(p=>{
-  const m=L.marker(ll(p.at),{icon:L.divIcon({className:"",html:'<div class="pmark '+p.type+'"></div>',iconSize:[9,9],iconAnchor:[4.5,4.5]}),title:p.name,keyboard:false});
-  m.bindPopup('<div class="pop"><h3>'+esc(p.name)+'</h3><p class="fx">'+TYPE[p.type]+'</p>'+go([["Google Maps",G.pin(p.at)],["Street View",G.sv(p.at)]])+'</div>',{maxWidth:280});
+D.places.forEach(p=>{const pn=p.name&&p.name.trim()?p.name:TYPE[p.type];
+  const m=L.marker(ll(p.at),{icon:L.divIcon({className:"",html:'<div class="pmark '+p.type+'"></div>',iconSize:[9,9],iconAnchor:[4.5,4.5]}),title:pn,keyboard:false});
+  m.bindPopup('<div class="pop"><h3>'+esc(pn)+'</h3><p class="fx">'+TYPE[p.type]+'</p>'+go([["Google Maps",G.pin(p.at)],["Street View",G.sv(p.at)]])+'</div>',{maxWidth:280});
   groups.places.addLayer(m);
 });
 const councilLayer={};
