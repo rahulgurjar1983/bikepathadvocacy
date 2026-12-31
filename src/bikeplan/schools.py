@@ -313,6 +313,15 @@ def school_figures(frontier, text, number):
     ]
 
 
+def confirmed_gates(frontier):
+    chosen = next(c for c in frontier["scenarios"] if c["id"] == frontier["default"])
+    rank = chosen["recommended_stop"] or 0
+    packages = chosen.get("trip_packages", [])
+    if not packages or "school_coverage" not in packages[rank]:
+        return 0
+    return sum(1 for site in packages[rank]["school_coverage"]["sites"] if site["entrances"])
+
+
 def school_opening(frontier, ref):
     chosen = next(c for c in frontier["scenarios"] if c["id"] == frontier["default"])
     rank = chosen["recommended_stop"] or 0

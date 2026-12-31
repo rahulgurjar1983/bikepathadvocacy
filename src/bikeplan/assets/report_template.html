@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESCRIPTION}}">
+{{SHARE}}
 <style>{{LEAFLET_CSS}}</style>
 <style>
 :root{
@@ -158,6 +159,7 @@ p{margin:0 0 14px}
 .compare thead th{background:var(--soft);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .compare td.v{font-weight:800;font-variant-numeric:tabular-nums}
 .compare tr:last-child td{border-bottom:0}
+.compare tfoot td{font-size:.9rem;font-weight:400;color:var(--ink-2)}
 .gainrow td{color:var(--plan)}
 
 .asks{counter-reset:a;list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}
@@ -213,6 +215,7 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
   <b>{{AREA}} bike plan</b>
   <span class="pill" id="readtime"></span>
 </div>
+{{OWNER_LINE}}
 </header>
 
 <main>
@@ -234,7 +237,7 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
         <div class="tile gain"><span class="n" id="t-km"></span><span class="l">km of routes for all ages</span></div>
         <div class="tile gain"><span class="n" id="t-sch"></span><span class="l" id="t-sch-l"></span></div>
         <div class="tile"><span class="n" id="t-park"></span><span class="l">street parking spaces change</span></div>
-        <div class="tile cost"><span class="n" id="t-cost"></span><span class="l">rough cost to build</span></div>
+        <div class="tile cost"><span class="n" id="t-cost"></span><span class="l" id="t-cost-l">rough cost to build</span></div>
       </div>
       <p class="scoreline" id="scoreline"></p>
       {{AUTHOR}}
@@ -403,7 +406,8 @@ const KIND={zebra:"Raised zebra crossing",signals:"Bike and walk signals",path:"
 const NUM=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
 const spotsN=D.spots.length, spotsM=D.spots.reduce((a,s)=>a+s.m,0);
 const joined=D.joined;
-const nSch=(joined.school||{joined:0}).joined;
+const nSch=(joined.school||{joined:0}).joined,GATES=D.school_gates||0;
+const gateLink=t=>'<a href="#school-sites">'+t+"</a>";
 const hasCost=st.first.cost!=null;
 const sv=(v,c)=>({km:v.km,sch:v.places.school||0,park:v.park,cost:hasCost?[v.cost*c[0],v.cost*c[1]]:null,score:v.score});
 const stageVals=[sv(st.today,[0,0]),sv(st.first,[0.8,1.3]),sv(st.works,[0.8,1.3])];
@@ -471,7 +475,8 @@ function setNumbers(v){
   document.getElementById("t-sch").textContent=Math.round(v.sch);
   document.getElementById("t-park").textContent=fmt(v.park);
   const tc=document.getElementById("t-cost");if(tc&&v.cost)tc.textContent=money(v.cost);
-  document.getElementById("t-sch-l").textContent="of "+nSch+" schools with an all-ages ride";
+  document.getElementById("t-sch-l").innerHTML="of "+nSch+" schools with an all-ages route to their place on the map. "+gateLink("Gates not checked")+": "+GATES+" of "+nSch+" confirmed.";
+  const cl=document.getElementById("t-cost-l");if(cl&&D.cost_note)cl.textContent=D.cost_note;
   document.getElementById("scoreline").innerHTML="<b>"+Math.round(v.score)+"%</b> of "+fmt(st.today.trips)+" short trips between these places are all-ages.";
 }
 function setStage(k){
@@ -574,16 +579,16 @@ function secPair(w){
 const lenText=km=>km<1?Math.round(km*1000)+" m":kmt(km)+" km";
 
 const byFix={};D.works.forEach(w=>{const f=byFix[w.fix]||(byFix[w.fix]={km:0,park:0,n:0});f.km+=w.km;f.park+=w.park;f.n++;});
-const FIXTXT={quietway:"A 30 km/h limit and planters stop cars cutting through.",
-  cycleway_in_spare:"The road has room to spare, so a lane with a kerb fits.",
-  cycleway_parking_one_side:"Parking on one side makes way for the lane.",
-  cycleway_parking_both_sides:"Parking on both sides makes way for a protected lane each way.",
-  road_diet:"A road with lanes to spare gives one to bikes.",
-  verge_path:"A shared path runs beside the road, off the carriageway.",
-  new_path:"A new path joins places that no street links."};
+const FIXTXT={quietway:"Planters stop cars cutting through.",
+  cycleway_in_spare:"The road has room, so a kerbed lane fits.",
+  cycleway_parking_one_side:"One side of parking makes way.",
+  cycleway_parking_both_sides:"Both sides of parking make way for a lane each way.",
+  road_diet:"A spare lane goes to bikes.",
+  verge_path:"A shared path runs beside the road.",
+  new_path:"A new path joins places no street links."};
 const fixesEl=document.getElementById("fixes");
-const CROSS={zebra:["Raised zebra crossing","A raised zebra crossing across a two-lane street","Cars give way. Raised to slow them.","A raised crossing slows cars where a route crosses a two-lane street."],
-  signals:["Bike and walk signals","Bike and walk signals at a crossing of a bigger road","Signals stop cars so bikes and people cross.","A bigger road needs signals for bikes and people."],
+const CROSS={zebra:["Raised zebra crossing","A raised zebra crossing across a two-lane street","Cars give way. Raised to slow them.","A raised crossing slows cars at a two-lane street."],
+  signals:["Bike and walk signals","Bike and walk signals at a crossing of a bigger road","Signals stop cars so bikes and people cross.","A bigger road needs signals."],
   path:["Short path and crossing","A short shared path that ends at a crossing","A short path, then a crossing.","A short shared path and a crossing finish the route."]};
 const crossSvg=k=>'<div class="xs"><figure><svg viewBox="0 0 320 88" role="img" aria-label="'+CROSS[k][1]+'"><rect x="0" y="0" width="320" height="88" fill="#e9e5dc"/><rect x="0" y="16" width="320" height="56" fill="#5b6270"/>'+Array.from({length:7},(_,i)=>'<rect x="'+(130+i*9)+'" y="16" width="5" height="56" fill="#fff"/>').join("")+(k==="path"?'<rect x="0" y="4" width="320" height="10" fill="#7fb98d"/>':'<rect x="120" y="16" width="80" height="56" fill="#2f9e44" opacity=".25"/>')+'<text x="160" y="84" text-anchor="middle" font-size="9" fill="currentColor">'+CROSS[k][2]+'</text></svg></figure></div>';
 if(fixesEl){
@@ -606,12 +611,12 @@ document.getElementById("spot-p").innerHTML='Fix '+(spotsN===1?'this':'these')+'
 document.getElementById("spot-bars").innerHTML=[["Today",st.today.score,C.notyet],["Street changes",sWorks,"#8fb3f9"],["With the spots",ceil,C.plan]]
   .map(([l,v,c])=>'<div class="bar"><span>'+l+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(v,1)+'%;background:'+c+'"></span></span><b>'+Math.round(v)+'%</b></div>').join("");
 const sl=document.getElementById("spotlist");
-const listSpots=D.spots.slice(0,10);
+const SHOWN=10,listSpots=D.spots.slice(0,SHOWN);
 listSpots.forEach(s=>{const li=document.createElement("li");
   li.innerHTML='<button type="button"><span class="num">'+s.n+'</span><span><b>'+streetName(s.street)+'</b><span class="what">'+KIND[s.kind]+(s.owner?" · TfNSW road":"")+'</span></span><span class="tr">'+fmt(s.trips)+'<small>'+(s.trips===1?"trip":"trips")+'</small></span></button>';
   li.firstChild.addEventListener("click",()=>{document.getElementById("top").scrollIntoView({behavior:reduce?"auto":"smooth"});map.flyTo(ll(s.at),17,{animate:!reduce});spotMarkers[s.n-1].openTooltip();});
   sl.appendChild(li);});
-document.getElementById("spotmore").textContent=spotsN>10?"And "+(spotsN-10)+" more spot"+(spotsN-10===1?"":"s")+" that hold back fewer trips.":"";
+document.getElementById("spotmore").textContent=spotsN>SHOWN?"And "+(spotsN-SHOWN)+" more spot"+(spotsN-SHOWN===1?"":"s")+" that hold back fewer trips.":"";
 
 }
 function wardCardHtml(w,pre){
@@ -665,7 +670,7 @@ const rows=[["Rough cost",st.first.cost_text,st.works.cost_text],["Parking space
 const gains=[["Trips that are all-ages",Math.round(f.score)+"%",Math.round(g.score)+"%"],["Places with an all-ages ride",placesOf(st.first)+" of "+placesAll,placesOf(st.works)+" of "+placesAll]];
 document.getElementById("compare").innerHTML='<caption class="sr" style="caption-side:bottom;text-align:left;padding:10px 16px;color:var(--ink-3);font-size:.85rem">Spot parking counts 30 m of kerb a crossing.</caption><thead><tr><th scope="col"><span class="vh">Measure</span></th><th scope="col">First stage</th><th scope="col">Full plan</th></tr></thead><tbody>'+
   gains.map(r=>'<tr class="gainrow"><th scope="row">'+r[0]+'</th><td class="v">'+r[1]+'</td><td class="v">'+r[2]+'</td></tr>').join("")+
-  rows.map(r=>'<tr><th scope="row">'+r[0]+'</th><td class="v">'+r[1]+'</td><td class="v">'+r[2]+'</td></tr>').join("")+'</tbody>';
+  rows.map(r=>'<tr><th scope="row">'+r[0]+'</th><td class="v">'+r[1]+'</td><td class="v">'+r[2]+'</td></tr>').join("")+'</tbody><tfoot><tr id="compare-schools"><td colspan="3">A route reaches each school’s place on the map. '+gateLink("School gates are not checked")+": I have confirmed "+GATES+" of "+nSch+" school entrances.</td></tr></tfoot>";
 
 }
 {
@@ -779,6 +784,9 @@ function openHash(){const hm=location.hash.match(/^#find[-=](.+)$/);if(hm){const
 openHash();window.addEventListener("hashchange",openHash);
 
 const ev=document.getElementById("evidence");
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('a[href="#school-sites"]'))ev.open=true;});
+if(location.hash==="#school-sites")ev.open=true;
+window.addEventListener("hashchange",()=>{if(location.hash==="#school-sites")ev.open=true;});
 ev.addEventListener("toggle",()=>window.dispatchEvent(new Event("resize")));
 document.querySelectorAll("a.fig").forEach(a=>a.addEventListener("click",()=>{ev.open=true;}));
 const hide=[...document.querySelectorAll("#plan-map, svg")];hide.forEach(e=>{e.dataset.d=e.style.display;e.style.display="none";});

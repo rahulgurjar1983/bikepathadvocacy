@@ -5,6 +5,7 @@ from datetime import date
 
 from bikeplan.map_kml import bike_layer
 from bikeplan.report import ASSETS, MONTHS
+from bikeplan.share import owner_line, share_tags
 
 TEMPLATE = ASSETS / "map_template.html"
 SECTIONS = {
@@ -56,6 +57,14 @@ def map_page(region, data: dict) -> str:
         "OWNER": html.escape(owner),
         "BIKE_LINK": html.escape(bike_layer(data["centre"])),
         "FOOTER": footer(region, data),
+        "SHARE": share_tags(
+            region,
+            f"{data['area']} Bike Plan Map",
+            "Every street change, spot and route in "
+            f"{owner}{data['area']} bike plan, on one map that opens in Google Maps.",
+            "map.html",
+        ),
+        "OWNER_LINE": owner_line(region),
     }.items():
         text = text.replace("{{" + key + "}}", value)
     payload = json.dumps(data, sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")

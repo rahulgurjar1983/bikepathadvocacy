@@ -9,6 +9,7 @@ from shapely.geometry import LineString
 from bikeplan.cost import stage_cost, work_cost
 from bikeplan.edition import PICK, fact
 from bikeplan.report import ASSETS, MONTHS, SOURCES
+from bikeplan.share import OWNER_STYLE, owner_line, share_tags
 
 TEMPLATE = ASSETS / "report_template.html"
 SPOT_KINDS = {
@@ -210,6 +211,7 @@ def report_data(
     areas=None,
     backdrop=None,
     parking_total=None,
+    school_gates=0,
 ) -> dict:
     pick = next(item for item in options if item["id"] == choice["pick"])
     rec = choice["step"]
@@ -312,6 +314,7 @@ def report_data(
         "ceiling": pick["ceiling"],
         "before_spots": pick["no_spots"],
         "joined": joined,
+        "school_gates": school_gates,
         "corridors": [],
     }
     if rates:
@@ -741,6 +744,8 @@ def five_minute_page(region, data: dict, head: str, inner: str, figures=()) -> s
     for key, value in {
         "TITLE": f"Bike paths in {html.escape(region.name)}",
         "DESCRIPTION": html.escape(headline),
+        "SHARE": share_tags(region, f"Bike paths in {region.name}", headline),
+        "OWNER_LINE": owner_line(region),
         "AREA_FULL": html.escape(area_full),
         "AREA": html.escape(area),
         "HEADLINE": html.escape(headline),
@@ -750,7 +755,7 @@ def five_minute_page(region, data: dict, head: str, inner: str, figures=()) -> s
     }.items():
         text = text.replace("{{" + key + "}}", value)
     for key, value in {
-        "EXTRA_CSS": EVIDENCE_CSS,
+        "EXTRA_CSS": EVIDENCE_CSS + OWNER_STYLE,
         "LEAFLET_CSS": (ASSETS / "leaflet.css").read_text(),
         "LEAFLET_JS": (ASSETS / "leaflet.js").read_text(),
         "DATA_JSON": json.dumps(data, sort_keys=True, separators=(",", ":")).replace("</", "<\\/"),
