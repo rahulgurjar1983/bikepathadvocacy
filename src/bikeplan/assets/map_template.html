@@ -182,7 +182,7 @@ const kmAll=D.changes.reduce((a,c)=>a+c.km,0);
 $("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(D.plan.park)+" parking spaces change."+(D.plan.cost_text?" Full plan cost "+D.plan.cost_text+".":"");
 
 const R=L.canvas({padding:.5,tolerance:8});
-const map=L.map("map",{renderer:R,zoomSnap:.25,preferCanvas:true,attributionControl:true});
+const map=L.map("map",{renderer:R,zoomSnap:.25,fadeAnimation:false,preferCanvas:true,attributionControl:true});
 map.attributionControl.setPrefix(false).addAttribution("© OpenStreetMap contributors");
 const panes=["base","council","tfnsw","paths","today","plan","hi"];
 panes.forEach((p,i)=>{map.createPane(p).style.zIndex=300+i*10});
