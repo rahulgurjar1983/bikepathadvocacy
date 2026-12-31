@@ -1,7 +1,9 @@
 import argparse
 import json
+import os
 import re
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +11,9 @@ DATA = re.compile(r'<script id="data" type="application/json">(.*?)</script>', r
 SNAPSHOT = re.compile(r"OpenStreetMap data from (\d{1,2} \w+ \d{4})")
 MARK = "/*COUNCILS*/[]"
 STATE_MARK = "/*STATE*/null"
+BUILD_MARK = "/*BUILD*/null"
+SITE_URL = "https://rahulgurjar1983.github.io/bikepathadvocacy/"
+DAY = "%d %B %Y"
 STAGES = {"today": "today", "first": "first", "full": "works"}
 
 NOT_A_SCHOOL = re.compile(
@@ -71,6 +76,10 @@ def matched_baseline(ident: str, reports: Path, parking: int | None) -> dict | N
     return None
 
 
+def parse_day(text: str) -> datetime:
+    return datetime.strptime(text, DAY)
+
+
 def build(reports: Path, out: Path) -> list[str]:
     councils = json.loads((ROOT / "site/councils.json").read_text())
     finances = json.loads((ROOT / "site/finances.json").read_text())
@@ -96,14 +105,27 @@ def build(reports: Path, out: Path) -> list[str]:
     if not ready:
         raise ValueError(f"no report in {reports}")
     page = (ROOT / "site/home.html").read_text()
-    if page.count(MARK) != 1 or page.count(STATE_MARK) != 1:
-        raise ValueError("site/home.html must hold the councils mark and the state mark once")
+    marks = (MARK, STATE_MARK, BUILD_MARK)
+    if any(page.count(mark) != 1 for mark in marks):
+        raise ValueError("site/home.html must hold the councils, state and build marks once")
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    stamp = datetime.fromtimestamp(int(epoch), UTC) if epoch else datetime.now(UTC)
+    maps = sorted({c["plan"]["date"] for c in councils if "plan" in c}, key=parse_day)
+    build = {"built": f"{stamp.day} {stamp:%B %Y}", "maps": maps}
     text = json.dumps(councils, separators=(",", ":")).replace("<", "\\u003c")
     out.mkdir(parents=True, exist_ok=True)
     page = page.replace(MARK, text).replace(STATE_MARK, json.dumps(finances["state"]))
+    page = page.replace(BUILD_MARK, json.dumps(build))
     (out / "index.html").write_text(page)
     shutil.copyfile(ROOT / "site/share.png", out / "share.png")
     (out / ".nojekyll").write_text("")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
+    pages = [SITE_URL] + [f"{SITE_URL}{c['slug']}/" for c in councils if "slug" in c]
+    entries = "".join(f"<url><loc>{url}</loc></url>\n" for url in pages)
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}</urlset>\n'
+    )
     return ready
 
 
