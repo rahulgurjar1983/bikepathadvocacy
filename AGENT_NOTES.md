@@ -21,6 +21,8 @@ Tips and traps that carry across loop turns. Add what you learn. Keep each note 
 
 ## Spec issues
 
+- C1.23 word budget. The new text is about 45 words, and the saved test `test_fr20_7_the_new_lines_leave_the_page_shorter_than_before` wants 19 fewer words than the base 664 on the test grid. With ten spots shown (the old test `test_fr20_13_the_list_shows_at_most_ten_ranked_by_trips_and_counts_the_rest` needs ten), the page counts 702. The measure: run that test; it prints `assert 702 <= (664 - 19)`. About 57 words must go from text that old tests lock. Showing four spots met the budget (648) but broke the old ten-spot test. Ask: allow the spot list to show fewer than ten (amend the old test), or relax the Bayside 980 target.
+
 ### C1.10 the spec 16 order and package clash with specs 17 and 20
 
 A fresh Bayside build from `6ff1a83` is byte-equal to release `v2026.10.24-pr313`: `report.html` has sha256 `7d02088462a288f9` at the start in both. Build: `uv run --frozen bikeplan report regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 --out /tmp/c110/report` (39 min). `bikeplan verify --full --region regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 /tmp/c110/report` printed `ok hashes` and `ok recompute` (29 min).
