@@ -103,15 +103,13 @@ def test_fr21_3_the_map_page_says_whose_it_is_and_carries_the_share_tags(tmp_pat
 
 def test_fr20_3_the_hero_school_tile_says_what_the_count_means_with_the_run_number(tmp_path):
     for confirmed in (0, 2):
-        driver = shown(tmp_path, data_for(school_gates=confirmed))
+        driver = shown(tmp_path, data_for(school_gates=confirmed, rates=load_rates()))
         try:
             tile = driver.find_element(By.ID, "t-sch-l")
-            assert "route" in tile.text and "place on the map" in tile.text
-            assert (
-                "gates are not checked" in tile.text.lower()
-                or "gates not checked" in tile.text.lower()
-            )
-            assert f"{confirmed} of 3" in tile.text
+            assert "reached on the map" in tile.text
+            assert "gates not checked" in tile.text.lower()
+            note = driver.find_element(By.ID, "compare-schools").text
+            assert f"{confirmed} of 3" in note
             link = tile.find_element(By.TAG_NAME, "a")
             assert link.get_attribute("href").endswith("#school-sites")
         finally:

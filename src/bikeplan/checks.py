@@ -797,6 +797,12 @@ def write_checks(root: str, junit: str, out: str, release: str) -> int:
     Path(out).write_text(page, encoding="utf-8")
     if failing:
         print(f"checks: fails: {', '.join(failing)}", file=sys.stderr)
+        for spec_id, items in measures(report_files(Path(release))).items():
+            for item in items:
+                if spec_id in failing and not item["met"]:
+                    print(f"checks: {spec_id}: {item['line']}", file=sys.stderr)
+                    for detail in item.get("detail", []):
+                        print(detail, file=sys.stderr)
         return 1
     return 0
 

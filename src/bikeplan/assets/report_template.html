@@ -201,9 +201,9 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
 }
 @media print{
   .mockbar,.stages,.mapctl,.touchhint,.search,.chips,.copy,.maplink,.listlink,#find:not(:has(#result.show)),#find .wrap>:not(#result),#streets,#plans,#cost,#how{display:none!important}
-  body{background:#fff;font-size:11pt}
+  body{background:#fff;font-size:10pt;line-height:1.4}
   .hero-grid{grid-template-columns:1fr}.mapbox{min-height:380px;break-inside:avoid}#spotrest{display:none!important}
-  section.band{padding:18px 0;break-inside:avoid-page}
+  section.band{padding:10px 0;break-inside:auto}.card,.ward,.asks li,.tile{break-inside:avoid}
   .card,.panel,.compare,.asks li{box-shadow:none;border:1px solid #ddd}
 }
 </style>
@@ -475,7 +475,7 @@ function setNumbers(v){
   document.getElementById("t-sch").textContent=Math.round(v.sch);
   document.getElementById("t-park").textContent=fmt(v.park);
   const tc=document.getElementById("t-cost");if(tc&&v.cost)tc.textContent=money(v.cost);
-  document.getElementById("t-sch-l").innerHTML="of "+nSch+" schools with an all-ages route to their place on the map. "+gateLink("Gates not checked")+": "+GATES+" of "+nSch+" confirmed.";
+  document.getElementById("t-sch-l").innerHTML="of "+nSch+" schools reached on the map. "+gateLink("Gates not checked")+".";
   const cl=document.getElementById("t-cost-l");if(cl&&D.cost_note)cl.textContent=D.cost_note;
   document.getElementById("scoreline").innerHTML="<b>"+Math.round(v.score)+"%</b> of "+fmt(st.today.trips)+" short trips between these places are all-ages.";
 }

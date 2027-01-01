@@ -30,8 +30,9 @@ return {
   data: Object.assign({}, e.dataset),
   ring: e.matches(':focus-visible') && (
     (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) || s.boxShadow !== 'none'),
-  spot: !!e.closest('#spotlist'),
+  spot: e.tagName === 'BUTTON' && !!e.closest('#spotlist'),
   ward: !!e.closest('#wardcards'),
+  summary: e.tagName === 'SUMMARY' && !!e.parentElement && !e.parentElement.open,
   body: e === document.body
 };
 """
@@ -50,12 +51,14 @@ def violations(driver, impacts=IMPACTS) -> list[dict]:
     return driver.execute_async_script(RUN, list(impacts))
 
 
-def tab_stops(driver, limit: int) -> list[dict]:
+def tab_stops(driver, limit: int, open_summaries: bool = False) -> list[dict]:
     stops = []
     for _ in range(limit):
         driver.switch_to.active_element.send_keys(Keys.TAB)
         stop = driver.execute_script(STOP)
         if stop.pop("body"):
             break
+        if stop.pop("summary") and open_summaries:
+            driver.switch_to.active_element.send_keys(Keys.ENTER)
         stops.append(stop)
     return stops

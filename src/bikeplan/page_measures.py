@@ -24,17 +24,21 @@ WORDS = (
     "return (document.body.innerText.match(/[A-Za-z0-9]+/g) || []).length;"
 )
 HERO = r"""
-const count = e => e.innerText.trim().split(/\s+/).length;
+const count = e => e ? e.innerText.trim().split(/\s+/).length : 0;
 const tiles = [...document.querySelectorAll('.hero .tile')];
 const parts = [document.querySelector('h1'), document.getElementById('lede'), ...tiles];
-const map = document.getElementById('plan-map').getBoundingClientRect();
+const found = parts.filter(Boolean);
+const map = document.getElementById('plan-map');
 return {
   title: count(parts[0]),
   lede: count(parts[1]),
   tiles: tiles.length,
-  empty: tiles.filter(e => !e.querySelector('.n').innerText.trim()).length,
-  below: parts.filter(e => e.getBoundingClientRect().bottom > innerHeight).length,
-  map: map.top >= innerHeight ? 1 : 0,
+  empty: tiles.filter(e => {
+    const n = e.querySelector('.n');
+    return !n || !n.innerText.trim();
+  }).length,
+  below: found.filter(e => e.getBoundingClientRect().bottom > innerHeight).length,
+  map: map && map.getBoundingClientRect().top >= innerHeight ? 1 : 0,
 };
 """
 TEXT = "return document.body.innerText;"
@@ -173,15 +177,16 @@ def card_violations(driver) -> dict[str, list]:
 
 def keys_missed(driver) -> tuple[int, int]:
     named = driver.execute_script(NAMED)
-    stops = tab_stops(driver, 400)
-    reached = (
-        sum(stop["id"] in ("q", "play") for stop in stops)
-        + sum("stage" in stop["data"] for stop in stops)
-        + sum("leaflet-control-zoom" in stop["cls"] for stop in stops)
-        + sum(stop["spot"] or stop["ward"] for stop in stops)
+    stops = tab_stops(driver, 400, True)
+    groups = (
+        (2, sum(stop["id"] in ("q", "play") for stop in stops)),
+        (3, sum("stage" in stop["data"] for stop in stops)),
+        (2, sum("leaflet-control-zoom" in stop["cls"] for stop in stops)),
+        (named["spots"], sum(stop["spot"] for stop in stops)),
+        (named["wards"], sum(stop["ward"] for stop in stops)),
     )
-    expected = 2 + 3 + 2 + named["spots"] + named["wards"]
-    return max(0, expected - reached), sum(not stop["ring"] for stop in stops)
+    missed = sum(max(0, expected - reached) for expected, reached in groups)
+    return missed, sum(not stop["ring"] for stop in stops)
 
 
 @lru_cache(maxsize=8)

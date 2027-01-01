@@ -354,10 +354,7 @@ def test_fr20_25_the_hero_and_the_spot_story_show_this_runs_numbers(full_page):
 
         WebDriverWait(driver, 5).until(lambda _: read("t-km") == "12")
         WebDriverWait(driver, 5).until(lambda _: read("t-sch") == "3")
-        assert read("t-sch-l") == (
-            "of 3 schools with an all-ages route to their place on the map. "
-            "Gates not checked: 0 of 3 confirmed."
-        )
+        assert read("t-sch-l") == ("of 3 schools reached on the map. Gates not checked.")
         WebDriverWait(driver, 5).until(lambda _: read("t-park") == "10")
         driver.find_element(By.CSS_SELECTOR, '[data-stage="1"]').click()
         WebDriverWait(driver, 5).until(lambda _: read("t-km") == "4")
