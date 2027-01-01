@@ -24,7 +24,10 @@ def test_the_letter_says_a_route_reaches_the_schools_place_and_gates_need_checki
     driver = open_home(site, 1440, False)
     try:
         letter, _ = chosen(driver, site[1][index])
-        assert "of 1 schools with an all-ages route to the school's place on the map" in letter
+        assert (
+            "of 1 schools with an all-ages route. The route reaches the school's place on the map."
+            in letter
+        )
         assert letter.count("checking on site") == 1
     finally:
         driver.quit()
@@ -52,8 +55,7 @@ def test_the_letter_is_the_residents_own_voice_in_short_sentences(site, index):
         letter, _ = chosen(driver, site[1][index])
         assert "the shops. That includes people of any age." in letter
         assert (
-            "I modelled it from open data, so the streets and the school gates "
-            "need checking on site."
+            "I modelled it from open data. The streets and the school gates need checking on site."
         ) in letter
         assert "It is modelled" not in letter
         assert ". Its rough cost is " in letter
