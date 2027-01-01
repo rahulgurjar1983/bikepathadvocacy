@@ -2928,3 +2928,12 @@ uv run pytest tests/test_c1_23_phone_hero.py -q
 
 Expect: pass. At 390 by 844 the owner line takes at most two short lines, the hero tiles end no lower than before the owner line, and the page has no sideways scroll. Release run on main decides FR-20.8 on Bayside and Inner West.
 Artifact: `artifacts/C1.23/phone-hero.txt`
+
+### C1.23 close-out
+
+```bash
+gh run view 53135457264 --json conclusion,headSha
+```
+
+Expect: conclusion success on main after PR #356. Bayside and Inner West measured with `bikeplan checks --pages` under DejaVu Sans and the default font: words at load 975 and 696 of 1,000, A4 pages 4 and 3 of 4 (Bayside 4 under both fonts), FR-20.8 and FR-20.21 met.
+Artifact: `artifacts/C1.23/closeout.txt`
