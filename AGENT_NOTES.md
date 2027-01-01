@@ -1769,3 +1769,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.23: the phone hero fell below the first screen because the owner line wrapped to 3 rows (header 144 px). At 420 px and under it is one full-width row at .75rem, the panel padding is 12 px and the h1 is clamped. On the test grid the last tile ends at 585 px (595 before the owner line).
 
 - C1.24: a new test that passes on base fails the red-green gate; drop it. Left: release word count for Bayside (975 before, at most 1,000).
+
+- K2.1: `bikeplan checks --pages <folder>` reads `<id>-paths.json` beside `<id>-report.html` for the `shown` check. The `site` workflow copies only the report, so on GitHub every entry is not yet measured (input ask: copy `built/paths.json` to `measured/$ID-paths.json`). The release check reads the file, PROGRESS.md and regions from the repo the package sits in, so old tests with temporary roots stay intact. A `holds` entry with an unmeasured expectation fails; an open entry whose expectations all hold must be set to `holds`.

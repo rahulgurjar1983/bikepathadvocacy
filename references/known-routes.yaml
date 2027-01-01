@@ -1,0 +1,73 @@
+- id: bayside-cook-park-trail
+  council: au-nsw-bayside
+  ends: [Kyeemagh, Captain Cook Bridge]
+  route: Cook Park Trail along the bay
+  path_name: Cook Park Trail
+  must_hold: [shown, used_for_trip]
+  status: open
+  closes_in: W2.7
+  confirmed_by: the owner, by eye
+  confirmed_on: 2026-10-20
+  source: PR 231 (October 2026); usage data of 1 January 2027 shows the plan uses 15% of its 18.3 km
+- id: bayside-muddy-creek-path
+  council: au-nsw-bayside
+  ends: [Bexley North, Wolli Creek]
+  route: the Muddy Creek path towards Wolli Creek
+  path_name: Muddy Creek
+  must_hold: [shown, used_for_trip]
+  status: open
+  closes_in: W2.7
+  confirmed_by: the owner, by eye
+  confirmed_on: 2026-10-20
+  source: PR 231 (October 2026)
+- id: bayside-bexley-road-veron-road
+  council: au-nsw-bayside
+  ends: [Bexley Road at Veron Road, the path under Bexley Road]
+  route: the path under Bexley Road at Veron Road
+  must_hold: [no_crossing_spot]
+  status: open
+  closes_in: W2.7
+  confirmed_by: the owner, by eye
+  confirmed_on: 2026-12-28
+  source: row C1.14, 28 December 2026
+- id: camden-gregory-hills-st-gregorys
+  council: au-nsw-camden
+  ends: [Gregory Hills Public School, St Gregory's College]
+  route: the direct path of about 1,470 m, not the Gregory Hills Drive path
+  must_hold: [used_for_trip]
+  status: open
+  closes_in: W2.7
+  confirmed_by: the owner, by eye
+  confirmed_on: 2027-01-01
+  source: the Camden path, 1 January 2027; case A1 of spec 22
+- id: bayside-motion-13-3
+  council: au-nsw-bayside
+  ends: [Bexley North, Frys Reserve]
+  route: the 19 steps of the council agenda concept map, in order
+  must_hold: [follows_route]
+  status: pending
+  status_text: concept in a council agenda, not an approved design
+  closes_in: K2.2
+  confirmed_by: the owner, by eye
+  confirmed_on: 2027-01-01
+  source: Bayside Council ordinary meeting, 26 August 2026, item 13.3, concept map of 26 August 2026
+  steps:
+    - Shaw Street
+    - Coldwell Lane
+    - Fortescue Street
+    - Oliver Street
+    - Bardwell Creek
+    - Preddys Road crossing
+    - Highgate Street
+    - Kingsland Road South
+    - Forest Road
+    - Dunmore Street
+    - Seaforth Park
+    - Watkin Street
+    - Waltz Street
+    - Dunmore Street South
+    - Marist College Kogarah
+    - the path to Warialda Street
+    - the crossings over Warialda, Cadia and Railway Streets
+    - Robertson and Station Streets
+    - Frys Reserve

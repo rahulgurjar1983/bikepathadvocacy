@@ -14,6 +14,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point
 
+from bikeplan import known_routes
 from bikeplan.community_verify import community_problems
 from bikeplan.map_checks import map_problems
 from bikeplan.page_measures import SPEC_IDS, measures
@@ -795,6 +796,7 @@ def write_checks(root: str, junit: str, out: str, release: str) -> int:
         print(f"checks: no entry for {', '.join(missing)}", file=sys.stderr)
         return 1
     Path(out).write_text(page, encoding="utf-8")
+    known = known_routes.run(known_routes.REPO, known_routes.release_builds(Path(release)))
     if failing:
         print(f"checks: fails: {', '.join(failing)}", file=sys.stderr)
         for spec_id, items in measures(report_files(Path(release))).items():
@@ -804,10 +806,10 @@ def write_checks(root: str, junit: str, out: str, release: str) -> int:
                     for detail in item.get("detail", []):
                         print(detail, file=sys.stderr)
         return 1
-    return 0
+    return known
 
 
-def pages_command(folder: str) -> int:
+def pages_command(folder: str, root: str = ".") -> int:
     reports = sorted(Path(folder).glob("*-report.html"))
     if not reports:
         print(f"checks: no report in {folder}", file=sys.stderr)
@@ -821,4 +823,5 @@ def pages_command(folder: str) -> int:
                 for detail in item.get("detail", []):
                     print(detail, file=sys.stderr)
                 failing += 1
-    return 1 if failing else 0
+    known = known_routes.run(Path(root), known_routes.pages_builds(Path(folder)))
+    return 1 if failing or known else 0
