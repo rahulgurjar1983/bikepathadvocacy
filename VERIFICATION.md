@@ -2946,3 +2946,4 @@ uv run pytest tests/test_wording_safe.py tests/test_word_budget.py tests/test_st
 
 Expect: all pass. The ward card reads "All-ages trip to n of m places", the place card "all-ages trips today", one spot reads "1 short spot holds the network back", and the council card reads "Council’s plan also follows the bay and main roads." After the Bayside and Inner West release, words at load stay at most 1,000 with `bikeplan checks --pages`.
 Artifact: `artifacts/C1.24/runs.txt`
+Result: release run 53154521937 is green. On its Bayside and Inner West reports, visible text at load and with a place card open has 0 matches of `[Ss]afe trip`. Words at load are 981 and 696 of 1,000. A4 pages are 4 and 3 or 4 of 4.
