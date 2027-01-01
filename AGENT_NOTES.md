@@ -1763,3 +1763,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.23: the Tab measure counts each group of controls on its own, so a spare stop in one group cannot hide a missing one in another. The disclosure summary is not a spot stop. Print leaves `break-inside` open on bands so wider fonts do not add a page.
 
 - C1.23: the phone hero fell below the first screen because the owner line wrapped to 3 rows (header 144 px). At 420 px and under it is one full-width row at .75rem, the panel padding is 12 px and the h1 is clamped. On the test grid the last tile ends at 585 px (595 before the owner line).
+
+- C1.24: a new test that passes on base fails the red-green gate; drop it. Left: release word count for Bayside (975 before, at most 1,000).
