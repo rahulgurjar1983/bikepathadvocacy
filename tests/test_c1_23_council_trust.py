@@ -1,5 +1,3 @@
-from urllib.parse import parse_qs, urlparse
-
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -11,7 +9,7 @@ from tests.test_story_parts import FIVE_KINDS, many_spots, work
 
 SITE = "https://rahulgurjar1983.github.io/bikepathadvocacy/"
 IMAGE = SITE + "share.png"
-NEW_ISSUE = "https://github.com/rahulgurjar1983/bikepathadvocacy/issues/new"
+ADDRESS = "rahulgurjar1983.github.io/bikepathadvocacy"
 LINE = "One resident" + chr(8217) + "s plan, not a council plan"
 EVIDENCE = '<section id="school-sites"><h2>Coverage of mapped sites</h2><p>Sites.</p></section>'
 SHARE_KEYS = [
@@ -50,12 +48,9 @@ def check_owner_line(driver, name, width):
     assert line.rect["y"] + line.rect["height"] <= (844 if width < 500 else 900)
     home = line.find_element(By.XPATH, ".//a[normalize-space()='Home']")
     fix = line.find_element(By.XPATH, ".//a[normalize-space()='Tell me what is wrong']")
-    assert home.get_attribute("href") == SITE
-    target = fix.get_attribute("href")
-    assert target.startswith(NEW_ISSUE + "?")
-    query = parse_qs(urlparse(target).query)
-    assert name in query["title"][0]
-    assert f"Council: {name}" in query["body"][0]
+    assert home.get_dom_attribute("href") == "../"
+    assert fix.get_dom_attribute("href") == "../#fix"
+    assert driver.find_element(By.TAG_NAME, "body").get_attribute("textContent").count(ADDRESS) == 1
     assert not driver.find_elements(
         By.CSS_SELECTOR, "form, a[href^='mailto:'], a[href^='tel:'], input[type=email]"
     )
@@ -218,3 +213,19 @@ def test_fr20_3_the_confirmed_gate_count_is_the_school_sites_with_a_confirmed_en
         "scenarios": [{"id": "x", "recommended_stop": 0, "trip_packages": [{}]}],
     }
     assert confirmed_gates(bare) == 0
+
+
+def test_fr20_7_the_fix_texts_keep_the_30_kmh_limit_and_the_protected_lane(tmp_path):
+    found = many_spots(12)
+    index = len(found["works"])
+    for number, (name, fix) in enumerate(FIVE_KINDS):
+        found["works"].append(work(name, fix, 3.0 - number * 0.1, number))
+    found["steps"][1]["works"] = [0, *range(index, index + len(FIVE_KINDS))]
+    data = data_for(options=[found], rates=load_rates(), parking_total=1000, school_gates=0)
+    driver = shown(tmp_path, data)
+    try:
+        text = driver.execute_script("return document.body.textContent")
+        assert "A 30 km/h limit and planters stop cars cutting through." in text
+        assert "make way for a protected lane each way." in text
+    finally:
+        driver.quit()
