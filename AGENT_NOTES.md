@@ -1777,3 +1777,7 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 
 - K2.1 part 2: K10 to K12 are in `references/known-routes.yaml` with placeholder ends ("start of the drawn X"); snapshots for Inner West and Sydney are not on this host, so the real ends still need a built map. An open entry with `found_by` and no `confirmed_by` prints OPEN and never fails when it passes.
 - K2.2 part 1: `bikeplan.concepts` reads `references/<id>-council-concepts.yaml` (a list of concepts) and `match_steps` matches each step to graph edges by `name` (case-folded) or to a `point`, with a verdict against the pick. Steps with no match are `unresolved`. Left: the map layer, the "Council concept" option, the report section with trips, the Georges River continuation, and the Bayside, Camden and Inner West proof on GitHub. Street names in the Bayside file are not yet checked against a real build, so some steps may resolve as unresolved.
+
+## W2.1 paths and lanes counts
+
+On the `test_checks_map.py` fixture the paths layer shows 1.2 km while its drawn lines measure 1.4 km. The check of W2.1 therefore covers the today layer only. Bringing the paths and lanes counts to their drawn lines needs a row of its own.
