@@ -120,11 +120,13 @@ def run(root: Path, builds: dict) -> int:
             counts["holds"] += 1
             print(f"HOLDS {name}{suffix}")
         elif status == "open":
-            if state == "held":
+            usage = bool(entry.get("found_by") and not entry.get("confirmed_by"))
+            if state == "held" and not usage:
                 problems.append(f"{name}: open entry passes; set its status to holds")
                 continue
             counts["open"] += 1
-            print(f"OPEN {name}: closes in {closes}{suffix}")
+            note = "; found by usage data, not confirmed" if usage else ""
+            print(f"OPEN {name}: closes in {closes}{note}{suffix}")
         else:
             counts["pending"] += 1
             print(f"PENDING {name}: closes in {closes}{suffix}")

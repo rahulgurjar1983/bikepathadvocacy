@@ -71,3 +71,36 @@
     - the crossings over Warialda, Cadia and Railway Streets
     - Robertson and Station Streets
     - Frys Reserve
+- id: inner-west-cooks-river-cycleway
+  council: au-nsw-inner-west
+  ends: [start of the drawn Cooks River Cycleway, end of the drawn Cooks River Cycleway]
+  route: Cooks River Cycleway in the Inner West
+  path_name: Cooks River Cycleway
+  must_hold: [shown, used_for_trip]
+  status: open
+  closes_in: W2.7
+  found_by: usage data
+  found_on: 2027-01-01
+  source: usage data of 1 January 2027, spec 22 K10 to K12; the two ends are read from the drawn way's own names in the built map once it is built, and are not guessed
+- id: inner-west-alexandra-canal-shared-path
+  council: au-nsw-inner-west
+  ends: [start of the drawn Alexandra Canal Shared Path, end of the drawn Alexandra Canal Shared Path]
+  route: Alexandra Canal Shared Path in the Inner West
+  path_name: Alexandra Canal Shared Path
+  must_hold: [shown, used_for_trip]
+  status: open
+  closes_in: W2.7
+  found_by: usage data
+  found_on: 2027-01-01
+  source: usage data of 1 January 2027, spec 22 K10 to K12; the two ends are read from the drawn way's own names in the built map once it is built, and are not guessed
+- id: sydney-bourke-road-cycleway
+  council: au-nsw-sydney
+  ends: [start of the drawn Bourke Road Cycleway, end of the drawn Bourke Road Cycleway]
+  route: Bourke Road Cycleway in Sydney
+  path_name: Bourke Road Cycleway
+  must_hold: [shown, used_for_trip]
+  status: open
+  closes_in: W2.7
+  found_by: usage data
+  found_on: 2027-01-01
+  source: usage data of 1 January 2027, spec 22 K10 to K12; the two ends are read from the drawn way's own names in the built map once it is built, and are not guessed

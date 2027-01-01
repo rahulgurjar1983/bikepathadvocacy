@@ -1,0 +1,9 @@
+OPEN bayside-cook-park-trail: closes in W2.7 (not in this run)
+OPEN bayside-muddy-creek-path: closes in W2.7 (not in this run)
+OPEN bayside-bexley-road-veron-road: closes in W2.7 (not in this run)
+OPEN camden-gregory-hills-st-gregorys: closes in W2.7 (not in this run)
+PENDING bayside-motion-13-3: closes in K2.2 (not in this run)
+OPEN inner-west-cooks-river-cycleway: closes in W2.7; found by usage data, not confirmed (not in this run)
+OPEN inner-west-alexandra-canal-shared-path: closes in W2.7; found by usage data, not confirmed (not in this run)
+OPEN sydney-bourke-road-cycleway: closes in W2.7; found by usage data, not confirmed (not in this run)
+known routes: 8 entries, 7 open, 1 pending, 0 hold, 8 not in this run

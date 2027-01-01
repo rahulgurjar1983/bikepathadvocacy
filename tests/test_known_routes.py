@@ -190,6 +190,9 @@ def test_fr22_19_the_shipped_file_holds_entries_k1_to_k5():
         "bayside-bexley-road-veron-road",
         "camden-gregory-hills-st-gregorys",
         "bayside-motion-13-3",
+        "inner-west-cooks-river-cycleway",
+        "inner-west-alexandra-canal-shared-path",
+        "sydney-bourke-road-cycleway",
     } <= set(by_id)
     assert by_id["bayside-cook-park-trail"]["council"] == "au-nsw-bayside"
     assert by_id["camden-gregory-hills-st-gregorys"]["council"] == "au-nsw-camden"
@@ -199,6 +202,9 @@ def test_fr22_19_the_shipped_file_holds_entries_k1_to_k5():
     assert by_id["bayside-cook-park-trail"]["closes_in"] in ("W2.7", "W2.10")
     assert by_id["bayside-muddy-creek-path"]["closes_in"] in ("W2.7", "W2.10")
     for entry in entries:
+        if entry.get("found_by"):
+            assert entry["found_on"] and entry["source"]
+            continue
         assert entry["confirmed_by"] and entry["confirmed_on"] and entry["source"]
 
 
@@ -265,3 +271,45 @@ def test_fr22_19_release_check_reads_paths_from_each_council_archive(built, tmp_
     builds = known_routes.release_builds(release)
     assert builds == {"au-nsw-bayside": ITEMS}
     assert checks.report_files(release)
+
+
+def test_fr22_19_a_found_by_usage_entry_that_passes_prints_open_and_does_not_fail(tmp_path, capsys):
+    (tmp_path / "regions").mkdir()
+    (tmp_path / "regions" / "au-nsw-bayside.yaml").write_text("id: x\n")
+    entry = {
+        key: value for key, value in OPEN.items() if key not in ("confirmed_by", "confirmed_on")
+    } | {"found_by": "usage data", "found_on": "2027-01-01", "must_hold": ["shown"]}
+    code, seen = run(root_with(tmp_path, [entry]), capsys=capsys)
+    assert code == 0, seen.err
+    assert "OPEN bayside-cook-park-trail" in seen.out
+    assert "found by usage data, not confirmed" in seen.out
+    confirmed = dict(OPEN, must_hold=["shown"])
+    code, seen = run(root_with(tmp_path, [confirmed]), capsys=capsys)
+    assert code == 1
+    assert "holds" in seen.err
+
+
+def test_fr22_19_the_shipped_file_holds_usage_entries_k10_to_k12():
+    entries = known_routes.read_entries(Path("references/known-routes.yaml"))
+    by_id = {entry["id"]: entry for entry in entries}
+    wanted = {
+        "inner-west-cooks-river-cycleway": ("au-nsw-inner-west", "Cooks River Cycleway"),
+        "inner-west-alexandra-canal-shared-path": (
+            "au-nsw-inner-west",
+            "Alexandra Canal Shared Path",
+        ),
+        "sydney-bourke-road-cycleway": ("au-nsw-sydney", "Bourke Road Cycleway"),
+    }
+    assert set(wanted) <= set(by_id)
+    for name, (council, path_name) in wanted.items():
+        entry = by_id[name]
+        assert entry["council"] == council
+        assert entry["path_name"] == path_name
+        assert entry["status"] == "open"
+        assert entry["found_by"] == "usage data"
+        assert str(entry["found_on"]) == "2027-01-01"
+        assert entry["closes_in"] == "W2.7"
+        assert entry["must_hold"] == ["shown", "used_for_trip"]
+        assert "confirmed_by" not in entry
+        assert "confirmed_on" not in entry
+        assert known_routes.entry_problems(entry, 1) == []
