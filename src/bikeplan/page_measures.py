@@ -173,15 +173,16 @@ def card_violations(driver) -> dict[str, list]:
 
 def keys_missed(driver) -> tuple[int, int]:
     named = driver.execute_script(NAMED)
-    stops = tab_stops(driver, 400)
-    reached = (
-        sum(stop["id"] in ("q", "play") for stop in stops)
-        + sum("stage" in stop["data"] for stop in stops)
-        + sum("leaflet-control-zoom" in stop["cls"] for stop in stops)
-        + sum(stop["spot"] or stop["ward"] for stop in stops)
+    stops = tab_stops(driver, 400, True)
+    groups = (
+        (2, sum(stop["id"] in ("q", "play") for stop in stops)),
+        (3, sum("stage" in stop["data"] for stop in stops)),
+        (2, sum("leaflet-control-zoom" in stop["cls"] for stop in stops)),
+        (named["spots"], sum(stop["spot"] for stop in stops)),
+        (named["wards"], sum(stop["ward"] for stop in stops)),
     )
-    expected = 2 + 3 + 2 + named["spots"] + named["wards"]
-    return max(0, expected - reached), sum(not stop["ring"] for stop in stops)
+    missed = sum(max(0, expected - reached) for expected, reached in groups)
+    return missed, sum(not stop["ring"] for stop in stops)
 
 
 @lru_cache(maxsize=8)
