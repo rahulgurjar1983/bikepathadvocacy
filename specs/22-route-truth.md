@@ -1,5 +1,10 @@
 # Spec 22: Route truth
 
+## Purpose
+
+This work is for independence: children, older people and people with a disability who cannot drive should be able to get to school, shops and stations on their own. The person comes first, then the route. A plan that overlooks a path people already ride fails that person, so the plan is checked against routes that local people have confirmed.
+
+
 ## 1. Problem
 
 The owner found one fault by eye on 1 January 2027 and approved fixing all of its kind, for all 33 councils. The maps of the 33 live councils were read with scripts, and each fault below was checked on them.
@@ -76,6 +81,12 @@ Each plan draws a route a person would ride. It chooses a route by what it costs
 | A12 | FR-22.5 | Camden Valley Way cycleway falls from 167 km to the km of its own same-name chains. |
 | A13 | FR-22.6 | A change of works 0.3 km and 2.0 km apart (gap over 100 m) is two changes, each with a ride link between its own ends. |
 | A14 | FR-22.14 | A run that drops a school with a route and no reason exits 1 naming the school. |
+| K1 | FR-22.19 | Cook Park Trail, Kyeemagh to Captain Cook Bridge (Bayside, confirmed by the owner, October 2026, PR #231): drawn in full as a bike path today, and used for a trip along the bay where it is the calm route. |
+| K2 | FR-22.19 | The Muddy Creek path towards Wolli Creek (Bayside, PR #231): drawn, and used for trips where it is the calm route. |
+| K3 | FR-22.19 | The path under Bexley Road at Veron Road (Bayside, confirmed 28 December 2026, C1.14): the route has no crossing spot there. |
+| K4 | FR-22.19 | Camden, Gregory Hills Public School to St Gregory's College (confirmed 1 January 2027): the trip uses the direct path of about 1,470 m (case A1). |
+| K5 | FR-22.21 | Bayside, Motion 13.3: listed as pending until the concept map is saved. |
+| K6 | FR-22.19 | An entry that fails makes `bikeplan checks` exit 1 and print its `id`. An entry with no `confirmed_by` or no `confirmed_on` fails the file. |
 | A15 | map legibility | At council zoom the map shows suburb names and an on-map key. At zoom 15, no spot badge covers more than 30% of a school marker (measured in headless Chromium). |
 
 The toy tests use the fixtures of the old tests, so an old test sees no new cost unless its fixture gives a link a spot or a fix cost.
@@ -125,7 +136,7 @@ The ruling of section 12 amends no old test. FR-22.16 is a new pass after `build
 
 ## 11. Loop work
 
-Rows W2.1 to W2.12 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
+Rows W2.1 to W2.12 and K2.1 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
 
 ## 12. The owner's ruling on school trips (1 January 2027)
 
@@ -147,6 +158,9 @@ The owner ruled on route choice for a trip with a school at either end. In order
 | FR-22.16 | Calm first for school trips. After the tree and the shortcut pass (FR-22.15), each school trip is checked in trip-ID order. Its main route is the shortest route in the plan's links after works. If that route is a path or quiet street route, it stands. If it is a main road lane route, find the calmest route: the shortest route over calm links only, with the allowance above, over the whole bike-legal network with works made. Let `main` be the main route's length and `calm` the calm route's length. If `calm` is at most `network.calm_detour_max` times `main`, the plan uses the calm route: its quietway works join the plan, and the main road work is dropped unless another trip still needs it. If `calm` is more, or no calm route exists, the trip keeps the main road route and its reason is printed. A calm route that passes `network.max_trip_km` while the main route does not keeps the main road route, reason "the calm route is N m, over the trip limit". Both lengths are the route between the same two joined points, with works built. After all trips, links that no trip uses are removed, so the plan never builds both. | MUST |
 | FR-22.17 | Say so. Each main road lane that stays on a school trip prints its reason in the report: "no calm route", or "the calm route is N times as long" with both lengths in metres. The report says how many school trips go by path, by quiet street and by main road lane, and the extra distance calm routes cost a family (the middle and the longest, in metres). It says in its limits that the tool does not count driveways or side streets along a protected lane. It never calls a quiet street safe. | MUST |
 | FR-22.18 | One named setting. `network.calm_detour_max` is in both shipped profiles as a number with its source, default 2.0. A value below 1 fails the profile. | MUST |
+| FR-22.19 | Known routes. `references/known-routes.yaml` holds real trips and paths that a plan must get right. Each entry has: `id`, `council`, the two ends, the path or street a local person would use, what must hold (`shown`, `used_for_trip`, `no_crossing_spot` or `follows_route`), `confirmed_by`, `confirmed_on` and `source`. `bikeplan checks` reads the file on every release build and in the `site` build (it already runs there), and exits 1 naming the entry's `id` and the failed expectation. The tool is not tuned to an entry. A failure means a general rule is wrong, and the row fixes the rule. Nothing is skipped: a missing file, an entry for a council with no build, or an unreadable entry fails hard. An entry whose rule is not built yet carries `status: open` and `closes_in: <row>`. The check prints it as OPEN and counts it. It exits 1 if that row is marked done while the entry is still open, and it exits 1 when an open entry passes without being set to `holds`. | MUST |
+| FR-22.20 | Entries from the public. A person can propose an entry through "Tell me what is wrong" on the home page. The issue form asks for the council, the two ends, the route, and a source. An entry enters the file only with a named confirmer and a date, and is never added by the tool. | MUST |
+| FR-22.21 | The Motion 13.3 route. The file holds a named place `bayside-motion-13-3` for the route of Bayside Council's Motion 13.3 (Rockdale, Banksia and Carlton to Bexley North, first step passed 26 August 2026). Until its concept map is saved as a reference file with source, date and licence, the entry has `status: pending_source` and the check lists it as pending, not passed. Once filled, the Bayside report says where the plan follows that route, where it differs and why, street by street, and says which places it does not reach. It names no person and does not say the concept is approved. The interim comparison is `/home/oem/claude/bikepath-growth/corridor-check.md` (1 January 2027); its streets are unverified until the map is saved. | MUST |
 
 ### Which rule wins
 
