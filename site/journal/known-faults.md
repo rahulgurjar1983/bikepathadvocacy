@@ -1,4 +1,4 @@
-- Some plans skip a bike path that already exists. In Camden, a paved path of about 1,470 metres between two schools is left after 54 metres, and the plan takes a longer road with four signal crossings.
+- Some plans skip a bike path that already exists. In Camden, a shared path of about 1,470 metres from one school to the edge of another is left after 54 metres. The plan takes a shared path beside a main road, about 1,496 metres long, and proposes four sets of signals to cross that road.
 - 129 road works of 150 metres or more lie beside an existing bike path. They add up to 51.7 km of 1,350 km of works and 2,478 parking spaces.
 - Gates are not checked. A plan can join a school by a gate that OpenStreetMap tags as locked.
 - 22 ferry wharves count as stations.
@@ -8,3 +8,4 @@
 - Some street changes join parts more than 500 metres apart, and some have no real name. The search box can offer "unnamed path road".
 - At council zoom the map shows no suburb or street names and no key, and spot badges can cover school markers.
 - Some names read "Northern Beaches's streets" where they should read "Northern Beaches' streets".
+- In Bayside, the plan's way from Bexley North to Rockdale is far longer than it should be.
