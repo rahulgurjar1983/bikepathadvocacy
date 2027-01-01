@@ -21,6 +21,13 @@ Tips and traps that carry across loop turns. Add what you learn. Keep each note 
 
 ## Spec issues
 
+## K2.1 waits for route outputs (2027-01-02)
+
+- Part 1 and part 2 are on main. Release run 53186376362 prints the eight entries and exits 0 on Bayside and Inner West.
+- `used_for_trip`, `no_crossing_spot` and `follows_route` need the route of each trip and its crossing spots. No build output holds them: `paths.json` has only `on_pick` and `share` for the whole plan. Using `share` as a stand-in would make the open entries pass and fail the build, so it is not done.
+- These measures become possible when W2.7 writes the trip routes. The row stays `[~]` until then.
+- The Camden proof needs a `site` run on current main that builds Camden; run 53180701377 skipped every build.
+
 
 ### C1.10 the spec 16 order and package clash with specs 17 and 20
 
