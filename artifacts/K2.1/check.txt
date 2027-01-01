@@ -1,0 +1,6 @@
+OPEN bayside-cook-park-trail: closes in W2.7 (not in this run)
+OPEN bayside-muddy-creek-path: closes in W2.7 (not in this run)
+OPEN bayside-bexley-road-veron-road: closes in W2.7 (not in this run)
+OPEN camden-gregory-hills-st-gregorys: closes in W2.7 (not in this run)
+PENDING bayside-motion-13-3: closes in K2.2 (not in this run)
+known routes: 5 entries, 4 open, 1 pending, 0 hold, 5 not in this run
