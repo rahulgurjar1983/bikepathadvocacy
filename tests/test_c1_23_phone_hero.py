@@ -7,10 +7,10 @@ from tests.test_report_page import GRID, SNAPSHOT
 LEDE = '"I joined "+listAnd(lp)+" with calm streets'
 BAYSIDE_LEDE = '"I joined 41 schools, 11 stations and 9 town centres with calm streets'
 BAYSIDE_TILES = (
-    "<script>for(const [id,v] of [['t-km','158'],['t-park','1,693'],['t-cost','$50–82m']])"
+    "<script>for(const [id,v] of [['t-km','158'],['t-park','1,693'],['t-cost','$50\u201382m']])"
     "document.getElementById(id).textContent=v;"
     "document.querySelector('h1').textContent="
-    "'All-ages bike routes for Bayside’s schools, stations and shops'</script></body>"
+    "'All-ages bike routes for Bayside\u2019s schools, stations and shops'</script></body>"
 )
 CONF = """<?xml version="1.0"?><fontconfig>
 <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
