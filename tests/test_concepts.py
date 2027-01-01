@@ -5,11 +5,11 @@ from bikeplan.config import load_profile
 from tests.option_helpers import street_graph
 
 NETWORK = load_profile("au-nsw").network
-NODES = {0: (0, 0), 1: (100, 0), 2: (200, 0), 3: (200, 100)}
+NODES = {0: (0, 0), 1: (100, 0), 2: (200, 0), 3: (200, 1000)}
 ROADS = [
     (0, 1, 100.0, 1, False, False),
     (1, 2, 100.0, 1, False, False),
-    (2, 3, 100.0, 3, False, False),
+    (2, 3, 1000.0, 3, False, False),
 ]
 NAMES = {(0, 1): "Shaw Street", (1, 2): "Coldwell Lane", (2, 3): "Forest Road"}
 FIELDS = {
@@ -174,7 +174,7 @@ def test_fr22_24_the_concept_links_are_the_matched_streets(tmp_path):
     assert concept_links(rows) == [
         [0, 0, 100, 0],
         [100, 0, 200, 0],
-        [200, 0, 200, 100],
+        [200, 0, 200, 1000],
     ]
 
 
