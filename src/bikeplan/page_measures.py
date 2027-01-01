@@ -24,17 +24,21 @@ WORDS = (
     "return (document.body.innerText.match(/[A-Za-z0-9]+/g) || []).length;"
 )
 HERO = r"""
-const count = e => e.innerText.trim().split(/\s+/).length;
+const count = e => e ? e.innerText.trim().split(/\s+/).length : 0;
 const tiles = [...document.querySelectorAll('.hero .tile')];
 const parts = [document.querySelector('h1'), document.getElementById('lede'), ...tiles];
-const map = document.getElementById('plan-map').getBoundingClientRect();
+const found = parts.filter(Boolean);
+const map = document.getElementById('plan-map');
 return {
   title: count(parts[0]),
   lede: count(parts[1]),
   tiles: tiles.length,
-  empty: tiles.filter(e => !e.querySelector('.n').innerText.trim()).length,
-  below: parts.filter(e => e.getBoundingClientRect().bottom > innerHeight).length,
-  map: map.top >= innerHeight ? 1 : 0,
+  empty: tiles.filter(e => {
+    const n = e.querySelector('.n');
+    return !n || !n.innerText.trim();
+  }).length,
+  below: found.filter(e => e.getBoundingClientRect().bottom > innerHeight).length,
+  map: map && map.getBoundingClientRect().top >= innerHeight ? 1 : 0,
 };
 """
 TEXT = "return document.body.innerText;"
