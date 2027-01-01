@@ -2937,3 +2937,12 @@ gh run view 53135457264 --json conclusion,headSha
 
 Expect: conclusion success on main after PR #356. Bayside and Inner West measured with `bikeplan checks --pages` under DejaVu Sans and the default font: words at load 975 and 696 of 1,000, A4 pages 4 and 3 of 4 (Bayside 4 under both fonts), FR-20.8 and FR-20.21 met.
 Artifact: `artifacts/C1.23/closeout.txt`
+
+### C1.24
+
+```bash
+uv run pytest tests/test_wording_safe.py tests/test_word_budget.py tests/test_story_parts.py -q
+```
+
+Expect: all pass. The ward card reads "All-ages trip to n of m places", the place card "all-ages trips today", one spot reads "1 short spot holds the network back", and the council card reads "Council’s plan also follows the bay and main roads." After the Bayside and Inner West release, words at load stay at most 1,000 with `bikeplan checks --pages`.
+Artifact: `artifacts/C1.24/runs.txt`
