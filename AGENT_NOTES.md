@@ -21,6 +21,10 @@ Tips and traps that carry across loop turns. Add what you learn. Keep each note 
 
 ## Spec issues
 
+### W2.1 an old test asserts the false label
+
+`tests/test_map_page.py::test_fr21_3_the_page_draws_every_layer_with_no_network` expects the "All ages today on my pick" count to equal `f"{data['stages']['today']['km']:.1f} km"`. FR-22.1 makes that count the drawn length (`today_km`). Proof on `origin/main` (`uv run pytest` with a probe that calls `map_data_for()`): `stages.today.km` is 0.0 and `today` holds one line, (151.1, -33.9) to (151.101, -33.899), about 0.15 km drawn. The old test wants "0.0 km"; the row needs "0.1 km". No code can meet both. Spec 22 section 10 lists two amendable tests and this is not one. Ask: add this test to section 10 (change only the expected today count to the drawn length of `data["today"]`), or set the fixture so `stages.today.km` equals the drawn length.
+
 
 ### C1.10 the spec 16 order and package clash with specs 17 and 20
 
