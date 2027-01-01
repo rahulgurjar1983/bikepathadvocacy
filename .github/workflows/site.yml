@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       councils:
-        description: Council ids to build, space separated; empty means every council whose newest snapshot has no report in the site store
+        description: Council ids to build, space separated; empty means every council with no report in the site store or whose stored report was built by other code than this branch's
         default: ""
       publish_only:
         description: Skip the builds and publish the reports that exist
@@ -41,6 +41,11 @@ jobs:
       councils: ${{ steps.plan.outputs.councils }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7
+        with:
+          version: "0.11.3"
+          enable-cache: true
+      - run: uv sync --frozen
       - name: List the councils to build
         id: plan
         env:
@@ -50,44 +55,13 @@ jobs:
             gh release create "$STORE" --latest=false --title "Site reports" --notes "Council reports shown on the website. The site workflow writes them."
           fi
           gh release view "$STORE" --json assets --jq '.assets[].name' >"$RUNNER_TEMP/have"
-          councils="$(python3 - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          from pathlib import Path
-
-          wanted = os.environ["WANTED"].split()
-          have = set(Path(os.environ["RUNNER_TEMP"], "have").read_text().split())
-          skip = set(os.environ["IN_RELEASE"].split())
-          found = re.findall(r"^\s*-?\s*id:\s*(\S+)", Path("regions/sets/greater-sydney.yaml").read_text(), re.M)
-          missing = sorted(set(wanted) - set(found))
-          if missing:
-              raise SystemExit(f"site: not in the set: {' '.join(missing)}")
-          picked = []
-          for council in found:
-              if council in skip or (wanted and council not in wanted):
-                  continue
-              region = Path(f"regions/{council}.yaml").read_text()
-              date = re.search(r"osm_date:\s*[\"']?(\d{4}-\d{2}-\d{2})", region)[1]
-              tag = f"snapshot-{council}-{date}"
-              seen = subprocess.run(
-                  ["gh", "release", "view", tag, "--json", "assets", "--jq", ".assets[].name"],
-                  capture_output=True,
-                  text=True,
-              )
-              older = Path(f"site/older/{council}.json")
-              if "manifest.json" not in seen.stdout.split():
-                  if not older.exists():
-                      if wanted:
-                          raise SystemExit(f"site: {tag} has no manifest; run the snapshots workflow first")
-                      continue
-                  date = json.loads(older.read_text())["snapshot_id"]
-              if wanted or f"{council}.{date}.tar.gz" not in have:
-                  picked.append({"id": council, "date": date})
-          print(json.dumps(picked))
-          PY
-          )"
+          mkdir "$RUNNER_TEMP/store"
+          if grep -q 'tar.gz$' "$RUNNER_TEMP/have"; then
+            gh release download "$STORE" --dir "$RUNNER_TEMP/store" --pattern '*.tar.gz'
+          fi
+          uv run --frozen python scripts/plan_site.py --have "$RUNNER_TEMP/have" --store "$RUNNER_TEMP/store" >"$RUNNER_TEMP/plan"
+          head -n -1 "$RUNNER_TEMP/plan"
+          councils="$(tail -n 1 "$RUNNER_TEMP/plan")"
           echo "site: build $councils"
           echo "councils=$councils" >>"$GITHUB_OUTPUT"
 
