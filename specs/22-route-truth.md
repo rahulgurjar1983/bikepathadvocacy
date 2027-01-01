@@ -81,7 +81,7 @@ Each plan draws a route a person would ride. It chooses a route by what it costs
 | A12 | FR-22.5 | Camden Valley Way cycleway falls from 167 km to the km of its own same-name chains. |
 | A13 | FR-22.6 | A change of works 0.3 km and 2.0 km apart (gap over 100 m) is two changes, each with a ride link between its own ends. |
 | A14 | FR-22.14 | A run that drops a school with a route and no reason exits 1 naming the school. |
-| K1 | FR-22.19 | Cook Park Trail, Kyeemagh to Captain Cook Bridge (Bayside, confirmed by the owner, October 2026, PR #231): drawn in full as a bike path today, and used for a trip along the bay where it is the calm route. |
+| K1 | FR-22.19 | Cook Park Trail, Kyeemagh to Captain Cook Bridge (Bayside, confirmed by the owner, October 2026, PR #231): drawn in full as a bike path today, and used for a trip along the bay where it is the calm route. Usage data of 1 January 2027: the present plan uses 15% of its 18.3 km. |
 | K2 | FR-22.19 | The Muddy Creek path towards Wolli Creek (Bayside, PR #231): drawn, and used for trips where it is the calm route. |
 | K3 | FR-22.19 | The path under Bexley Road at Veron Road (Bayside, confirmed 28 December 2026, C1.14): the route has no crossing spot there. |
 | K4 | FR-22.19 | Camden, Gregory Hills Public School to St Gregory's College (confirmed 1 January 2027): the trip uses the direct path of about 1,470 m (case A1). |
@@ -89,7 +89,10 @@ Each plan draws a route a person would ride. It chooses a route by what it costs
 | K7 | FR-22.22 | Bexley North to Rockdale: shortest ride 3,572 m, our route about 5,400 m (1.51), limit 5,358 m: over, so a calm route within 1.5, else up to 2.0 with both lengths printed. |
 | K8 | FR-22.25 | A concept route that is all-ages with its works and at most 10% longer than ours is followed and the report says so; otherwise both are shown with the reason. |
 | K9 | FR-22.27 | The Bexley North to Kogarah route continues to Kogarah station across the Georges River line, labelled and counted apart. |
-| K6 | FR-22.19 | An entry that fails makes `bikeplan checks` exit 1 and print its `id`. An entry with no `confirmed_by` or no `confirmed_on` fails the file. |
+| K10 | FR-22.19 | Cooks River Cycleway (Inner West): open, found by usage data on 1 January 2027, still to be confirmed by a person. Is it shown, and is it used where it serves a trip. |
+| K11 | FR-22.19 | Alexandra Canal Shared Path (Inner West): open, found by usage data on 1 January 2027, still to be confirmed by a person. Is it shown, and is it used where it serves a trip. |
+| K12 | FR-22.19 | Bourke Road Cycleway (Sydney): open, found by usage data on 1 January 2027, still to be confirmed by a person. Is it shown, and is it used where it serves a trip. |
+| K6 | FR-22.19 | An entry that fails makes `bikeplan checks` exit 1 and print its `id`. An entry with no `confirmed_by` or no `confirmed_on` fails the file, except an `open` entry found by usage data: it carries `found_by` and `found_on` in their place until a person confirms it. An entry asks whether the path is shown and whether it is used where it serves a trip; it does not demand use. |
 | A15 | map legibility | At council zoom the map shows suburb names and an on-map key. At zoom 15, no spot badge covers more than 30% of a school marker (measured in headless Chromium). |
 
 The toy tests use the fixtures of the old tests, so an old test sees no new cost unless its fixture gives a link a spot or a fix cost.

@@ -2919,3 +2919,31 @@ uv run pytest tests/test_c1_23_repair.py tests/test_page_measures_more.py tests/
 
 Expect: all pass. The Tab measure opens each closed disclosure with Enter as a keyboard user does, so ten spots with five folded are all reached. A spot button with no tab stop, or a summary that cannot take focus, fails it. The hero school label reads "of 41 schools reached on the map. Gates not checked." `checks` prints each failing measure with its rule, file, value and limit. Only the release build of Bayside and Inner West proves the row, so it stays open.
 Artifact: `artifacts/C1.23/runs.txt`
+
+### C1.23 phone hero
+
+```bash
+uv run pytest tests/test_c1_23_phone_hero.py -q
+```
+
+Expect: pass. At 390 by 844 the owner line takes at most two short lines, the hero tiles end no lower than before the owner line, and the page has no sideways scroll. Release run on main decides FR-20.8 on Bayside and Inner West.
+Artifact: `artifacts/C1.23/phone-hero.txt`
+
+### C1.23 close-out
+
+```bash
+gh run view 53135457264 --json conclusion,headSha
+```
+
+Expect: conclusion success on main after PR #356. Bayside and Inner West measured with `bikeplan checks --pages` under DejaVu Sans and the default font: words at load 975 and 696 of 1,000, A4 pages 4 and 3 of 4 (Bayside 4 under both fonts), FR-20.8 and FR-20.21 met.
+Artifact: `artifacts/C1.23/closeout.txt`
+
+### C1.24
+
+```bash
+uv run pytest tests/test_wording_safe.py tests/test_word_budget.py tests/test_story_parts.py -q
+```
+
+Expect: all pass. The ward card reads "All-ages trip to n of m places", the place card "all-ages trips today", one spot reads "1 short spot holds the network back", and the council card reads "Council’s plan also follows the bay and main roads." After the Bayside and Inner West release, words at load stay at most 1,000 with `bikeplan checks --pages`.
+Artifact: `artifacts/C1.24/runs.txt`
+Result: release run 53154521937 is green. On its Bayside and Inner West reports, visible text at load and with a place card open has 0 matches of `[Ss]afe trip`. Words at load are 981 and 696 of 1,000. A4 pages are 4 and 3 or 4 of 4.

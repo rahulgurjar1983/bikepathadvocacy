@@ -80,3 +80,27 @@ def test_fr21_9_the_search_example_is_a_street_change_and_lists_a_result(page):
         assert street in names
     finally:
         driver.quit()
+
+
+TRIP_SAFE = re.compile(r"\bsafe trips?\b", re.I)
+
+
+def test_fr21_9_no_ward_card_or_place_card_calls_a_trip_safe(tmp_path):
+    from tests.test_find_place import PLACES, card, open_hash, street_pick
+    from tests.test_report_page import data_for, page_for
+    from tests.test_story_parts import ward_data
+
+    data = ward_data()
+    find = data_for(options=[street_pick()], marks=PLACES)
+    data["places"] = find["places"]
+    path = tmp_path / "report.html"
+    path.write_text(page_for(data))
+    driver = open_hash(path, "#find-oak-school")
+    try:
+        assert card(driver).find_element(By.ID, "pc-today")
+        text = driver.find_element(By.TAG_NAME, "body").get_attribute("innerText")
+        assert "All-ages trip to" in text
+        assert "all-ages trips today" in text
+        assert not TRIP_SAFE.findall(text)
+    finally:
+        driver.quit()
