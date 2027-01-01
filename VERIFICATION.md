@@ -2910,3 +2910,12 @@ for i in 1 2 3; do uv run pytest tests/test_c1_21_no_empty_names.py tests/test_c
 
 Expect: all three runs pass with 6 tests, and the C1.21 popup heading reads "Station" each time. The new test fails on base: the map container carries `leaflet-fade-anim`.
 Artifact: `artifacts/C1.22/runs.txt`
+
+### C1.23
+
+```bash
+uv run pytest tests/test_c1_23_repair.py tests/test_page_measures_more.py tests/test_map_access.py tests/test_paths_today.py -q
+```
+
+Expect: all pass. The Tab measure opens each closed disclosure with Enter as a keyboard user does, so ten spots with five folded are all reached. A spot button with no tab stop, or a summary that cannot take focus, fails it. The hero school label reads "of 41 schools reached on the map. Gates not checked." `checks` prints each failing measure with its rule, file, value and limit. Only the release build of Bayside and Inner West proves the row, so it stays open.
+Artifact: `artifacts/C1.23/runs.txt`

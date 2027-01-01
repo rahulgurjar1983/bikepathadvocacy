@@ -1759,3 +1759,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.20: `kmt()` in `report_template.html` is the one km formatter (whole number at 100 or more). `checks --pages <folder>` takes no junit, `--out` or `--release`. The title falls back through shorter sentences until it has 10 words or fewer.
 
 - C1.21: report and map page scripts sit inside blocks, so tests reach them through the page (type in the search box), not by calling `showPlace` or reading `map`. Unnamed places keep an empty `name` in the data; the page words fall back to the kind word.
+
+- C1.23: the Tab measure counts each group of controls on its own, so a spare stop in one group cannot hide a missing one in another. The disclosure summary is not a spot stop. Print leaves `break-inside` open on bands so wider fonts do not add a page.

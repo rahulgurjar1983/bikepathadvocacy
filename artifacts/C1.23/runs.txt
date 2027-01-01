@@ -1,0 +1,4 @@
+uv run pytest tests/test_c1_23_repair.py tests/test_page_measures_more.py tests/test_map_access.py -q
+35 passed in 326.91s (0:05:26)
+uv run pytest tests/test_paths_today.py -q
+12 passed in 59.89s
