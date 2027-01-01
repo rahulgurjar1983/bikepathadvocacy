@@ -1767,3 +1767,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.24: a new test that passes on base fails the red-green gate; drop it. Left: release word count for Bayside (975 before, at most 1,000).
 
 - K2.1: `bikeplan checks --pages <folder>` reads `<id>-paths.json` beside `<id>-report.html` for the `shown` check. The `site` workflow copies only the report, so on GitHub every entry is not yet measured (input ask: copy `built/paths.json` to `measured/$ID-paths.json`). The release check reads the file, PROGRESS.md and regions from the repo the package sits in, so old tests with temporary roots stay intact. A `holds` entry with an unmeasured expectation fails; an open entry whose expectations all hold must be set to `holds`.
+
+- K2.1 part 2: K10 to K12 are in `references/known-routes.yaml` with placeholder ends ("start of the drawn X"); snapshots for Inner West and Sydney are not on this host, so the real ends still need a built map. An open entry with `found_by` and no `confirmed_by` prints OPEN and never fails when it passes.
