@@ -85,7 +85,10 @@ Each plan draws a route a person would ride. It chooses a route by what it costs
 | K2 | FR-22.19 | The Muddy Creek path towards Wolli Creek (Bayside, PR #231): drawn, and used for trips where it is the calm route. |
 | K3 | FR-22.19 | The path under Bexley Road at Veron Road (Bayside, confirmed 28 December 2026, C1.14): the route has no crossing spot there. |
 | K4 | FR-22.19 | Camden, Gregory Hills Public School to St Gregory's College (confirmed 1 January 2027): the trip uses the direct path of about 1,470 m (case A1). |
-| K5 | FR-22.21 | Bayside, Motion 13.3: listed as pending until the concept map is saved. |
+| K5 | FR-22.21 | Bayside, Motion 13.3: the 19 steps as an ordered list, pending until the concept layer exists. |
+| K7 | FR-22.22 | A trip of 2.6 km straight line with a 5.4 km route is over the limit of 2.0 and gets a route of 5.2 km or less, or is listed with its ratio 2.08. |
+| K8 | FR-22.25 | A concept route that is all-ages and not longer than the pick's is followed and the report says so; a shorter pick route shows both with the reason. |
+| K9 | FR-22.27 | The Bexley North to Kogarah route continues to Kogarah station across the Georges River line, labelled and counted apart. |
 | K6 | FR-22.19 | An entry that fails makes `bikeplan checks` exit 1 and print its `id`. An entry with no `confirmed_by` or no `confirmed_on` fails the file. |
 | A15 | map legibility | At council zoom the map shows suburb names and an on-map key. At zoom 15, no spot badge covers more than 30% of a school marker (measured in headless Chromium). |
 
@@ -136,7 +139,7 @@ The ruling of section 12 amends no old test. FR-22.16 is a new pass after `build
 
 ## 11. Loop work
 
-Rows W2.1 to W2.12 and K2.1 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
+Rows W2.1 to W2.13, K2.1 and K2.2 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
 
 ## 12. The owner's ruling on school trips (1 January 2027)
 
@@ -160,7 +163,7 @@ The owner ruled on route choice for a trip with a school at either end. In order
 | FR-22.18 | One named setting. `network.calm_detour_max` is in both shipped profiles as a number with its source, default 2.0. A value below 1 fails the profile. | MUST |
 | FR-22.19 | Known routes. `references/known-routes.yaml` holds real trips and paths that a plan must get right. Each entry has: `id`, `council`, the two ends, the path or street a local person would use, what must hold (`shown`, `used_for_trip`, `no_crossing_spot` or `follows_route`), `confirmed_by`, `confirmed_on` and `source`. `bikeplan checks` reads the file on every release build and in the `site` build (it already runs there), and exits 1 naming the entry's `id` and the failed expectation. The tool is not tuned to an entry. A failure means a general rule is wrong, and the row fixes the rule. Nothing is skipped: a missing file, an entry for a council with no build, or an unreadable entry fails hard. An entry whose rule is not built yet carries `status: open` and `closes_in: <row>`. The check prints it as OPEN and counts it. It exits 1 if that row is marked done while the entry is still open, and it exits 1 when an open entry passes without being set to `holds`. | MUST |
 | FR-22.20 | Entries from the public. A person can propose an entry through "Tell me what is wrong" on the home page. The issue form asks for the council, the two ends, the route, and a source. An entry enters the file only with a named confirmer and a date, and is never added by the tool. | MUST |
-| FR-22.21 | The Motion 13.3 route. The file holds a named place `bayside-motion-13-3` for the route of Bayside Council's Motion 13.3 (Rockdale, Banksia and Carlton to Bexley North, first step passed 26 August 2026). Until its concept map is saved as a reference file with source, date and licence, the entry has `status: pending_source` and the check lists it as pending, not passed. Once filled, the Bayside report says where the plan follows that route, where it differs and why, street by street, and says which places it does not reach. It names no person and does not say the concept is approved. The interim comparison is `/home/oem/claude/bikepath-growth/corridor-check.md` (1 January 2027); its streets are unverified until the map is saved. | MUST |
+| FR-22.21 | The Motion 13.3 route is entry `bayside-motion-13-3` of the known routes file, as the ordered list of the 19 numbered steps of the agenda concept map (Shaw Street to Frys Reserve, section 13), each a named street or point, with the status "concept in a council agenda, not an approved design", the agenda URL, the date 26 August 2026 and the map title. Steps with no point or street match are `unresolved`. The check passes when the concept layer (FR-22.24) is built and every step has a verdict (FR-22.26); until then it is listed as pending, not passed. The report names no person and does not say the concept is approved. The interim comparison is `/home/oem/claude/bikepath-growth/corridor-check.md`. | MUST |
 
 ### Which rule wins
 
@@ -199,6 +202,40 @@ Detour-bounded routing on a low-stress subgraph is the standard way to test conn
 - Protected lanes. Driveways and side streets along a lane are not counted. Row W2.12 studies them later; no number is invented for them.
 - Between a path and a quiet street the ruling gives an order but no limit. The spec uses effective length. The owner may want a limit.
 
-## 13. Basis
+## 13. Why our pick misses Motion 13.3, and the council concept
+
+Motion 13.3 of Bayside Council passed a first step on 26 August 2026 for "Rockdale, Banksia and Carlton to Bexley North". Its concept map is a page of the public agenda of that date ("Bexley North to Rockdale/Kogarah. Pre-visualisation of route connectivity and supportive infrastructure, JUN 2026"). It is a concept in a council agenda, not an approved design. The council news item of 31 August says a feasibility project for Priority Route EW6, or a similar route, goes into the Draft Operational Plan 2027/28. The nearest thing to a built route should not be missing from a plan for people who cannot drive.
+
+The comparison with the live Bayside plan is in `/home/oem/claude/bikepath-growth/corridor-check.md` (1 January 2027, estimates by another agent, marked where unverified). The plan covers Shaw Street, Coldwell Lane, Highgate Street, Waltz Street and parts of others. It misses Oliver, Dunmore and Robertson Streets, Seaforth Park, the Preddys Road crossing and the diagonal crossing at Forest Road. Its way from Bexley North to Rockdale is about 5.4 km against 2.6 km in a straight line, a ratio of 2.08.
+
+### General causes, and the rule that covers each
+
+| Cause | Covered by |
+|-------|------------|
+| The tree minimises total length over all places and puts no limit on the detour of one trip. A trip between two neighbouring centres takes whatever path the tree has. | Not covered before. New FR-22.22. |
+| A park with paths that are not mapped as bike-legal joins nothing. Seaforth Park has none the tool can use. | FR-22.23: the council concept supplies candidate links, flagged "not mapped as bike-legal; council decision". |
+| Crossings are free in the choice, so a route that avoids Preddys Road or Forest Road looks no worse. | FR-22.8. |
+| An existing path (Preddys Road path) is not used. | FR-22.9, FR-22.15. |
+| Very wide streets (Oliver, Dunmore) and lanes (Robertson) get no work because the option weights send the tree elsewhere. | FR-22.23 and FR-22.24: the concept is its own option. |
+| The route crosses the council boundary (Kogarah, Carlton are Georges River). | FR-22.27. |
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-22.22 | Detour limit for trips between neighbouring centres. A trip between two stations or town centres that are each other's nearest neighbour of that kind, or within `network.max_trip_km`, may not have a route longer than `network.trip_detour_max` times the straight line. After the tree, a trip over the limit gets the shortest route, by effective length, that meets the limit; its links and works join the plan, and the report names the trip. The setting is in the profile as a number with the source "assumption: no research figure; the owner to confirm", default 2.0. Without such a route the trip is listed with its ratio. This extends FR-22.15 from no-work paths to routes that need works. | MUST |
+| FR-22.23 | Council concepts as input. A reference file per council, `references/<region id>-council-concepts.yaml`, in the form of the council plan file. Each concept has `title`, `document`, `publisher`, `url`, `published`, `read_on`, `status` (for example `concept in a council agenda, not an approved design`), `licence` (or `unknown`, and then the owner confirms), and an ordered list of steps. A step has `order`, `name`, `kind` (`street`, `path`, `crossing`, `park_path`), `treatment` (`quietway`, `separated`, `shared_path`, `crossing`, `liaise`), `note`, and either a street name to match in OpenStreetMap or a `point`. A step that cannot be matched is listed as unresolved, never guessed. No code names Bayside. | MUST |
+| FR-22.24 | The concept as a layer and an option. The map page and the report draw the concept as its own layer, off at load, and add "Council concept" as one more option. Its links are the matched streets and paths. A `separated` step takes the fit of that street, a `shared_path` in a park is a candidate link (FR-22.23), a `crossing` is a spot. It is rated, costed and counted by the same rules as the other options, and listed beside them. | MUST |
+| FR-22.25 | Follow the concept when equal. For each trip the concept opens, where the concept route is all-ages after works and is not longer, by effective length, than the pick's route, the plan follows the concept and says so: council has begun to act on it. Where the pick is calmer (less main road length) or more direct, the report shows both routes and says why. | MUST |
+| FR-22.26 | Street by street. The report lists each step of each concept with a verdict (`follows`, `partly`, `differs`, `unresolved`) and the reason, and the trips it opens: for Bayside, Bexley North station to Rockdale and Kogarah stations, and every school within 200 m of the route, with each trip's length and all-ages result for the pick and for the concept. It says the concept is not an approved design. | MUST |
+| FR-22.27 | Across the line. A step that ends in another council's area (Kogarah and Carlton, in Georges River) continues as an outside route (FR-17.1), drawn to the station and labelled "in Georges River Council's area; its plan is separate". Those places are counted apart from the council's own figures and link to the other council's report when it exists. | MUST |
+
+### Worked case (FR-22.22)
+
+Bexley North to Rockdale, straight line 2.6 km, limit 2.0: the route may be at most 5.2 km. Today 5.4 km, ratio 2.08, over by 200 m. The pass looks for a route of 5.2 km or less by effective length. If a park path saves 1.0 km, the route is 4.4 km (ratio 1.7) and is used, with its crossing metres counted. The concept's own length is not known until its steps are matched; the row prints it.
+
+### Decisions that are the owner's
+
+The detour limit (2.0 is an assumption, borrowed from the calm-route limit by coincidence of the ratio 2.08); whether "not longer" is the right meaning of "equally well" in FR-22.25; and the licence of the agenda map.
+
+## 14. Basis
 
 Steinacker, Meirelles, Freitas and others, "Bicycle network design", Nature Computational Science, 2022 (https://www.nature.com/articles/s43588-022-00318-w). Cost rates: `references/cost-rates.yaml` (Infrastructure Victoria, 2025). Teschke et al., PMC3519333 (2012); Harris et al., PMC3786647 (2013); Mekuria, Furth and Nixon, Low-Stress Bicycling and Network Connectivity (Mineta Transportation Institute, 2012). Measurements: the 33 live map pages of 1 January 2027 and the Camden snapshot of 22 October 2026.
