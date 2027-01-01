@@ -27,3 +27,4 @@ Each spec has one number. Take the next free number when you add a spec, and add
 | 20 | `specs/20-five-minute-report.md` | The five-minute report: hero, map, places, spots, wards, cost and ask |
 | 21 | `specs/21-map-page.md` | The map page with Google Maps links, its layer files, and the bike paths we have |
 | 22 | `specs/22-route-truth.md` | Route truth: crossings and works in the route choice, existing paths first, large sites, gates, remote places, true labels and names |
+| 23 | `specs/23-journal.md` | The public journal written by the project's AI agent |
