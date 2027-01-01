@@ -121,10 +121,70 @@ CLAUDE.md: a test is never changed only to make it pass. Two old tests may chang
 
 These stay intact and must pass unchanged, because their fixtures carry no cost rows and so add no work or crossing metres: `test_network_options.py` (`test_fr17_2_each_option_is_connected_holds_every_place_and_takes_its_own_road`, `test_fr17_2_the_stress_factor_sets_the_calm_weight`, `test_fr17_2_a_link_with_no_fix_costs_the_no_fix_factor_more`, `test_fr17_3_shuffled_input_order_gives_the_same_links`), `test_corridors_first.py::test_fr18_6_corridors_first_takes_the_paved_path_where_calm_streets_take_the_road`, `test_access_places.py` (ferry_terminal stays a station), `test_snap_main_part.py`, `test_network_outside.py`, `test_access_homes.py`, the other `test_spots.py::test_fr20_2_*`, `test_wording_safe.py::test_fr21_9_the_search_example_is_a_street_change_and_lists_a_result`, `test_page_five_minutes.py::test_fr20_1_*` (values stay; only labels change) and `test_checks_audit.py::test_fr17_15_an_unnamed_street_in_the_ask_fails`. Tests on the same fixtures that count spots or changes (`test_stage_cost.py` with `n_spots == 2`, other `rich_pick` users in `test_map_page.py`) are run; a failure there stops the row.
 
+The ruling of section 12 amends no old test. FR-22.16 is a new pass after `build_options` and `fit.choose`, so `test_network_options.py`, `test_fit_free_separation.py::test_fr17_6_free_separated_fix_beats_a_cheaper_quietway`, `test_fit_separation.py` and `test_network_report.py::test_fr17_8_*` stay intact. Tests that run the whole options pipeline on a fixture with a school and a main road (`test_edition.py`, `test_network_blockers.py`, `test_ladder_least.py`, `test_report_page.py`) are run by the row; a clash with an exact value there stops the row and is named in `AGENT_NOTES.md`. The `bikeplan run` summary tests (`test_run.py`, scores 25.0 and 100.0) use the spec 9 pipeline, which this pass does not touch.
+
 ## 11. Loop work
 
-Rows W2.1 to W2.9 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
+Rows W2.1 to W2.12 in `PROGRESS.md`, in order. Each proves its claim on Camden and on two councils of a different kind: a coastal and water one (Northern Beaches, with wharves and bush), a bush one (Blue Mountains) or a dense inner one (Inner West). Real builds run on GitHub.
 
-## 12. Basis
+## 12. The owner's ruling on school trips (1 January 2027)
 
-Steinacker, Meirelles, Freitas and others, "Bicycle network design", Nature Computational Science, 2022 (https://www.nature.com/articles/s43588-022-00318-w). Cost rates: `references/cost-rates.yaml` (Infrastructure Victoria, 2025). Measurements: the 33 live map pages of 1 January 2027 and the Camden snapshot of 22 October 2026.
+The owner ruled on route choice for a trip with a school at either end. In order: (1) an existing off-road path that passes the all-ages test; (2) a quiet street at 30 km/h, existing or made so by the quietway fix; (3) a protected lane on a main road, only when no calm route exists or the calmest one is more than twice as long as the route by the main road. His reason: feeling safe is worth much more than five extra minutes. The limit of 100% longer is his decision. It is not a research figure. It lives in the profile as `network.calm_detour_max: 2.0`, with the source "owner's ruling, 1 January 2027; not a research figure".
+
+### Definitions, from data the tool already has
+
+- Main road link: `highway` of `secondary`, `primary` or `trunk` (and their `_link` roads), or a road function in `network.state_functions` (PrimaryRoad, ArterialRoad), or `lanes_total` of 3 or more, or `speed_kmh` over 50 (the limit FR-20.2 already uses for a zebra crossing). A tertiary road is a main road only through its lanes or speed.
+- Calm link: an off-road path that passes the all-ages test, or a street that passes the all-ages mixed-traffic test of the profile (`aaa.mixed_traffic`: speed and traffic under the profile's limits), or a street with a `quietway` fix in the plan (30 km/h). A painted lane is never calm, even where the profile counts it as all-ages. A main road link is never calm.
+- Calm route: a route whose links are all calm, plus at most `fit.spot_max_m` (100 m) in total along main road links. That allowance holds only for a link that ends at a crossing spot or at the place's entry, so a route can reach a proper crossing or a school gate that fronts the road. Reason: a crossing has to start at the kerb and a gate sits where it sits. A longer run along the road is a main road route, so rules 1 and 2 cannot be met by hugging a main road.
+- Crossing a main road at a proper crossing is a crossing spot, not main road length. It costs its crossing metres (FR-22.8) and nothing more here.
+- School trip: a trip with a place of type `school` at either end. Other trips keep FR-22.8 and FR-22.9.
+- Route type of a trip, after the plan's works: "main road lane" if any link beyond the allowance is a main road link; else "quiet street" if any link is a calm street; else "path".
+
+### Rules
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-22.16 | Calm first for school trips. After the tree and the shortcut pass (FR-22.15), each school trip is checked in trip-ID order. Its main route is the shortest route in the plan's links after works. If that route is a path or quiet street route, it stands. If it is a main road lane route, find the calmest route: the shortest route over calm links only, with the allowance above, over the whole bike-legal network with works made. Let `main` be the main route's length and `calm` the calm route's length. If `calm` is at most `network.calm_detour_max` times `main`, the plan uses the calm route: its quietway works join the plan, and the main road work is dropped unless another trip still needs it. If `calm` is more, or no calm route exists, the trip keeps the main road route and its reason is printed. A calm route that passes `network.max_trip_km` while the main route does not keeps the main road route, reason "the calm route is N m, over the trip limit". Both lengths are the route between the same two joined points, with works built. After all trips, links that no trip uses are removed, so the plan never builds both. | MUST |
+| FR-22.17 | Say so. Each main road lane that stays on a school trip prints its reason in the report: "no calm route", or "the calm route is N times as long" with both lengths in metres. The report says how many school trips go by path, by quiet street and by main road lane, and the extra distance calm routes cost a family (the middle and the longest, in metres). It says in its limits that the tool does not count driveways or side streets along a protected lane. It never calls a quiet street safe. | MUST |
+| FR-22.18 | One named setting. `network.calm_detour_max` is in both shipped profiles as a number with its source, default 2.0. A value below 1 fails the profile. | MUST |
+
+### Which rule wins
+
+| Older rule | What wins for a school trip | What it still covers |
+|------------|-----------------------------|----------------------|
+| FR-17.2 "Main roads with separation" weight | FR-22.16 wins after the tree. The option still builds its tree, but each school trip is checked and may leave the main road. | The tree of the option; every trip between other places. |
+| FR-17.6 `fit.prefer_separation` (owner, 8 October 2026) | On a link of a calm school route that is not a main road, the plan takes the `quietway` fix even where a free separated fix fits, because rule 2 asks for a 30 km/h street. The change is made in the plan, not in `fit.choose`. | Every link on a main road, every link on no school route, and all trips between other places. |
+| FR-17.8 highest score picks the option | Stays. The score is now computed after FR-22.16, so it counts the calm routes. Scores may fall; that is accepted. | The choice among options and the recommended step. |
+| FR-22.8, FR-22.9 | Rule 3 is the only ranked cut. Between rules 1 and 2 the choice stays effective length (FR-22.8) with the option's path factor, because the ruling sets no limit there. | All trips between other places. |
+| FR-22.9 and the Camden case | Hold. The Camden school trip is a path route, so it stands under FR-22.16 and FR-22.15. | |
+
+### Method
+
+Detour-bounded routing on a low-stress subgraph is the standard way to test connectivity: Mekuria, Furth and Nixon (2012) run a shortest path on the links up to a chosen stress level, and compare it with the shortest path on the whole network by a detour ratio. FR-22.16 does the same with networkx Dijkstra on two graphs: the calm subgraph and the full plan graph. The owner's ratio of 2.0 replaces their 1.25. No new algorithm is written.
+
+### Worked cases (same school trip, both routes after works)
+
+| Case | Numbers | Result |
+|------|---------|--------|
+| B1 calm at 1.9 times | Main road route 1,000 m. Calm route 1,900 m. Ratio 1.9, not over 2.0. | The calm route is used. The family rides 900 m more. The protected lane work is dropped unless another trip needs it. |
+| B2 calm at 2.1 times | Main road route 1,000 m. Calm route 2,100 m. Ratio 2.1. | The main road lane stays. Report: "the calm route is 2.1 times as long (2,100 m against 1,000 m)". |
+| B3 no calm route | No all-calm route reaches the school, even with 100 m along the road. | The main road lane stays. Report: "no calm route". |
+| B4 trip limit | Main road route 4,500 m; calm route 5,200 m (ratio 1.16). | The main road route stays. Report: "the calm route is 5,200 m, over the trip limit". |
+| B5 allowance | The school gate fronts a main road and the last 60 m of an otherwise calm route run along it to the gate. | 60 m is within 100 m, so the route is calm. With 140 m it is a main road route. |
+
+### Before and after
+
+`compare.csv` (FR-22.14) gains these columns, each before and after: school trips by route type (path, quiet street, main road lane), main road lane km on school trips, longest and middle extra distance, schools joined, score, cost and parking. Scores may fall. No school may lose its route without a printed reason. Proof councils: Inner West, Penrith and Northern Beaches (all three now pick "Main roads with separation") and Camden.
+
+### What the data cannot support
+
+- Children. Teschke et al. 2012 (PMC3519333) found protected tracks 0.11, local streets 0.51, relative to major streets with parked cars. Harris et al. 2013 (PMC3786647) found junctions of two local streets 0.19 against two major streets, and speeds under 30 km/h 0.52. Both studied adults. Neither compares the two choices for children.
+- The 100%. It is the owner's decision, not a measured value.
+- 30 km/h. Posted limits are mostly unmapped. The tool uses its AAA mixed-traffic test, where the speed and traffic are often assumed, and the quietway fix, which needs speed approval. A street is never called safe.
+- Main road. The definition is a proxy from road class, function, lanes and speed.
+- Protected lanes. Driveways and side streets along a lane are not counted. Row W2.12 studies them later; no number is invented for them.
+- Between a path and a quiet street the ruling gives an order but no limit. The spec uses effective length. The owner may want a limit.
+
+## 13. Basis
+
+Steinacker, Meirelles, Freitas and others, "Bicycle network design", Nature Computational Science, 2022 (https://www.nature.com/articles/s43588-022-00318-w). Cost rates: `references/cost-rates.yaml` (Infrastructure Victoria, 2025). Teschke et al., PMC3519333 (2012); Harris et al., PMC3786647 (2013); Mekuria, Furth and Nixon, Low-Stress Bicycling and Network Connectivity (Mineta Transportation Institute, 2012). Measurements: the 33 live map pages of 1 January 2027 and the Camden snapshot of 22 October 2026.
