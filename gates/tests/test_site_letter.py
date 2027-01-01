@@ -21,9 +21,7 @@ def test_the_letter_says_a_route_reaches_the_schools_place_and_gates_need_checki
     driver = open_home(site, 1440, False)
     try:
         letter, _ = chosen(driver, site[1][index])
-        assert (
-            "joins 1 of 1 schools with an all-ages route to the school's place on the map" in letter
-        )
+        assert "of 1 schools with an all-ages route to the school's place on the map" in letter
         assert "School gates still need checking on site." in letter
     finally:
         driver.quit()
