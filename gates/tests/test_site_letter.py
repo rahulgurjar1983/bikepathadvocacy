@@ -1,7 +1,10 @@
 import pytest
 
 from bikeplan.axe import violations
-from gates.tests.test_site_trust import open_home, site
+from gates.tests import test_site_trust
+
+site = test_site_trust.site
+open_home = test_site_trust.open_home
 
 
 def chosen(driver, ident):
