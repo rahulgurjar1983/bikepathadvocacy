@@ -190,6 +190,9 @@ def test_fr22_19_the_shipped_file_holds_entries_k1_to_k5():
         "bayside-bexley-road-veron-road",
         "camden-gregory-hills-st-gregorys",
         "bayside-motion-13-3",
+        "inner-west-cooks-river-cycleway",
+        "inner-west-alexandra-canal-shared-path",
+        "sydney-bourke-road-cycleway",
     } <= set(by_id)
     assert by_id["bayside-cook-park-trail"]["council"] == "au-nsw-bayside"
     assert by_id["camden-gregory-hills-st-gregorys"]["council"] == "au-nsw-camden"
@@ -200,6 +203,7 @@ def test_fr22_19_the_shipped_file_holds_entries_k1_to_k5():
     assert by_id["bayside-muddy-creek-path"]["closes_in"] in ("W2.7", "W2.10")
     for entry in entries:
         if entry.get("found_by"):
+            assert entry["found_on"] and entry["source"]
             continue
         assert entry["confirmed_by"] and entry["confirmed_on"] and entry["source"]
 
