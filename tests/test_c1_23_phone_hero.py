@@ -1,5 +1,3 @@
-import pytest
-
 from bikeplan import main
 from bikeplan.page_measures import page_measures
 from tests.test_report_page import GRID, SNAPSHOT
@@ -21,23 +19,28 @@ CONF = """<?xml version="1.0"?><fontconfig>
 </fontconfig>"""
 
 
-@pytest.mark.parametrize("font", ["DejaVu Sans", "Liberation Sans"])
-def test_fr20_8_the_owner_line_and_tiles_leave_the_phone_hero_no_lower_than_before(
-    tmp_path, monkeypatch, font
-):
-    out = tmp_path / "out"
-    assert main(["run", GRID, "--snapshot", SNAPSHOT, "--out", str(out)]) == 0
-    conf = tmp_path / "fonts.conf"
+def hero_line(page, conf, font, monkeypatch):
     conf.write_text(CONF.format(font=font))
     monkeypatch.setenv("FONTCONFIG_FILE", str(conf))
-    page = out / "report.html"
-    text = page.read_text(encoding="utf-8")
-    assert LEDE in text
-    text = text.replace(LEDE, BAYSIDE_LEDE).replace("</body>", BAYSIDE_TILES)
-    page.write_text(text, encoding="utf-8")
     page_measures.cache_clear()
     rows = page_measures(str(page), page.stat().st_size)
     page_measures.cache_clear()
     line = [r for r in rows if "hero parts below the first screen at 390 by 844" in r["line"]]
     assert len(line) == 1
-    assert line[0]["met"], line[0]["line"]
+    return font, line[0]
+
+
+def test_fr20_8_the_owner_line_and_tiles_leave_the_phone_hero_no_lower_than_before(
+    tmp_path, monkeypatch
+):
+    out = tmp_path / "out"
+    assert main(["run", GRID, "--snapshot", SNAPSHOT, "--out", str(out)]) == 0
+    page = out / "report.html"
+    text = page.read_text(encoding="utf-8")
+    assert LEDE in text
+    text = text.replace(LEDE, BAYSIDE_LEDE).replace("</body>", BAYSIDE_TILES)
+    page.write_text(text, encoding="utf-8")
+    conf = tmp_path / "fonts.conf"
+    for font in ("DejaVu Sans", "Liberation Sans"):
+        name, line = hero_line(page, conf, font, monkeypatch)
+        assert line["met"], f"{name}: {line['line']}"
