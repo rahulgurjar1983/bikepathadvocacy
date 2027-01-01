@@ -2957,3 +2957,23 @@ uv run python -c "from pathlib import Path; from bikeplan import known_routes; k
 
 Expect: 24 tests pass. The file `references/known-routes.yaml` holds entries K1 to K5; four print OPEN with the row that closes them (W2.7) and the Motion 13.3 entry prints PENDING until K2.2. `bikeplan checks --pages` and the release `bikeplan checks` read it. Part only: `shown` is measured from `paths.json`; `used_for_trip`, `no_crossing_spot` and `follows_route` are not measured yet, so those entries stay open.
 Artifact: `artifacts/K2.1/check.txt`
+
+### K2.1 part 2
+
+```bash
+uv run pytest tests/test_known_routes.py -q
+uv run python -c "from pathlib import Path; from bikeplan import known_routes; known_routes.run(Path('.'), {})"
+```
+
+Expect: 26 tests pass. The file holds entries K1 to K5 and K10 to K12; the three usage-found entries print OPEN with "found by usage data, not confirmed" and the run exits 0.
+Artifact: `artifacts/K2.1/part2-known-routes.txt`
+
+### K2.2 part 1
+
+```bash
+uv run pytest tests/test_concepts.py -q
+uv run python -c "from bikeplan.concepts import load_concepts as l; print([len(c.steps) for c in l('au-nsw-bayside')], l('au-nsw-camden'), l('au-nsw-inner-west'))"
+```
+
+Expect: 17 tests pass. Bayside reads one concept of 19 ordered steps with licence `unknown`; Camden and Inner West give no concept and no error.
+Artifact: `artifacts/K2.2/read.txt`

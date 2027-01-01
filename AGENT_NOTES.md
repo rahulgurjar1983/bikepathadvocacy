@@ -21,9 +21,12 @@ Tips and traps that carry across loop turns. Add what you learn. Keep each note 
 
 ## Spec issues
 
-### W2.1 an old test asserts the false label
+## K2.1 waits for route outputs (2027-01-02)
 
-`tests/test_map_page.py::test_fr21_3_the_page_draws_every_layer_with_no_network` expects the "All ages today on my pick" count to equal `f"{data['stages']['today']['km']:.1f} km"`. FR-22.1 makes that count the drawn length (`today_km`). Proof on `origin/main` (`uv run pytest` with a probe that calls `map_data_for()`): `stages.today.km` is 0.0 and `today` holds one line, (151.1, -33.9) to (151.101, -33.899), about 0.15 km drawn. The old test wants "0.0 km"; the row needs "0.1 km". No code can meet both. Spec 22 section 10 lists two amendable tests and this is not one. Ask: add this test to section 10 (change only the expected today count to the drawn length of `data["today"]`), or set the fixture so `stages.today.km` equals the drawn length.
+- Part 1 and part 2 are on main. Release run 53186376362 prints the eight entries and exits 0 on Bayside and Inner West.
+- `used_for_trip`, `no_crossing_spot` and `follows_route` need the route of each trip and its crossing spots. No build output holds them: `paths.json` has only `on_pick` and `share` for the whole plan. Using `share` as a stand-in would make the open entries pass and fail the build, so it is not done.
+- These measures become possible when W2.7 writes the trip routes. The row stays `[~]` until then.
+- The Camden proof needs a `site` run on current main that builds Camden; run 53180701377 skipped every build.
 
 
 ### C1.10 the spec 16 order and package clash with specs 17 and 20
@@ -1771,3 +1774,6 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 - C1.24: a new test that passes on base fails the red-green gate; drop it. Left: release word count for Bayside (975 before, at most 1,000).
 
 - K2.1: `bikeplan checks --pages <folder>` reads `<id>-paths.json` beside `<id>-report.html` for the `shown` check. The `site` workflow copies only the report, so on GitHub every entry is not yet measured (input ask: copy `built/paths.json` to `measured/$ID-paths.json`). The release check reads the file, PROGRESS.md and regions from the repo the package sits in, so old tests with temporary roots stay intact. A `holds` entry with an unmeasured expectation fails; an open entry whose expectations all hold must be set to `holds`.
+
+- K2.1 part 2: K10 to K12 are in `references/known-routes.yaml` with placeholder ends ("start of the drawn X"); snapshots for Inner West and Sydney are not on this host, so the real ends still need a built map. An open entry with `found_by` and no `confirmed_by` prints OPEN and never fails when it passes.
+- K2.2 part 1: `bikeplan.concepts` reads `references/<id>-council-concepts.yaml` (a list of concepts) and `match_steps` matches each step to graph edges by `name` (case-folded) or to a `point`, with a verdict against the pick. Steps with no match are `unresolved`. Left: the map layer, the "Council concept" option, the report section with trips, the Georges River continuation, and the Bayside, Camden and Inner West proof on GitHub. Street names in the Bayside file are not yet checked against a real build, so some steps may resolve as unresolved.

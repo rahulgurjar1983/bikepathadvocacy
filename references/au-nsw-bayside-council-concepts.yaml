@@ -1,0 +1,124 @@
+- title: Bayside Council concept route for Motion 13.3
+  document: Concept map in the agenda of the ordinary meeting, item 13.3, section 13
+  publisher: Bayside Council
+  item: "13.3"
+  published: "2026-08-26"
+  read_on: 2027-01-02
+  status: concept in a council agenda, not an approved design
+  licence: unknown
+  source: Bayside Council ordinary meeting, 26 August 2026, item 13.3. The agenda link is not confirmed public, so the meeting, item and date name it. The image and drawing are not copied.
+  steps:
+    - order: 1
+      name: Shaw Street
+      kind: street
+      treatment: quietway
+      note: Starts the route near Bexley North.
+      street: Shaw Street
+    - order: 2
+      name: Coldwell Lane
+      kind: street
+      treatment: liaise
+      note: A lane; council to say what works it allows.
+      street: Coldwell Lane
+    - order: 3
+      name: Fortescue Street
+      kind: street
+      treatment: quietway
+      note: A local street.
+      street: Fortescue Street
+    - order: 4
+      name: Oliver Street
+      kind: street
+      treatment: separated
+      note: A wide street.
+      street: Oliver Street
+    - order: 5
+      name: Bardwell Creek
+      kind: path
+      treatment: shared_path
+      note: The creek path.
+      street: Bardwell Creek
+    - order: 6
+      name: Preddys Road crossing
+      kind: crossing
+      treatment: crossing
+      note: A crossing of Preddys Road.
+      street: Preddys Road
+    - order: 7
+      name: Highgate Street
+      kind: street
+      treatment: quietway
+      note: A local street.
+      street: Highgate Street
+    - order: 8
+      name: Kingsland Road South
+      kind: street
+      treatment: quietway
+      note: A local street.
+      street: Kingsland Road South
+    - order: 9
+      name: Forest Road
+      kind: street
+      treatment: separated
+      note: A main street.
+      street: Forest Road
+    - order: 10
+      name: Dunmore Street
+      kind: street
+      treatment: separated
+      note: A wide street.
+      street: Dunmore Street
+    - order: 11
+      name: Seaforth Park
+      kind: park_path
+      treatment: shared_path
+      note: A park link not mapped as bike-legal; council decision.
+      street: Seaforth Park
+    - order: 12
+      name: Watkin Street
+      kind: street
+      treatment: quietway
+      note: A local street.
+      street: Watkin Street
+    - order: 13
+      name: Waltz Street
+      kind: street
+      treatment: quietway
+      note: A local street.
+      street: Waltz Street
+    - order: 14
+      name: Dunmore Street South
+      kind: street
+      treatment: separated
+      note: The southern part of Dunmore Street.
+      street: Dunmore Street
+    - order: 15
+      name: Marist College Kogarah
+      kind: street
+      treatment: liaise
+      note: The school on the route.
+      street: Marist College Kogarah
+    - order: 16
+      name: The path to Warialda Street
+      kind: path
+      treatment: shared_path
+      note: A path leading to Warialda Street.
+      street: Warialda Street
+    - order: 17
+      name: The crossings over Warialda, Cadia and Railway Streets
+      kind: crossing
+      treatment: crossing
+      note: Three crossings in a row.
+      street: Warialda Street
+    - order: 18
+      name: Robertson and Station Streets
+      kind: street
+      treatment: liaise
+      note: A lane and a street near the station.
+      street: Robertson Street
+    - order: 19
+      name: Frys Reserve
+      kind: park_path
+      treatment: shared_path
+      note: The end of the route, in a park.
+      street: Frys Reserve
