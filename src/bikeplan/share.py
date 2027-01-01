@@ -11,6 +11,10 @@ IMAGE_ALT = (
 OWNER_STYLE = (
     ".owner{margin:0;flex:1 1 auto;font-size:.85rem;color:var(--ink-2,#4a5568)}"
     ".owner a{color:inherit;font-weight:600}"
+    "@media (max-width:420px){.top{padding:6px 12px;gap:2px 8px}"
+    ".owner{flex:1 0 100%;order:3;font-size:.75rem;line-height:1.25}"
+    ".owner a{white-space:nowrap}}"
+    "@media print{.owner a{text-decoration:none}}"
 )
 
 

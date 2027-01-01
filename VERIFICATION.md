@@ -2919,3 +2919,12 @@ uv run pytest tests/test_c1_23_repair.py tests/test_page_measures_more.py tests/
 
 Expect: all pass. The Tab measure opens each closed disclosure with Enter as a keyboard user does, so ten spots with five folded are all reached. A spot button with no tab stop, or a summary that cannot take focus, fails it. The hero school label reads "of 41 schools reached on the map. Gates not checked." `checks` prints each failing measure with its rule, file, value and limit. Only the release build of Bayside and Inner West proves the row, so it stays open.
 Artifact: `artifacts/C1.23/runs.txt`
+
+### C1.23 phone hero
+
+```bash
+uv run pytest tests/test_c1_23_phone_hero.py -q
+```
+
+Expect: pass. At 390 by 844 the owner line takes at most two short lines, the hero tiles end no lower than before the owner line, and the page has no sideways scroll. Release run on main decides FR-20.8 on Bayside and Inner West.
+Artifact: `artifacts/C1.23/phone-hero.txt`
