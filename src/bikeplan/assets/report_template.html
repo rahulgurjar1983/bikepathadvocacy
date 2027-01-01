@@ -607,7 +607,7 @@ document.getElementById("streets-h").textContent=(NUM[nf]||nf)+" kind"+(nf===1?"
 
 if(document.getElementById("spots")){
 const sWorks=D.before_spots, ceil=st.works.score;
-document.getElementById("spot-h").innerHTML='<a class="fig" href="'+fg("spots")+'">'+spotsN+'</a> short spots hold the network back';
+document.getElementById("spot-h").innerHTML='<a class="fig" href="'+fg("spots")+'">'+spotsN+'</a> short spot'+(spotsN===1?' holds':'s hold')+' the network back';
 document.getElementById("spot-p").innerHTML='Fix '+(spotsN===1?'this':'these')+' <a class="fig" href="'+fg("spots")+'">'+spotsN+'</a> spot'+(spotsN===1?'':'s')+', <a class="fig" href="'+fg("spotkm")+'">'+fmt(spotsM)+' m</a> in all, and all-ages trips rise from <a class="fig" href="'+fg("nospots")+'">'+Math.round(sWorks)+'%</a> to <a class="fig" href="'+fg("fullplan")+'">'+Math.round(ceil)+'%</a>.';
 document.getElementById("spot-bars").innerHTML=[["Today",st.today.score,C.notyet],["Street changes",sWorks,"#8fb3f9"],["With the spots",ceil,C.plan]]
   .map(([l,v,c])=>'<div class="bar"><span>'+l+'</span><span class="track"><span class="fill" style="display:block;width:'+Math.max(v,1)+'%;background:'+c+'"></span></span><b>'+Math.round(v)+'%</b></div>').join("");
@@ -633,7 +633,7 @@ function wardCardHtml(w,pre){
   const lines=inW.map(l=>'<polyline points="'+l.c.map(P).join(" ")+'" fill="none" stroke="'+(l.s===0?C.today:C.plan)+'" stroke-width="1.6"/>').join("");
   const lastSafe=w.safe?Object.values(w.safe).reduce((a,v)=>a+v[v.length-1],0):null;
   const total=w.schools+w.stations+w.centres;
-  const build=(subs,safe)=>'<svg viewBox="0 0 200 120" aria-hidden="true"><defs><clipPath id="'+pre+slug(w.name)+'">'+w.poly.map(pg=>pg.map(r=>'<polygon points="'+r.map(P).join(" ")+'"/>').join("")).join("")+'</clipPath></defs>'+shape+'<g clip-path="url(#'+pre+slug(w.name)+')">'+lines+'</g></svg><h3>'+w.name+'</h3>'+(subs?'<p style="margin:2px 0 0;font-size:.85rem;color:var(--ink-3)">'+(SUBS[w.name]||[]).slice(0,3).join(", ")+'</p>':'')+'<ul><li><b>'+wl(w,"plan_km",w.plan_km.toFixed(0)+' km')+'</b> of routes</li><li><b>'+wl(w,"schools",w.schools)+'</b> schools'+(w.stations?', <b>'+wl(w,"stations",w.stations)+'</b> station'+(w.stations>1?'s':''):'')+'</li><li><b>'+wl(w,"park",fmt(w.park))+'</b> parking spaces</li><li><b>'+wl(w,"spots",w.spots.length)+'</b> spots</li>'+((w.top||[]).length?'<li>Most works: '+w.top.join(", ")+'</li>':'')+(safe&&lastSafe!==null?'<li>Safe trip to '+lastSafe+' of '+total+' places</li>':'')+'</ul>';
+  const build=(subs,safe)=>'<svg viewBox="0 0 200 120" aria-hidden="true"><defs><clipPath id="'+pre+slug(w.name)+'">'+w.poly.map(pg=>pg.map(r=>'<polygon points="'+r.map(P).join(" ")+'"/>').join("")).join("")+'</clipPath></defs>'+shape+'<g clip-path="url(#'+pre+slug(w.name)+')">'+lines+'</g></svg><h3>'+w.name+'</h3>'+(subs?'<p style="margin:2px 0 0;font-size:.85rem;color:var(--ink-3)">'+(SUBS[w.name]||[]).slice(0,3).join(", ")+'</p>':'')+'<ul><li><b>'+wl(w,"plan_km",w.plan_km.toFixed(0)+' km')+'</b> of routes</li><li><b>'+wl(w,"schools",w.schools)+'</b> schools'+(w.stations?', <b>'+wl(w,"stations",w.stations)+'</b> station'+(w.stations>1?'s':''):'')+'</li><li><b>'+wl(w,"park",fmt(w.park))+'</b> parking spaces</li><li><b>'+wl(w,"spots",w.spots.length)+'</b> spots</li>'+((w.top||[]).length?'<li>Most works: '+w.top.join(", ")+'</li>':'')+(safe&&lastSafe!==null?'<li>All-ages trip to '+lastSafe+' of '+total+' places</li>':'')+'</ul>';
   const count=h=>(h.replace(/<[^>]*>/g," ").match(/[A-Za-z0-9]+/g)||[]).length;
   for(const [subs,safe] of [[true,true],[false,true],[false,false]]){const h=build(subs,safe);if(count(h)<=40)return h;}
   return build(false,false);
@@ -651,7 +651,7 @@ D.wards.forEach(w=>{
 if(document.getElementById("cp-text")){
 const cps=D.council_share;
 document.getElementById("cp-text").innerHTML='My routes follow <a class="fig" href="'+fg("council_share")+'">'+Math.round(cps*100)+'%</a> of council’s <a class="fig" href="'+fg("council_km")+'">'+Math.round(D.council_km)+' km</a> priority network.';
-document.getElementById("cp-text2").textContent="Council’s also follows the bay and main roads.";
+document.getElementById("cp-text2").textContent="Council’s plan also follows the bay and main roads.";
 document.getElementById("cp-credit").innerHTML=src(D.council_source.url,D.council_source.title,D.council_source.date);
 document.getElementById("cp-meter").innerHTML='<i style="width:'+(cps*100)+'%;background:var(--plan)"></i><i style="flex:1;background:#c9c4ba"></i>';
 }
@@ -727,7 +727,7 @@ function showPlace(p){
   const ward=D.wards.find(w=>w.poly.some(pg=>inside(p.at,pg[0])));
   const names=(p.j||[]).map(i=>named(D.places[i].name)?D.places[i].name:PK[D.places[i].type]).sort();
   const trip=(id,n,t)=>'<div class="fact" id="'+id+'"><b>'+fmt(n)+'</b><span>'+t+'</span></div>';
-  const trips=p.t?'<div class="facts">'+trip("pc-today",p.t[0],"safe trips today")+trip("pc-first",p.t[1],"at the first stage")+trip("pc-full",p.t[2],"in the full plan")+'</div>':"";
+  const trips=p.t?'<div class="facts">'+trip("pc-today",p.t[0],"all-ages trips today")+trip("pc-first",p.t[1],"at the first stage")+trip("pc-full",p.t[2],"in the full plan")+'</div>':"";
   const joins=p.t?'<p class="eyebrow">Joined by an all-ages trip in the full plan</p>'+(names.length?'<ul class="worklist" id="pc-joins">'+names.slice(0,8).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul>'+(names.length>8?'<p><small>and '+(names.length-8)+' more</small></p>':""):'<p id="pc-joins"><small>None yet.</small></p>'):"";
   res.innerHTML='<div class="result-grid"><div><p class="eyebrow">'+({school:"School",station:"Station",town_centre:"Town centre"}[p.type])+(ward?" · "+ward.name:"")+'</p><h3>'+esc(p.name)+'</h3>'+trips+joins+
    '<p id="pc-works" style="margin-top:12px"><b>'+Object.keys(byS).length+'</b> streets with works within 500 m, <span id="pc-park">'+fmt(near.reduce((a,w)=>a+w.park,0))+'</span> parking spaces change</p>'+
