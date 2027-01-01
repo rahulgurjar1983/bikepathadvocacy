@@ -1,3 +1,4 @@
+import importlib
 import io
 import json
 import tarfile
@@ -6,9 +7,17 @@ from pathlib import Path
 import pytest
 import yaml
 
-from bikeplan import checks, known_routes, main
+from bikeplan import checks, main
 from tests.test_checks_map import built as built
 from tests.test_checks_map import pack
+
+
+class Lazy:
+    def __getattr__(self, name):
+        return getattr(importlib.import_module("bikeplan.known_routes"), name)
+
+
+known_routes = Lazy()
 
 ENTRY = {
     "id": "bayside-cook-park-trail",
