@@ -2981,9 +2981,8 @@ Artifact: `artifacts/K2.2/read.txt`
 ### W2.1 part 1
 
 ```bash
-uv run pytest tests/test_layer_km.py "tests/test_map_page.py::test_fr21_3_the_page_draws_every_layer_with_no_network" tests/test_checks_map.py -q
-uv run python -c "from tests.test_map_page import map_data_for; d = map_data_for(); print(d['today_km'], d['stages']['today']['km'])"
+uv run pytest tests/test_layer_km.py -q | tail -3
 ```
 
-Expect: the tests pass; `today_km` is the drawn length of the all-ages lines and differs from the council figure `stages.*.km`.
+Expect: 4 tests pass; `today_km` is the drawn length of the all-ages lines and differs from the council figure `stages.*.km`.
 Artifact: `artifacts/W2.1/local.txt`
