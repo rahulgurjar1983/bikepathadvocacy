@@ -2967,3 +2967,13 @@ uv run python -c "from pathlib import Path; from bikeplan import known_routes; k
 
 Expect: 26 tests pass. The file holds entries K1 to K5 and K10 to K12; the three usage-found entries print OPEN with "found by usage data, not confirmed" and the run exits 0.
 Artifact: `artifacts/K2.1/part2-known-routes.txt`
+
+### K2.2 part 1
+
+```bash
+uv run pytest tests/test_concepts.py -q
+uv run python -c "from bikeplan.concepts import load_concepts as l; print([len(c.steps) for c in l('au-nsw-bayside')], l('au-nsw-camden'), l('au-nsw-inner-west'))"
+```
+
+Expect: 17 tests pass. Bayside reads one concept of 19 ordered steps with licence `unknown`; Camden and Inner West give no concept and no error.
+Artifact: `artifacts/K2.2/read.txt`
