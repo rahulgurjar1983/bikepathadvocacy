@@ -16,7 +16,7 @@ def test_fr20_7_the_council_card_second_line_keeps_only_the_bay_and_main_roads_n
     driver = shown(tmp_path, data_for(council=council_block() | {"routes": routes}))
     try:
         lines = driver.find_elements(By.CSS_SELECTOR, "#card-council p.line")
-        assert lines[1].text == "Council\u2019s also follows the bay and main roads."
+        assert lines[1].text == "Council\u2019s plan also follows the bay and main roads."
     finally:
         driver.quit()
 
@@ -61,5 +61,30 @@ def test_fr20_7_the_corridor_line_names_the_area_once(tmp_path):
     try:
         text = driver.find_element(By.ID, "tf-text").text
         assert text.startswith("Of Bayside\u2019s TfNSW corridor pieces, my routes cover ")
+    finally:
+        driver.quit()
+
+
+def test_fr20_7_one_spot_reads_as_one_spot(tmp_path):
+    for count, heading in (
+        (1, "1 short spot holds the network back"),
+        (2, "2 short spots hold the network back"),
+    ):
+        data = data_for()
+        data["spots"] = data["spots"][:count]
+        driver = shown(tmp_path, data)
+        try:
+            assert heading in driver.find_element(By.ID, "spot-h").text
+        finally:
+            driver.quit()
+
+
+def test_fr20_15_the_card_lines_read_whole(tmp_path):
+    routes, _ = report_with_areas()
+    driver = shown(tmp_path, data_for(council=council_block() | {"routes": routes}))
+    try:
+        lines = driver.find_elements(By.CSS_SELECTOR, "#card-council p.line")
+        assert lines[1].text.startswith("Council\u2019s plan ")
+        assert "Council\u2019s also" not in driver.find_element(By.TAG_NAME, "body").text
     finally:
         driver.quit()
