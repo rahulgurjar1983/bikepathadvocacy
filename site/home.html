@@ -190,7 +190,7 @@ for(const [label,items] of [["Plan ready",ready],["Not built yet",C.filter(c=>!c
 function letter(c){
   const s=c.plan&&c.plan.stages.full;
   return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops, at any age.\n\n"+
-   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces"+(c.plan.parking?" ("+part(s.park,c.plan.parking)+" of the total)":"")+", and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
+   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route to the school's place on the map. School gates still need checking on site. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces"+(c.plan.parking?" ("+part(s.park,c.plan.parking)+" of the total)":"")+", and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
    "\n\nThe street that matters most to me is: \n\nThank you.";
 }
 let written="";
@@ -216,7 +216,7 @@ function show(id,keep){
   const slug=c.id.replace("au-nsw-","");
   if(!keep)history.replaceState(null,"","#"+slug);
   const s=c.plan&&c.plan.stages,t=c.plan&&c.plan.totals;
-  const gain=(k,name)=>t[k]?`<b>${s.today.safe[k]||0} → ${s.full.safe[k]||0}</b><span>of ${t[k]} ${t[k]===1?name.slice(0,-1):name} with an all-ages route</span>`:"";
+  const gain=(k,name)=>t[k]?`<b>${s.today.safe[k]||0} → ${s.full.safe[k]||0}</b><span>of ${t[k]} ${t[k]===1?name.slice(0,-1):name} ${k==="school"?"reached on the map. Gates not checked.":"with an all-ages route"}</span>`:"";
   $("card").innerHTML=s?`<h2>${c.name}</h2>
    <div class="big">${gain('school','schools')}${gain('station','stations')}
    <b class="cost">${n(s.full.park)}</b><span>street parking spaces change${c.plan.parking?`, out of about ${round(c.plan.parking)} (${part(s.full.park,c.plan.parking)})`:""}</span>
