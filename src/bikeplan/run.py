@@ -71,7 +71,7 @@ from bikeplan.report_page import (
     report_data,
 )
 from bikeplan.school_list import credit_rows
-from bikeplan.schools import school_figures, school_section
+from bikeplan.schools import confirmed_gates, school_figures, school_section
 from bikeplan.snapshot import verify_snapshot
 from bikeplan.stress import score_edges, stress_features, stress_summary
 from bikeplan.trips import (
@@ -386,6 +386,7 @@ def build_all(
         None if wards is None else wards["areas"],
         backdrop_layers(Path(snapshot), map_payload["boundary"], region.analysis_buffer_m),
         street_parking(graph, profile),
+        confirmed_gates(frontier),
     )
     data["school_credits"] = [row["line"] for row in school_credits]
     page_text = five_minute_page(

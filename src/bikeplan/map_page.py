@@ -5,6 +5,7 @@ from datetime import date
 
 from bikeplan.map_kml import bike_layer
 from bikeplan.report import ASSETS, MONTHS
+from bikeplan.share import ADDRESS, owner_line, share_tags
 
 TEMPLATE = ASSETS / "map_template.html"
 SECTIONS = {
@@ -35,6 +36,7 @@ def footer(region, data: dict) -> str:
         lines.append(f"Corridors: {source['title']}, {source['date']}.")
     if data.get("school_credits"):
         lines.append("School lists: " + "; ".join(data["school_credits"]) + ".")
+    lines.append(f"More plans: {ADDRESS}.")
     return "".join(f"<p>{html.escape(line)}</p>" for line in lines)
 
 
@@ -56,6 +58,14 @@ def map_page(region, data: dict) -> str:
         "OWNER": html.escape(owner),
         "BIKE_LINK": html.escape(bike_layer(data["centre"])),
         "FOOTER": footer(region, data),
+        "SHARE": share_tags(
+            region,
+            f"{data['area']} Bike Plan Map",
+            "Every street change, spot and route in "
+            f"{owner}{data['area']} bike plan, on one map that opens in Google Maps.",
+            "map.html",
+        ),
+        "OWNER_LINE": owner_line(region),
     }.items():
         text = text.replace("{{" + key + "}}", value)
     payload = json.dumps(data, sort_keys=True, separators=(",", ":")).replace("<", "\\u003c")

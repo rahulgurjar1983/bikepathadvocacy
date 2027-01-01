@@ -21,6 +21,7 @@ Tips and traps that carry across loop turns. Add what you learn. Keep each note 
 
 ## Spec issues
 
+
 ### C1.10 the spec 16 order and package clash with specs 17 and 20
 
 A fresh Bayside build from `6ff1a83` is byte-equal to release `v2026.10.24-pr313`: `report.html` has sha256 `7d02088462a288f9` at the start in both. Build: `uv run --frozen bikeplan report regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 --out /tmp/c110/report` (39 min). `bikeplan verify --full --region regions/au-nsw-bayside.yaml --snapshot data/cache/au-nsw-bayside/2026-10-22 /tmp/c110/report` printed `ok hashes` and `ok recompute` (29 min).
