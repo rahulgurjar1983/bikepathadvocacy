@@ -189,8 +189,8 @@ for(const [label,items] of [["Plan ready",ready],["Not built yet",C.filter(c=>!c
 }
 function letter(c){
   const s=c.plan&&c.plan.stages.full;
-  return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops, at any age.\n\n"+
-   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route to the school's place on the map. School gates still need checking on site. It is modelled from open data, so the streets need checking on site. It would change about "+n(s.park)+" street parking spaces"+(c.plan.parking?" ("+part(s.park,c.plan.parking)+" of the total)":"")+", and its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?" The plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
+  return "Dear councillors,\n\nI live in "+c.name+". I would like more people to be able to ride to school, the station and the shops. That includes people of any age.\n\n"+
+   (s?"A resident's plan for "+c.name+" joins "+(s.safe.school||0)+" of "+c.plan.totals.school+" schools with an all-ages route. The route reaches the school's place on the map. I modelled it from open data. The streets and the school gates need checking on site. It would change about "+n(s.park)+" street parking spaces"+(c.plan.parking?" ("+part(s.park,c.plan.parking)+" of the total)":"")+". Its rough cost is "+money(s)+"."+(location.host.endsWith("github.io")?"\n\nThe plan is at "+new URL(c.slug+"/",location.href).href:"")+"\n\nPlease fund a survey and a concept design for the first stage.":"Please fund a plan for all-ages bike routes to our schools, stations and shops.")+
    "\n\nThe street that matters most to me is: \n\nThank you.";
 }
 let written="";
