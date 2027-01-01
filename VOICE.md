@@ -40,6 +40,6 @@ Show the author's name and suburb only. Never show a street address, phone numbe
 
 ## Example
 
-> I propose these links between homes, schools and stations. The map shows the routes and the crossings they need. The street plans show parking removed and other changes. Some widths and crossings still need checking. I ask council to fund surveys and a costed concept design. The figures and appendix show how to check each claim.
+> I propose these links between homes, schools and stations. The map shows the routes and the crossings they need. The street plans show parking removed and other changes. Some widths and crossings still need checking. I ask council to adopt this network as its plan and fund the design of its first stage. The figures and appendix show how to check each claim.
 
 This is a voice example. Real reports use measured or modelled results from the chosen package and link each number to its figure. Never copy an example count or imply that an unfunded proposal will be delivered.
