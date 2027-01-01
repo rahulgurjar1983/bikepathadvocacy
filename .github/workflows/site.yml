@@ -106,6 +106,7 @@ jobs:
         run: |
           mkdir -p measured
           cp built/report.html "measured/$ID-report.html"
+          cp built/paths.json "measured/$ID-paths.json"
           uv run --frozen bikeplan checks --pages measured
       - name: Keep the blocked report
         if: failure()
