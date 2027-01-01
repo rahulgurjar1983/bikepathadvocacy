@@ -117,6 +117,7 @@ footer{font-size:var(--step--1);color:var(--ink-3);border-top:1px solid var(--li
       <h2 id="h-stages" class="eyebrow">Trips that pass the all-ages test</h2>
       <div class="stages" id="stages"></div>
       <p class="facts" id="facts"></p>
+      <p class="facts" id="allages"></p>
     </section>
     <section class="gm" aria-labelledby="h-gm">
       <h2 id="h-gm">Open it in Google Maps</h2>
@@ -182,6 +183,7 @@ const go=(links)=>'<div class="go">'+links.map(([t,u])=>'<a class="btn" href="'+
 const S=D.stages;
 $("#stages").innerHTML=[["Today",S.today.score],["First stage",S.first.score],["Full plan",S.works.score]].map(([t,v])=>'<div class="stage"><b>'+fmt(v)+'%</b><span>'+t+'</span></div>').join("");
 const kmAll=D.changes.reduce((a,c)=>a+c.km,0);
+$("#allages").textContent=fmt(S.works.km,1)+" km of all-ages streets and paths in "+D.area;
 $("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)+" km. "+fmt(D.plan.park)+" parking spaces change."+(D.plan.cost_text?" Full plan cost "+D.plan.cost_text+".":"");
 
 const R=L.canvas({padding:.5,tolerance:8});
@@ -292,7 +294,7 @@ D.wards.forEach(w=>{
 
 const size={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:D.today.length,paths:D.paths.length,lanes:D.lanes.length,spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,tfnsw:D.corridors.length,wards:D.wards.length};
 const SHOWN=LAYERS.filter(l=>size[l.id]);
-const counts={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:fmt(S.today.km,1)+" km",paths:fmt(D.paths_km,1)+" km",lanes:fmt(D.lanes_km,1)+" km",spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,tfnsw:D.corridors.length,wards:D.wards.length};
+const counts={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:fmt(D.today_km,1)+" km",paths:fmt(D.paths_km,1)+" km",lanes:fmt(D.lanes_km,1)+" km",spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,tfnsw:D.corridors.length,wards:D.wards.length};
 $("#layers").innerHTML=SHOWN.map(l=>'<label class="layer"><input type="checkbox" id="L-'+l.id+'"'+(l.on?" checked":"")+'><span class="sw'+(l.dash?" dash":"")+(l.dot?" dot":"")+(l.area?" area":"")+'" style="'+(l.dot?"background:":l.area?"border-color:":"border-top-color:")+'var('+l.sw+')"></span><span class="lab">'+l.label+'</span><span class="n">'+counts[l.id]+'</span></label>').join("");
 SHOWN.forEach(l=>{
   const box=$("#L-"+l.id);

@@ -2977,3 +2977,12 @@ uv run python -c "from bikeplan.concepts import load_concepts as l; print([len(c
 
 Expect: 17 tests pass. Bayside reads one concept of 19 ordered steps with licence `unknown`; Camden and Inner West give no concept and no error.
 Artifact: `artifacts/K2.2/read.txt`
+
+### W2.1 part 1
+
+```bash
+uv run pytest tests/test_layer_km.py -q | tail -3
+```
+
+Expect: 4 tests pass; `today_km` is the drawn length of the all-ages lines and differs from the council figure `stages.*.km`.
+Artifact: `artifacts/W2.1/local.txt`

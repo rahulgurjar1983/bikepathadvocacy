@@ -1,5 +1,6 @@
 import json
 import re
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -231,6 +232,17 @@ def test_fr21_3_the_page_fills_the_run_words_and_escapes_the_data():
     assert BIKE_LAYER.search(text.replace("&amp;", "&"))
 
 
+def drawn_km(line):
+    import math
+
+    total = 0.0
+    for (lon_a, lat_a), (lon_b, lat_b) in pairwise(line):
+        east = math.radians(lon_b - lon_a) * math.cos(math.radians((lat_a + lat_b) / 2))
+        north = math.radians(lat_b - lat_a)
+        total += 6371.0088 * math.hypot(east, north)
+    return total
+
+
 def test_fr21_3_the_page_draws_every_layer_with_no_network(page, data):
     driver = open_page(page)
     try:
@@ -251,7 +263,7 @@ def test_fr21_3_the_page_draws_every_layer_with_no_network(page, data):
         assert counts == [
             "1",
             "1",
-            f"{data['stages']['today']['km']:.1f} km",
+            f"{sum(drawn_km(line) for line in data['today']):.1f} km",
             "2.4 km",
             "0.7 km",
             "2",

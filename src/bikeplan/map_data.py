@@ -1,5 +1,6 @@
 import math
 import re
+from itertools import pairwise
 
 import shapely
 from shapely.geometry import LineString, MultiPoint
@@ -26,6 +27,15 @@ ROAD_LINES = (1, 2)
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "street"
+
+
+def drawn_km(lines: list) -> float:
+    total = 0.0
+    for line in lines:
+        for (lon_a, lat_a), (lon_b, lat_b) in pairwise(line):
+            east = math.radians(lon_b - lon_a) * math.cos(math.radians((lat_a + lat_b) / 2))
+            total += 6371.0088 * math.hypot(east, math.radians(lat_b - lat_a))
+    return total
 
 
 def flat(lines: list) -> list:
@@ -183,6 +193,7 @@ def map_data(report: dict, pick: dict, paths: list, region, tag: str) -> dict:
         "changes": changes,
         "spots": spot_items(report, area_full),
         "today": today,
+        "today_km": round(drawn_km(today), 1),
         "blockers": blockers,
         "paths": path_list,
         "lanes": lane_list,

@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 from lxml import etree
 from selenium import webdriver
 
+from bikeplan.map_data import drawn_km
 from bikeplan.map_kml import NAMESPACE, kml_problems
 
 DATA = re.compile(r'<script id="data" type="application/json">(.*?)</script>', re.S)
@@ -63,11 +64,10 @@ def expected_counts(data: dict) -> dict[str, str]:
     def km(value):
         return f"{value:,.1f} km"
 
-    stage = data["stages"]["today"]["km"]
     sizes = {
         "plan1": len([c for c in data["changes"] if c["stage"] == 1]),
         "plan2": len([c for c in data["changes"] if c["stage"] == 2]),
-        "today": km(stage) if data["today"] else 0,
+        "today": km(data["today_km"]) if data["today"] else 0,
         "paths": km(data["paths_km"]) if data["paths"] else 0,
         "lanes": km(data["lanes_km"]) if data["lanes"] else 0,
         "spots": len(data["spots"]),
@@ -78,6 +78,13 @@ def expected_counts(data: dict) -> dict[str, str]:
         "wards": len(data["wards"]),
     }
     return {f"L-{key}": str(value) for key, value in sizes.items() if value}
+
+
+def drawn_problems(data: dict) -> list[str]:
+    drawn = drawn_km(data["today"])
+    if abs(data["today_km"] - drawn) <= 0.1:
+        return []
+    return [f"layer today shows {data['today_km']:.1f} km, its drawn lines are {drawn:.1f} km"]
 
 
 def browse(page: Path) -> dict:
@@ -206,7 +213,7 @@ def archive_problems(archive: Path) -> list[str]:
         path.write_bytes(page)
         seen = browse(path)
     found = browser_problems(seen) + count_problems(seen, data)
-    found += change_problems(data, report) + path_km_problems(data, figures)
+    found += drawn_problems(data) + change_problems(data, report) + path_km_problems(data, figures)
     google = [url for url in seen["links"] if urlparse(url).netloc == "www.google.com"]
     found += link_problems("map.html", google)
     found += files_problems(archive)
