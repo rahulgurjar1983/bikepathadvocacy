@@ -1,0 +1,10 @@
+- Some plans skip a bike path that already exists. In Camden, a paved path of about 1,470 metres between two schools is left after 54 metres, and the plan takes a longer road with four signal crossings.
+- 129 road works of 150 metres or more lie beside an existing bike path. They add up to 51.7 km of 1,350 km of works and 2,478 parking spaces.
+- Gates are not checked. A plan can join a school by a gate that OpenStreetMap tags as locked.
+- 22 ferry wharves count as stations.
+- The figure beside "All ages today" is the whole council's km, not the lines drawn. In Camden it reads 345.6 km while the lines drawn total 51.5 km.
+- Fire trails and unsealed tracks count as bike paths. In Blue Mountains that is 198 of 294 km.
+- One name can cover many paths that touch. "Camden Valley Way cycleway" reads 167 km.
+- Some street changes join parts more than 500 metres apart, and some have no real name. The search box can offer "unnamed path road".
+- At council zoom the map shows no suburb or street names and no key, and spot badges can cover school markers.
+- Some names read "Northern Beaches's streets" where they should read "Northern Beaches' streets".

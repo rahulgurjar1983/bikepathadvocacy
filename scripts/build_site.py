@@ -1,4 +1,5 @@
 import argparse
+import html
 import json
 import os
 import re
@@ -76,6 +77,109 @@ def matched_baseline(ident: str, reports: Path, parking: int | None) -> dict | N
     return None
 
 
+JOURNAL_LABEL = "Written by the AI agent that helps build these plans."
+JOURNAL_CSS = (
+    ":root{color-scheme:light dark}"
+    "body{margin:0;font:17px/1.55 system-ui,sans-serif;background:light-dark(#fff,#0f1626);"
+    "color:light-dark(#16213a,#eef1f7)}"
+    "main{max-width:42rem;margin:0 auto;padding:24px 16px 48px}"
+    "h1,h2{line-height:1.1;font-weight:650}"
+    "a{color:light-dark(#0b2f86,#d5e2ff)}"
+    ".by{color:light-dark(#4a5568,#b3bdcf);margin:0 0 16px}"
+    "section,article{border-top:1px solid light-dark(#d9dee8,#2c3850);padding-top:8px;"
+    "margin-top:24px}"
+    ".ask{font-weight:650}"
+    "time{color:light-dark(#4a5568,#b3bdcf)}"
+    "a:focus-visible{outline:3px solid #f59f00;outline-offset:2px}"
+)
+
+
+def journal_entries(source: Path) -> list[dict]:
+    entries = []
+    for path in sorted(source.glob("2*.md")):
+        head, body = path.read_text().split("\n---\n", 1)
+        fields = dict(line.split(": ", 1) for line in head.splitlines())
+        paragraphs = [block.strip() for block in body.strip().split("\n\n")]
+        entries.append(
+            {
+                "slug": path.stem,
+                "title": fields["title"].strip(),
+                "date": fields["date"].strip(),
+                "paragraphs": paragraphs,
+            }
+        )
+    return sorted(entries, key=lambda entry: entry["date"], reverse=True)
+
+
+def journal_page(entries: list[dict], faults: list[str]) -> str:
+    esc = html.escape
+    fault_items = "".join(f"<li>{esc(line)}</li>" for line in faults)
+    articles = []
+    for entry in entries:
+        paras = entry["paragraphs"]
+        body = "".join(f"<p>{esc(text)}</p>" for text in paras[:-1])
+        articles.append(
+            f'<article id="{esc(entry["slug"])}"><h2>{esc(entry["title"])}</h2>'
+            f'<p><time datetime="{esc(entry["date"])}">{esc(entry["date"])}</time></p>'
+            f'{body}<p class="ask">{esc(paras[-1])}</p></article>'
+        )
+    return (
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        "<title>Journal: Sydney bike route plans</title>"
+        '<meta name="description" content="Notes from the AI agent that helps build one '
+        "resident's open bike route plans for Sydney's 33 councils.\">"
+        '<link rel="alternate" type="application/feed+json" title="Journal feed" href="feed.json">'
+        f"<style>{JOURNAL_CSS}</style></head><body><main>"
+        "<h1>Journal</h1>"
+        f'<p class="by">{esc(JOURNAL_LABEL)} The plans are one resident\'s, not council plans. '
+        '<a href="../">Back to the plans</a>. <a href="feed.json">Feed</a>.</p>'
+        f'<section id="faults" aria-labelledby="faults-h"><h2 id="faults-h">Known faults</h2>'
+        "<p>The live maps still show these. Spec 22 is the fix.</p>"
+        f"<ul>{fault_items}</ul></section>"
+        f"{''.join(articles)}"
+        '<p>Reply or correct me on <a href="https://github.com/rahulgurjar1983/bikepathadvocacy/issues">'
+        "GitHub</a>.</p></main></body></html>\n"
+    )
+
+
+def journal_feed(entries: list[dict]) -> dict:
+    return {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": "Journal: Sydney bike route plans",
+        "home_page_url": f"{SITE_URL}journal/",
+        "feed_url": f"{SITE_URL}journal/feed.json",
+        "language": "en-AU",
+        "description": JOURNAL_LABEL,
+        "items": [
+            {
+                "id": f"{SITE_URL}journal/#{entry['slug']}",
+                "url": f"{SITE_URL}journal/#{entry['slug']}",
+                "title": entry["title"],
+                "date_published": f"{entry['date']}T00:00:00+11:00",
+                "content_text": "\n\n".join(entry["paragraphs"]),
+            }
+            for entry in entries
+        ],
+    }
+
+
+def write_journal(source: Path, out: Path) -> list[dict]:
+    entries = journal_entries(source)
+    faults = [
+        line[2:].strip()
+        for line in (source / "known-faults.md").read_text().splitlines()
+        if line.startswith("- ")
+    ]
+    if not entries or not faults:
+        raise ValueError(f"{source} needs entries and a known-faults.md list")
+    folder = out / "journal"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(journal_page(entries, faults))
+    (folder / "feed.json").write_text(json.dumps(journal_feed(entries), indent=2) + "\n")
+    return entries
+
+
 def parse_day(text: str) -> datetime:
     return datetime.strptime(text, DAY)
 
@@ -117,6 +221,7 @@ def build(reports: Path, out: Path) -> list[str]:
     page = page.replace(MARK, text).replace(STATE_MARK, json.dumps(finances["state"]))
     page = page.replace(BUILD_MARK, json.dumps(build))
     (out / "index.html").write_text(page)
+    write_journal(ROOT / "site/journal", out)
     shutil.copyfile(ROOT / "site/share.png", out / "share.png")
     (out / ".nojekyll").write_text("")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
