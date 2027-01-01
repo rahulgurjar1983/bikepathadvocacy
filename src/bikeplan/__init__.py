@@ -522,7 +522,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "shots":
         return write_shots(args.page, args.out)
     if args.command == "checks" and args.pages:
-        return pages_command(args.pages)
+        return pages_command(args.pages, args.root)
     if args.command == "checks":
         if not (args.junit and args.out and args.release):
             print("checks needs junit, --out and --release, or --pages", file=sys.stderr)
