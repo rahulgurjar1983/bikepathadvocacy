@@ -38,7 +38,7 @@ a{color:inherit}
 .prose{max-width:50ch}
 .asks li>div{max-width:50ch}
 .mockbar{background:var(--soft);color:var(--ink-2);font-size:var(--step--1);text-align:center;padding:6px 16px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;max-width:1440px;margin:0 auto;font-size:var(--step--1);color:var(--ink-2)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;max-width:1440px;margin:0 auto;font-size:var(--step--1);color:var(--ink-2)}
 .top b{color:var(--ink);font-size:1rem;letter-spacing:.01em}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--plan);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.8rem;white-space:nowrap}
 
@@ -213,9 +213,9 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
 <header>
 <div class="top">
   <b>{{AREA}} bike plan</b>
+  {{OWNER_LINE}}
   <span class="pill" id="readtime"></span>
 </div>
-{{OWNER_LINE}}
 </header>
 
 <main>
@@ -579,10 +579,10 @@ function secPair(w){
 const lenText=km=>km<1?Math.round(km*1000)+" m":kmt(km)+" km";
 
 const byFix={};D.works.forEach(w=>{const f=byFix[w.fix]||(byFix[w.fix]={km:0,park:0,n:0});f.km+=w.km;f.park+=w.park;f.n++;});
-const FIXTXT={quietway:"Planters stop cars cutting through.",
+const FIXTXT={quietway:"A 30 km/h limit and planters stop cars cutting through.",
   cycleway_in_spare:"The road has room, so a kerbed lane fits.",
   cycleway_parking_one_side:"One side of parking makes way.",
-  cycleway_parking_both_sides:"Both sides of parking make way for a lane each way.",
+  cycleway_parking_both_sides:"Both sides of parking make way for a protected lane each way.",
   road_diet:"A spare lane goes to bikes.",
   verge_path:"A shared path runs beside the road.",
   new_path:"A new path joins places no street links."};

@@ -5,7 +5,7 @@ from datetime import date
 
 from bikeplan.map_kml import bike_layer
 from bikeplan.report import ASSETS, MONTHS
-from bikeplan.share import owner_line, share_tags
+from bikeplan.share import ADDRESS, owner_line, share_tags
 
 TEMPLATE = ASSETS / "map_template.html"
 SECTIONS = {
@@ -36,6 +36,7 @@ def footer(region, data: dict) -> str:
         lines.append(f"Corridors: {source['title']}, {source['date']}.")
     if data.get("school_credits"):
         lines.append("School lists: " + "; ".join(data["school_credits"]) + ".")
+    lines.append(f"More plans: {ADDRESS}.")
     return "".join(f"<p>{html.escape(line)}</p>" for line in lines)
 
 

@@ -9,7 +9,7 @@ from shapely.geometry import LineString
 from bikeplan.cost import stage_cost, work_cost
 from bikeplan.edition import PICK, fact
 from bikeplan.report import ASSETS, MONTHS, SOURCES
-from bikeplan.share import OWNER_STYLE, owner_line, share_tags
+from bikeplan.share import ADDRESS, OWNER_STYLE, owner_line, share_tags
 
 TEMPLATE = ASSETS / "report_template.html"
 SPOT_KINDS = {
@@ -393,7 +393,7 @@ def author_line(region) -> str:
 
 
 def credits(data: dict) -> str:
-    text = "Map data © OpenStreetMap contributors (ODbL)."
+    text = f"Map data © OpenStreetMap contributors (ODbL). More plans: {ADDRESS}."
     if "corridor_source" in data:
         source = data["corridor_source"]
         text += f" Corridors: {source['title']}, {source['date']}."
