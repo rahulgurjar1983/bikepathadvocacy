@@ -214,3 +214,5 @@ implicit_speeds:
   GB:motorway:
     value: 112.65
     source: 'OpenStreetMap Wiki, Default speed limits: GB:motorway'
+network:
+  concept_follow_tolerance: 0.10

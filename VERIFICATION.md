@@ -2991,3 +2991,30 @@ Artifact: `artifacts/W2.1/local.txt`
 Command: `uv run pytest tests/test_concept_option.py -q`, then a run of `regions/test-grid.yaml` with a temporary `references/test-grid-council-concepts.yaml` naming Main Road and one street that is not there.
 Expect: the test grid report holds a closed "council-concept" section with one verdict per step and the words "not an approved design"; a region with no concept file has no option, layer or section and no error.
 Artifact: `artifacts/K2.2/concept-section.html`. It is the section from the toy run, not a Bayside build. The Bayside, Camden and Inner West proof waits for the GitHub builds.
+
+### K2.2 corridor trips
+
+Run the files in order, with the same font map used for C1.23.
+
+```bash
+export FONTCONFIG_FILE=/tmp/ci-fonts.conf
+uv run pytest tests/test_concept_trips.py -q
+uv run pytest tests/test_concepts.py -q
+uv run pytest tests/test_concept_option.py -q
+uv run pytest tests/test_run_report.py -q
+```
+
+The corridor tests went from 21 failed to 21 passed. The other files passed before and after, with 17, 10 and 10 passes in order.
+
+Check the street ends, park points and legal ride with the files from the snapshot release.
+
+```bash
+snapshot_dir=$(mktemp -d /tmp/k22-snapshot.XXXXXX)
+gh release download snapshot-au-nsw-bayside-2026-10-22 \
+  -p network.osm.gz -p backdrop.json -p places.json -p boundary.geojson -D "$snapshot_dir"
+MPLCONFIGDIR="$snapshot_dir/mpl" uv run python artifacts/K2.2/corridor_probe.py "$snapshot_dir"
+```
+
+Expect: the shortest legal ride from Bexley North to Rockdale measures 3,090 m on this snapshot. The probe joins each station to the bike map and adds the edge lengths of the shortest directed route. The council distance needs joins the snapshot does not show. The length on my plan needs the route picked by a fresh build. Read that report and map for the trips, the outside routes to Kogarah and Carlton, and the step notes. Check the limit of 1,000 words at load and four A4 pages on that build.
+
+Artifact: `artifacts/K2.2/corridor-snapshot.txt`.

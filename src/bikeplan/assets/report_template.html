@@ -244,7 +244,7 @@ footer{padding:36px 0 60px;color:var(--ink-3);font-size:var(--step--1)}
       {{AUTHOR}}
     </div>
     <div class="mapbox">
-      <div id="plan-map" role="region" aria-label="Map of the bike plan"></div>
+      <div id="plan-map" tabindex="-1" role="region" aria-label="Map of the bike plan"></div>
       <div class="mapctl" role="group" aria-label="Map layers">
         <button type="button" id="ly-council" aria-pressed="false">Council’s plan</button>
         <button type="button" id="ly-tfnsw" aria-pressed="false">TfNSW corridors</button>
@@ -433,6 +433,13 @@ L.polygon(polyLL(D.base.boundary[0]||[]),{renderer:R,interactive:false,fill:fals
 
 const wardLayer=L.layerGroup(D.wards.map(w=>L.polygon(w.poly.map(polyLL),{renderer:R,color:C.line,weight:2,fill:true,fillOpacity:0.04,interactive:false})));
 const councilLayer=L.layerGroup(D.council.map(r=>L.polyline(r.lines.map(l=>l.map(ll)),{renderer:R,color:C.council,weight:5,opacity:.55,dashArray:"2 8",lineCap:"round"}).bindTooltip(r.id+" "+r.name+": "+Math.round(r.share*100)+"% on my routes",{sticky:true})));
+const conceptLayer=L.layerGroup((D.concept||[]).map(r=>{
+  const style={renderer:R,color:"#db2777",weight:5,opacity:.65,dashArray:r.outside?"6 5":null};
+  const layer=r.lines.length?L.polyline(r.lines.map(l=>l.map(ll)),style):L.circleMarker(ll(r.point),{...style,radius:5,weight:2});
+  const label=document.createElement("span");
+  label.textContent=r.name+(r.reason?". "+r.reason:"");
+  return layer.bindTooltip(label,{sticky:true});
+}));
 const tfLayer=L.layerGroup(D.corridors.map(c=>L.polyline(c.lines.map(l=>l.map(ll)),{renderer:R,color:C.tfnsw,weight:3,opacity:.75,dashArray:"10 6"}).bindTooltip("TfNSW corridor "+c.id,{sticky:true})));
 
 const pathLayer=L.layerGroup(D.paths.map(p=>L.polyline(p.lines,{renderer:R,color:C.bikepath,weight:2,opacity:1,lineCap:"round"})
@@ -511,6 +518,14 @@ document.getElementById("lede").innerHTML=lp.length?"I joined "+listAnd(lp)+" wi
 
 function toggle(btn,layer){const on=btn.getAttribute("aria-pressed")!=="true";btn.setAttribute("aria-pressed",String(on));if(on)layer.addTo(map);else map.removeLayer(layer);}
 const lc=document.getElementById("ly-council"),lt=document.getElementById("ly-tfnsw"),lw=document.getElementById("ly-wards");
+const lconcept=document.getElementById("ly-concept");
+if(lconcept)lconcept.addEventListener("click",()=>{
+  toggle(lconcept,conceptLayer);
+  if(lconcept.getAttribute("aria-pressed")==="true"){
+    document.getElementById("plan-map").focus({preventScroll:true});
+    document.getElementById("top").scrollIntoView({behavior:reduce?"auto":"smooth"});
+  }
+});
 if(lc)lc.addEventListener("click",()=>toggle(lc,councilLayer));
 if(lt)lt.addEventListener("click",()=>toggle(lt,tfLayer));
 if(lw)lw.addEventListener("click",()=>toggle(lw,wardLayer));

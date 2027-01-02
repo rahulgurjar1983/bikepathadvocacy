@@ -239,20 +239,27 @@ def council_marks(data: dict) -> list:
 
 def concept_marks(data: dict) -> list:
     status = data.get("concept_source", {}).get("status", "")
-    return [
-        line_mark(
-            f"{route['id']}: {route['name']}",
-            words(
-                f"{route['id']}: {route['name']}",
-                f"{data['area']} council concept; {status}",
-                [("Length", f"{route['km']:.1f} km"), ("Verdict", route["verdict"])],
-                [],
-            ),
-            route["lines"],
-            line_style(COLOURS["concept"], 6, "73"),
+    colour = COLOURS["concept"]
+    marks = []
+    for route in data["concept"]:
+        name = f"{route['id']}: {route['name']}"
+        note = route.get("reason", "")
+        details = [("Verdict", route["verdict"])]
+        if route["lines"]:
+            details.append(("Length", f"{route['km']:.2f} km"))
+        if note:
+            details.append(("Route note", note))
+        kind = (
+            "Outside continuation"
+            if route.get("outside")
+            else (f"{data['area']} council concept. {status}")
         )
-        for route in data["concept"]
-    ]
+        desc = words(name, kind, details, [])
+        if route["lines"]:
+            marks.append(line_mark(name, desc, route["lines"], line_style(colour, 6, "73")))
+        else:
+            marks.append(point_mark(name, desc, route["point"], point_style(colour)))
+    return marks
 
 
 def corridor_marks(data: dict) -> list:
@@ -289,7 +296,8 @@ def kml_layers(data: dict) -> dict[str, bytes]:
     layers = {}
     for key, marks in layer_marks(data).items():
         if marks:
-            layers[key] = to_bytes(K.kml(K.Document(K.name(LAYER_NAMES[key]), *marks)))
+            visibility = [K.visibility(0)] if key == "council-concept" else []
+            layers[key] = to_bytes(K.kml(K.Document(K.name(LAYER_NAMES[key]), *visibility, *marks)))
     return layers
 
 

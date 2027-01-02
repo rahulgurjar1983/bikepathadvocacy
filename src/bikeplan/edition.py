@@ -7,10 +7,19 @@ from pathlib import Path
 import networkx as nx
 import shapely
 from pyproj import Transformer
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
-from bikeplan.access import in_scope_places, places
-from bikeplan.concepts import concept_link_keys, load_concepts, match_steps
+from bikeplan.access import in_scope_places, main_part, places, snap_points
+from bikeplan.backdrop import read_elements
+from bikeplan.concept_routing import SCHOOL_REACH_M
+from bikeplan.concepts import (
+    concept_link_keys,
+    concept_links,
+    concept_trips,
+    load_concepts,
+    match_steps,
+    pick_shape,
+)
 from bikeplan.corridors import OutsideBox, corridor_report, load_corridors
 from bikeplan.council import (
     council_report,
@@ -23,6 +32,7 @@ from bikeplan.council import (
 from bikeplan.fit import segment_fit
 from bikeplan.ladder import (
     build_ladder,
+    drop_unstepped,
     link_fixes,
     link_reasons,
     link_roads,
@@ -194,17 +204,17 @@ def unreached(graph, joined) -> list[dict]:
     ]
 
 
-def build_options_report(graph, region, profile, snapshot, scores) -> tuple[list, list, object]:
+def build_options_report(graph, region, profile, snapshot, scores) -> tuple:
     weights = region.proposals.disruption_weights
     fits = option_fits(graph, profile, weights)
     ratings = model_ratings(graph, scores, fits)
     graph.graph["ratings"] = ratings
     to_metres = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True)
     to_lonlat = Transformer.from_crs(graph.graph["crs"], 4326, always_xy=True)
-    found = places(snapshot, region)
-    for place in found:
+    snapshot_places = places(snapshot, region)
+    for place in snapshot_places:
         place["x"], place["y"] = to_metres.transform(place["lon"], place["lat"])
-    found = in_scope_places(found, graph.graph["boundary"], region.analysis_buffer_m)
+    found = in_scope_places(snapshot_places, graph.graph["boundary"], region.analysis_buffer_m)
     joined = join_places(graph, found, [], profile.network)
     corridors = read_corridors(snapshot, graph.graph["crs"])
     candidates = None if corridors is None else corridor_candidates(graph, corridors)
@@ -281,6 +291,7 @@ def build_options_report(graph, region, profile, snapshot, scores) -> tuple[list
                 "lines": [
                     {
                         "work": owner.get(link),
+                        "key": link,
                         "ok": table[link]["all_ages"],
                         "line": [point(link[0]), point(link[1])],
                         **({"outside": label} if link in far else {}),
@@ -315,7 +326,23 @@ def build_options_report(graph, region, profile, snapshot, scores) -> tuple[list
             for item in sorted([*joined.joined, *joined.unjoined], key=lambda item: item["id"])
         ],
     }
-    return report, marks, joined._replace(audit=audit)
+    drop_unstepped(report)
+    concept = None
+    if concepts is not None:
+        pick, _ = pick_of(report, profile)
+        concept = concept_data(
+            graph,
+            profile.network,
+            concepts[0],
+            pick,
+            snapshot,
+            snapshot_places,
+            joined,
+            kept,
+            table,
+            fixes,
+        )
+    return report, marks, joined._replace(audit=audit), concept
 
 
 def fact(label, value, unit, shown, recipe, method) -> dict:
@@ -662,13 +689,62 @@ def council_data(graph, region, profile, options) -> dict | None:
     return council_report(graph, plan, graph.graph["ratings"], pick, choice, profile.network)
 
 
-def concept_data(graph, region, profile, options) -> tuple | None:
-    found = load_concepts(region.id)
-    if found is None:
-        return None
-    pick, _ = pick_of(options, profile)
-    rows = match_steps(graph, found[0], pick, profile.network)
-    return found[0], rows
+def concept_data(graph, network, concept, pick, snapshot, places, joined, keys, table, fixes):
+    backdrop = read_elements(Path(snapshot) / "backdrop.json")
+    rows = match_steps(graph, concept, pick, network, backdrop=backdrop, places=places)
+    if not concept.trips:
+        return concept, rows, None
+    origin = concept.trips["origin"]
+    stations = concept.trips["stations"]
+    station_ids = {stop["id"] for stop in stations} | {origin["id"]}
+    corridor = pick_shape({"links": concept_links(rows)})
+    relevant = [
+        place
+        for place in places
+        if place["osm_id"] in station_ids
+        or (
+            place["type"] == "school"
+            and Point(place["x"], place["y"]).distance(corridor) <= SCHOOL_REACH_M
+        )
+    ]
+    joined_nodes = {place["id"]: place["node"] for place in joined.joined}
+    missing = [place for place in relevant if place["osm_id"] not in joined_nodes]
+    if missing:
+        points = [(place["x"], place["y"]) for place in missing]
+        nodes, _ = snap_points(points, graph, network.snap_max_m, main_part(graph))
+        joined_nodes.update(
+            (place["osm_id"], node) for place, node in zip(missing, nodes, strict=True)
+        )
+    relevant = [
+        place
+        | {"node": joined_nodes[place["osm_id"]]}
+        | ({"display_name": origin["name"]} if place["osm_id"] == origin["id"] else {})
+        for place in relevant
+    ]
+    pick_works = {link: work for work in pick["works"] for link in work["links"]}
+    proposed = {
+        line["key"]: table[line["key"]]
+        | {"geometry": LineString(zip(flat[::2], flat[1::2], strict=True))}
+        for line, flat in zip(pick["lines"], pick["links"], strict=True)
+        if table[line["key"]].get("new_path")
+    }
+    pick_keys = {line["key"] for line in pick["lines"]}
+    comparison = concept_trips(
+        graph,
+        graph.graph["ratings"],
+        relevant,
+        origin["id"],
+        stations,
+        pick_keys,
+        keys,
+        network,
+        pick_works=pick_works,
+        concept_works=fixes,
+        planned_paths=proposed,
+        corridor=corridor,
+        extend_outside=True,
+    )
+    return concept, rows, comparison
 
 
 def ward_data(graph, region, profile, options, marks, snapshot) -> dict | None:

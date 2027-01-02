@@ -15,13 +15,12 @@ from bikeplan.change import (
     frontier_data,
 )
 from bikeplan.community_figures import community_figures, community_section, delivery_figures
-from bikeplan.concepts import concept_lines, concept_section
+from bikeplan.concepts import concept_lines, concept_section, trip_lines
 from bikeplan.config import ConfigError, config_hash
 from bikeplan.cost import load_rates
 from bikeplan.council import compact_council, compact_wards
 from bikeplan.edition import (
     build_options_report,
-    concept_data,
     corridor_data,
     council_data,
     edition,
@@ -30,7 +29,6 @@ from bikeplan.edition import (
     ward_data,
 )
 from bikeplan.fit import segment_fit
-from bikeplan.ladder import drop_unstepped
 from bikeplan.map_data import map_data as page_data
 from bikeplan.map_kml import kml_layers, kml_problems, map_kml
 from bikeplan.map_page import map_page
@@ -321,11 +319,9 @@ def build_all(
         *works_detail_figures(proposal, proposal_bytes),
     ]
     figures = sorted(figures, key=lambda item: int(item["id"][1:]))
-    options, marks, joined = build_options_report(graph, region, profile, snapshot, scores)
-    drop_unstepped(options)
+    options, marks, joined, concept = build_options_report(graph, region, profile, snapshot, scores)
     corridor = corridor_data(graph, region, profile, snapshot, options)
     council = council_data(graph, region, profile, options)
-    concept = concept_data(graph, region, profile, options)
     wards = ward_data(graph, region, profile, options, marks, snapshot)
     council_json = None if council is None else compact_council(council)
     wards_json = None if wards is None else compact_wards(wards)
@@ -394,6 +390,7 @@ def build_all(
     data["school_credits"] = [row["line"] for row in school_credits]
     if concept is not None:
         data["concept"] = concept_lines(concept[1], graph.graph["crs"])
+        data["concept"] += trip_lines(concept[2], graph.graph["crs"])
         data["concept_source"] = {"status": concept[0].source["status"]}
     page_text = five_minute_page(
         region,
