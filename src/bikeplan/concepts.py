@@ -1,19 +1,26 @@
 import html
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import pairwise
 from pathlib import Path
 
+import networkx as nx
 import shapely
 import yaml
 from pyproj import Transformer
 from shapely.geometry import LineString, Point
+from shapely.ops import transform
 
+from bikeplan.backdrop import AREA_TAGS, area_shape, points_of
+from bikeplan.concept_routing import concept_trips as concept_trips
+from bikeplan.concept_routing import mapped_bike_ok
 from bikeplan.config import Network
 from bikeplan.corridors import edge_shape, verdict_of
+from bikeplan.network import first
 from bikeplan.options import link_id
 
 REFERENCES = Path(__file__).resolve().parents[2] / "references"
 SOURCE_FIELDS = ("title", "document", "publisher", "read_on", "status", "licence")
-KINDS = ("street", "path", "crossing", "park_path")
+KINDS = ("street", "path", "crossing", "park_path", "water", "stop")
 TREATMENTS = ("quietway", "separated", "shared_path", "crossing", "liaise")
 VERDICTS = {"covered": "follows", "partly": "partly", "missed": "differs"}
 
@@ -26,24 +33,32 @@ class ConceptError(Exception):
 class Concept:
     source: dict
     steps: list
+    trips: dict = field(default_factory=dict)
 
 
 def read_step(item, where: str) -> dict:
     name = item.get("name") if isinstance(item, dict) else None
     if not name:
         raise ConceptError(f"{where}: a step has no name")
-    for field in ("order", "kind", "treatment", "note"):
-        if not item.get(field):
-            raise ConceptError(f"{where}: step {name}: missing {field}")
+    for key in ("order", "kind", "treatment", "note"):
+        if not item.get(key):
+            raise ConceptError(f"{where}: step {name}: missing {key}")
     if item["kind"] not in KINDS:
         raise ConceptError(f"{where}: step {name}: kind {item['kind']} is not one of {KINDS}")
     if item["treatment"] not in TREATMENTS:
         raise ConceptError(f"{where}: step {name}: bad treatment {item['treatment']}")
     point = item.get("point")
-    if not item.get("street") and not (
-        isinstance(point, list)
-        and len(point) == 2
-        and all(isinstance(v, int | float) for v in point)
+    named = (
+        item.get("street") or item.get("osm_ways") or item["kind"] in ("water", "stop", "park_path")
+    )
+    if (
+        not named
+        and not item.get("unresolved")
+        and not (
+            isinstance(point, list)
+            and len(point) == 2
+            and all(isinstance(v, int | float) for v in point)
+        )
     ):
         raise ConceptError(f"{where}: step {name}: needs a street or a point")
     return item
@@ -75,7 +90,7 @@ def load_concepts(region_id: str, folder: str | Path = REFERENCES) -> list[Conce
         for name in ("url", "published", "item"):
             if item.get(name):
                 source[name] = str(item[name])
-        found.append(Concept(source, steps))
+        found.append(Concept(source, steps, item.get("trips") or {}))
     return found
 
 
@@ -85,14 +100,54 @@ def names_of(data: dict) -> set:
     return {str(each).casefold() for each in values if each}
 
 
-def street_shape(graph, street: str):
-    wanted = street.casefold()
-    shapes = [
-        edge_shape(graph, u, v, data)
-        for u, v, data in graph.edges(data=True)
-        if u != v and wanted in names_of(data)
+def way_ids(data: dict) -> set:
+    value = data.get("osmid")
+    return set(value if isinstance(value, list) else [value])
+
+
+def street_extent(graph, step: dict) -> tuple[list, str | None]:
+    street = step.get("map_name") or step.get("street")
+    ways = set(step.get("osm_ways", ()))
+    edges = [
+        (u, v, k, data)
+        for u, v, k, data in graph.edges(keys=True, data=True)
+        if u != v
+        and (bool(ways & way_ids(data)) if ways else street and street.casefold() in names_of(data))
     ]
-    return shapely.union_all(shapes) if shapes else None
+    extent = step.get("extent", {})
+    if "from" not in extent:
+        return edges, None
+    ends = set(node for u, v, _, _ in edges for node in (u, v))
+    bounded = nx.Graph()
+    for u, v, _, data in edges:
+        length = edge_shape(graph, u, v, data).length
+        if not bounded.has_edge(u, v) or length < bounded[u][v]["weight"]:
+            bounded.add_edge(u, v, weight=length)
+    joins = []
+    for endpoint in (extent["from"], extent["to"]):
+        if isinstance(endpoint, int):
+            found = ends & {endpoint}
+        else:
+            found = {
+                node
+                for u, v, data in graph.edges(data=True)
+                if endpoint.casefold() in names_of(data)
+                for node in (u, v)
+                if node in ends
+            }
+        if len(found) != 1:
+            return [], f"I could not match a single join at {endpoint}."
+        joins.append(found.pop())
+    try:
+        nodes = nx.shortest_path(bounded, *joins, weight="weight")
+    except nx.NetworkXNoPath:
+        return [], "The two mapped joins do not meet on this street or path."
+    pairs = {frozenset(pair) for pair in pairwise(nodes)}
+    return [edge for edge in edges if frozenset(edge[:2]) in pairs], None
+
+
+def edge_lines(graph, edges):
+    return shapely.union_all([edge_shape(graph, u, v, data) for u, v, _, data in edges])
 
 
 def flat_lines(shape) -> list:
@@ -110,61 +165,148 @@ def pick_shape(pick: dict):
     )
 
 
-def verdict_row(step: dict, shape, pick, network: Network) -> dict:
+def verdict_row(shape, pick, network: Network) -> dict:
     inside = shape.length
     close = shape.intersection(pick.buffer(network.corridor_match_m)).length
     word = VERDICTS[verdict_of(close, inside, network)]
     reasons = {
-        "follows": "the pick runs along it for {c:.2f} of {i:.2f} km",
-        "partly": "the pick runs along only {c:.2f} of {i:.2f} km",
-        "differs": "the pick does not use it; {c:.2f} of {i:.2f} km is shared",
+        "follows": "My plan follows this stretch.",
+        "partly": f"My plan follows {close / 1000:.2f} of its {inside / 1000:.2f} km.",
+        "differs": "My plan does not use this stretch yet.",
     }
     return {
         "matched": True,
         "km": inside / 1000,
         "verdict": word,
-        "reason": f"{step['name']}: " + reasons[word].format(c=close / 1000, i=inside / 1000),
+        "reason": reasons[word],
         "links": flat_lines(shape),
     }
 
 
-def point_row(graph, step: dict, pick, network: Network) -> dict:
-    lon, lat = step["point"]
-    x, y = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True).transform(lon, lat)
-    near = Point(x, y).distance(pick) <= network.corridor_match_m
-    word = "follows" if near else "differs"
+def point_row(graph, point, pick, reach: float) -> dict:
+    project = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True).transform
+    near = Point(*project(*point)).distance(pick) <= reach
     return {
         "matched": True,
         "km": 0.0,
-        "point": [lon, lat],
-        "verdict": word,
-        "reason": f"{step['name']}: the given point is "
-        + ("on the pick's route" if near else "not on the pick's route"),
+        "point": list(point),
+        "verdict": "follows" if near else "differs",
+        "reason": "My plan passes this point." if near else "My plan does not pass this point yet.",
         "links": [],
     }
 
 
-def match_steps(graph, concept: Concept, pick: dict, network: Network) -> list[dict]:
+def backdrop_shape(name, kind, backdrop):
+    for feature in backdrop:
+        tags = feature.get("tags", {})
+        if name.casefold() not in names_of(tags):
+            continue
+        park = any(tags.get(key) in values for layer, key, values in AREA_TAGS if layer == "park")
+        water = tags.get("waterway") or tags.get("natural") == "water"
+        if (kind == "park_path" and not park) or (kind == "water" and not (water or park)):
+            continue
+        if "lon" in feature:
+            return Point(feature["lon"], feature["lat"])
+        area = area_shape(feature)
+        if area is not None and not area.is_empty:
+            return area
+        points = points_of(feature.get("geometry", []))
+        if len(points) > 1:
+            return LineString(points)
+    return None
+
+
+def unresolved_row(reason: str) -> dict:
+    return {"matched": False, "verdict": "unresolved", "reason": reason, "km": 0.0, "links": []}
+
+
+def match_step(graph, step, pick, network, backdrop, places) -> dict:
+    kind = step["kind"]
+    name = step.get("map_name") or step["name"]
+    point = step.get("point")
+    area = None
+    if kind in ("park_path", "water"):
+        area = backdrop_shape(name, kind, backdrop)
+        if point is None and area is not None:
+            point = area.representative_point().coords[0]
+    if kind == "stop" and point is None:
+        place = next(
+            (
+                place
+                for place in places
+                if place["type"] == "school"
+                and (
+                    place.get("osm_id") == step["place_id"]
+                    if step.get("place_id")
+                    else place["name"].casefold() == name.casefold()
+                )
+            ),
+            None,
+        )
+        if place is not None:
+            point = [place["lon"], place["lat"]]
+    if step.get("unresolved"):
+        return unresolved_row(step["unresolved"]) | ({"point": list(point)} if point else {})
+    if kind in ("park_path", "water", "stop") and not step.get("osm_ways"):
+        edges, error = [], None
+    else:
+        edges, error = street_extent(graph, step)
+    shape = edge_lines(graph, edges)
+    if kind == "crossing" and point:
+        extent = step.get("extent", {})
+        radius = extent.get("radius_m", network.corridor_match_m)
+        row = point_row(graph, point, pick, radius)
+        project = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True).transform
+        nearby = shape.intersection(Point(*project(*point)).buffer(radius))
+        if nearby.length:
+            row["km"] = nearby.length / 1000
+        return row
+    if shape.length and not error:
+        return verdict_row(shape, pick, network) | ({"point": list(point)} if point else {})
+    if error:
+        return unresolved_row(error)
+    if point is None:
+        return unresolved_row(f"I could not find {step.get('street') or name} on the map.")
+    row = point_row(graph, point, pick, network.corridor_match_m)
+    if kind == "park_path":
+        project = Transformer.from_crs(4326, graph.graph["crs"], always_xy=True).transform
+        if area is not None and area.area:
+            park = transform(project, area)
+            has_path = any(
+                mapped_bike_ok(data)
+                and first(data.get("highway")) in ("path", "cycleway", "footway")
+                and edge_shape(graph, u, v, data).intersection(park).length > 0
+                for u, v, data in graph.edges(data=True)
+            )
+            if has_path:
+                return row | {
+                    "verdict": "unresolved",
+                    "reason": "I found bike paths here. The council's route is unclear.",
+                }
+        return row | {
+            "verdict": "unresolved",
+            "candidate": "not mapped as bike-legal; council decision",
+            "reason": "A path through the park is not mapped for bikes. Council needs to decide.",
+        }
+    if kind == "stop":
+        return row | {"reason": "I have marked the school. Its gates still need checking."}
+    if kind == "water":
+        return row | {"reason": "I can place this feature on the map."}
+    return row
+
+
+def match_steps(
+    graph, concept: Concept, pick: dict, network: Network, *, backdrop=(), places=()
+) -> list[dict]:
     shape = pick_shape(pick)
     rows = []
     for step in concept.steps:
         base = {name: step[name] for name in ("order", "name", "kind", "treatment")}
-        found = None
-        if step.get("street"):
-            found = street_shape(graph, step["street"])
-        if found is not None and found.length:
-            row = verdict_row(step, found, shape, network)
-        elif step.get("point"):
-            row = point_row(graph, step, shape, network)
-        else:
-            row = {
-                "matched": False,
-                "km": 0.0,
-                "verdict": "unresolved",
-                "reason": f"{step['name']}: no street or path named {step.get('street')} "
-                "is in the OpenStreetMap data, so it is not guessed",
-                "links": [],
-            }
+        if step.get("map_name"):
+            base["map_name"] = step["map_name"]
+        row = match_step(graph, step, shape, network, backdrop, places)
+        if row["reason"] == f"I could not find {step['name']} on the map.":
+            base["name_in_reason"] = True
         rows.append(base | row)
     return rows
 
@@ -174,34 +316,105 @@ def concept_links(rows: list[dict]) -> list:
 
 
 def concept_link_keys(graph, concepts: list[Concept]) -> set:
-    wanted = {
-        step["street"].casefold()
-        for concept in concepts
-        for step in concept.steps
-        if step.get("street")
-    }
-    return {
-        link_id(u, v, k)
-        for u, v, k, data in graph.edges(keys=True, data=True)
-        if u != v and data.get("bike_ok") and wanted & names_of(data)
-    }
+    keys = set()
+    for concept in concepts:
+        for step in concept.steps:
+            if step.get("unresolved") or step["kind"] in ("stop", "water"):
+                continue
+            if step["kind"] in ("crossing", "park_path") and not step.get("osm_ways"):
+                continue
+            edges, _ = street_extent(graph, step)
+            keys.update(link_id(u, v, k) for u, v, k, data in edges if mapped_bike_ok(data))
+    return keys
 
 
-def concept_section(concept: Concept | None, rows: list[dict]) -> str:
+def trip_distance(route: dict) -> str:
+    if route["metres"] is None:
+        return "distance and all-ages result unknown"
+    result = "meets the all-ages test" if route["all_ages"] else "falls short of the all-ages test"
+    return f"{route['metres'] / 1000:.2f} km, {result}"
+
+
+def trip_section(comparison: dict | None) -> str:
+    if not comparison:
+        return ""
+    parts = []
+    parts.append(
+        "<p>I use each place's join to the bike map to measure the rides. "
+        "Schools are checked near the parts of the route I could map.</p>"
+    )
+    for scope in ("inside", "outside"):
+        trips = comparison[scope]
+        if scope == "outside" and trips:
+            count = len(trips)
+            parts.append(
+                f"<h3>Outside the council area</h3><p>{count} outside "
+                f"{'trip' if count == 1 else 'trips'}</p>"
+            )
+        for trip in trips:
+            heading = f"{trip['origin']} to {trip['destination']}"
+            parts.append(f"<h4>{html.escape(heading)}</h4>")
+            if trip.get("label"):
+                label = html.escape(trip["label"], quote=False)
+                if trip.get("report"):
+                    label += f' <a href="{html.escape(trip["report"])}">Read its report</a>.'
+                parts.append(f"<p>{label}</p>")
+            lines = []
+            for key, title in (
+                ("concept", "Council route"),
+                ("pick", "My plan"),
+                ("shortest", "Shortest legal ride"),
+            ):
+                route = trip[key]
+                outside = (
+                    f", {route['outside_metres'] / 1000:.2f} km outside"
+                    if scope == "outside" and route["metres"] is not None
+                    else ""
+                )
+                details = " · ".join(route["steps"])
+                lines.append(
+                    f"<li><b>{title}</b> {trip_distance(route)}{outside}"
+                    + (
+                        f"<br>{html.escape(details)}</li>"
+                        if details and key != "shortest"
+                        else "</li>"
+                    )
+                )
+            parts.append("<ul>" + "".join(lines) + "</ul>")
+            parts.append(f"<p>{html.escape(trip['reason'])}</p>")
+    return "".join(parts)
+
+
+def concept_name(row: dict) -> str:
+    map_name = row.get("map_name")
+    if not map_name or map_name == row["name"]:
+        return row["name"]
+    return f"{row['name']} ({map_name} on the map)"
+
+
+def concept_section(concept: Concept | None, rows: list[dict], comparison=None) -> str:
     if concept is None:
         return ""
     source = concept.source
-    items = "".join(
-        f'<li data-verdict="{row["verdict"]}"><b>{html.escape(row["name"])}</b>: '
-        f"{row['verdict']}. {html.escape(row['reason'])}</li>"
-        for row in rows
+    control = (
+        '<button type="button" id="ly-concept" aria-pressed="false">Show on the map</button>'
+        if any(row["links"] or row.get("point") for row in rows)
+        else ""
     )
+    items = []
+    for row in rows:
+        name = "" if row.get("name_in_reason") else f"<b>{html.escape(concept_name(row))}</b> "
+        items.append(
+            f'<li data-verdict="{row["verdict"]}" data-step="{html.escape(row["name"])}">{name}'
+            f"{html.escape(row['reason'], quote=False)}</li>"
+        )
     return (
         '<section id="council-concept"><details><summary>The council concept, step by step'
         "</summary>"
-        f"<p>{html.escape(source['title'])} ({html.escape(source['publisher'])}, "
-        f"{html.escape(source['document'])}). It is {html.escape(source['status'])}.</p>"
-        f"<ol>{items}</ol></details></section>"
+        f"<p>{html.escape(source['title'])} comes from a council agenda. "
+        "It is not an approved design. Here is where I would ride "
+        "and where the route needs work.</p>"
+        f"{control}{trip_section(comparison)}<ol>{''.join(items)}</ol></details></section>"
     )
 
 
@@ -220,11 +433,40 @@ def concept_lines(rows: list[dict], crs) -> list[dict]:
     return [
         {
             "id": f"C{row['order']}",
-            "name": row["name"],
+            "name": concept_name(row),
             "km": round(row["km"], 2),
             "verdict": row["verdict"],
+            "reason": row["reason"],
             "lines": lonlat_lines(row["links"], crs),
+            **({"point": row["point"]} if row.get("point") else {}),
         }
         for row in rows
-        if row["links"]
+        if row["links"] or row.get("point")
     ]
+
+
+def trip_lines(comparison, crs) -> list[dict]:
+    if comparison is None:
+        return []
+    lines = []
+    for scope in ("inside", "outside"):
+        for index, trip in enumerate(comparison[scope], 1):
+            outside = scope == "outside"
+            if not outside and not trip["follows_concept"]:
+                continue
+            selected = trip[trip["selected"]]
+            geometry = shapely.union_all(selected["outside_lines" if outside else "lines"])
+            if geometry.is_empty:
+                continue
+            lines.append(
+                {
+                    "id": f"{scope}-{index}",
+                    "name": f"{trip['origin']} to {trip['destination']}",
+                    "km": round(selected["outside_metres" if outside else "metres"] / 1000, 2),
+                    "verdict": "follows" if trip["follows_concept"] else "differs",
+                    "reason": trip["label"] if outside else trip["reason"],
+                    "lines": lonlat_lines(flat_lines(geometry), crs),
+                    "outside": outside,
+                }
+            )
+    return lines

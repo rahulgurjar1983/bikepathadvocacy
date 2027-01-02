@@ -77,6 +77,7 @@ fit:
     value: Transport for NSW
     source: NSW Speed Zoning Guidelines
 network:
+  concept_follow_tolerance: 0.10
   state_functions:
     - PrimaryRoad
     - ArterialRoad

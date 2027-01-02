@@ -284,9 +284,12 @@ D.council.forEach(r=>{
   councilLayer[r.id]=pl;groups.council.addLayer(pl);
 });
 (D.concept||[]).forEach(r=>{
-  const pl=L.polyline(r.lines.map(lls),{pane:"concept",color:"#db2777",weight:7,opacity:.5,lineCap:"round"});
-  pl.bindPopup('<div class="pop"><h3>'+esc(r.name)+'</h3><p class="fx">Council concept, not an approved design</p><dl><dt>Length</dt><dd>'+fmt(r.km,1)+' km</dd><dt>On my pick</dt><dd>'+esc(r.verdict)+'</dd></dl></div>',{maxWidth:280});
-  groups.concept.addLayer(pl);
+  const style={pane:"concept",color:"#db2777",weight:6,opacity:.65,dashArray:r.outside?"6 5":null};
+  const layer=r.lines.length?L.polyline(r.lines.map(lls),style):L.circleMarker(lls(r.point),{...style,radius:5,weight:2});
+  const length=r.lines.length?'<dt>Length</dt><dd>'+fmt(r.km,2)+' km</dd>':'';
+  const status=r.outside?"Outside continuation":"Council concept, not an approved design";
+  layer.bindPopup('<div class="pop"><h3>'+esc(r.name)+'</h3><p class="fx">'+status+'</p><dl>'+length+'<dt>On my plan</dt><dd>'+esc(r.verdict)+'</dd></dl><p>'+esc(r.reason||"")+'</p></div>',{maxWidth:280});
+  groups.concept.addLayer(layer);
 });
 D.corridors.forEach(r=>{
   const pl=L.polyline(r.lines.map(lls),{pane:"tfnsw",color:C["--tfnsw"],weight:9,opacity:.22,lineCap:"round"});

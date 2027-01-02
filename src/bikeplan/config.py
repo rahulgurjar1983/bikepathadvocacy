@@ -184,6 +184,7 @@ class Network:
     corridor_match_m: float = 100.0
     corridor_cover_share: float = 0.8
     council_plan_factor: float = 0.5
+    concept_follow_tolerance: float = 0.10
     state_functions: tuple[str, ...] = ()
 
 
@@ -414,6 +415,7 @@ class ProfileReader(Reader):
             "corridor_match_m",
             "corridor_cover_share",
             "council_plan_factor",
+            "concept_follow_tolerance",
             "state_functions",
         }
         data = self.mapping(raw, "network", keys, set())
@@ -469,6 +471,12 @@ class ProfileReader(Reader):
             if not 0 < factor <= 1:
                 raise self.fail("network.council_plan_factor", "must be above 0 and at most 1")
             found["council_plan_factor"] = factor
+        if "concept_follow_tolerance" in data:
+            key = "network.concept_follow_tolerance"
+            tolerance = float(self.number(data["concept_follow_tolerance"], key))
+            if tolerance < 0:
+                raise self.fail(key, "must be at least 0")
+            found["concept_follow_tolerance"] = tolerance
         if "state_functions" in data:
             names = data["state_functions"]
             if not isinstance(names, list):

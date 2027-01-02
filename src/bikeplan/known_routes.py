@@ -5,6 +5,9 @@ import tarfile
 from pathlib import Path
 
 import yaml
+from lxml import html
+
+from bikeplan.map_checks import embedded
 
 REPO = Path(__file__).resolve().parents[2]
 FILE = Path("references") / "known-routes.yaml"
@@ -71,14 +74,24 @@ def entry_problems(entry, number: int) -> list[str]:
 
 def judge(entry: dict, items) -> tuple[str, list[str]]:
     failed, unmeasured = [], []
+    paths = items.get("paths") if isinstance(items, dict) else items
     for item in entry["must_hold"]:
-        if item == "shown" and items is not None:
+        if item == "shown" and paths is not None:
             wanted = str(entry["path_name"]).casefold()
             drawn = [
-                way for way in items if wanted in str(way.get("name", "")).casefold() and way["km"]
+                way for way in paths if wanted in str(way.get("name", "")).casefold() and way["km"]
             ]
             if not drawn:
                 failed.append(f"shown fails: no path named {entry['path_name']} is drawn")
+        elif item == "follows_route" and isinstance(items, dict):
+            if not items.get("concept_layer"):
+                failed.append("follows_route fails: the council concept layer is missing")
+            rows = items.get("concept", [])
+            wanted = [name.casefold() for name in entry["steps"]]
+            actual = [row["name"].casefold() for row in rows]
+            verdicts = {"follows", "partly", "differs", "unresolved"}
+            if actual != wanted or any(row.get("verdict") not in verdicts for row in rows):
+                failed.append("follows_route fails: the ordered concept verdicts are missing")
         else:
             unmeasured.append(f"{item} is not measured by this build")
     if failed:
@@ -143,18 +156,37 @@ def council_of(report: Path) -> str:
     return report.name.removesuffix("-report.html")
 
 
+def with_concept(report: Path, paths, concept_layer: bool | None):
+    text = report.read_text(encoding="utf-8")
+    if 'id="council-concept"' not in text:
+        return paths
+    if concept_layer is None:
+        concept_layer = bool(embedded(text).get("concept"))
+    page = html.fromstring(text)
+    rows = [
+        {"name": item.get("data-step"), "verdict": item.get("data-verdict")}
+        for item in page.xpath('//*[@id="council-concept"]//li[@data-step]')
+    ]
+    return {"paths": paths, "concept": rows, "concept_layer": concept_layer}
+
+
 def release_builds(release: Path) -> dict:
     builds = {}
     for report in sorted(Path(release).glob("*-report.html")):
         council = council_of(report)
         archive = Path(release) / f"{council}.tar.gz"
         items = None
+        concept_layer = False
         if archive.is_file():
             with tarfile.open(archive) as tar:
                 member = next((m for m in tar.getmembers() if m.name.endswith("paths.json")), None)
                 if member:
                     items = json.load(tar.extractfile(member))["items"]
-        builds[council] = items
+                concept_layer = any(
+                    m.isfile() and m.name.removeprefix("./") == "map-layers/council-concept.kml"
+                    for m in tar.getmembers()
+                )
+        builds[council] = with_concept(report, items, concept_layer)
     return builds
 
 
@@ -162,7 +194,8 @@ def pages_builds(folder: Path) -> dict:
     builds = {}
     for report in sorted(Path(folder).glob("*-report.html")):
         paths = Path(folder) / f"{council_of(report)}-paths.json"
-        builds[council_of(report)] = (
-            json.loads(paths.read_text(encoding="utf-8"))["items"] if paths.is_file() else None
-        )
+        items = json.loads(paths.read_text(encoding="utf-8"))["items"] if paths.is_file() else None
+        map_page = Path(folder) / f"{council_of(report)}-map.html"
+        layer = bool(embedded(map_page.read_text()).get("concept")) if map_page.is_file() else None
+        builds[council_of(report)] = with_concept(report, items, layer)
     return builds

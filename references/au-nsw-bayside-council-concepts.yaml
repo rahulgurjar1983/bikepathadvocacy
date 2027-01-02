@@ -7,6 +7,21 @@
   status: concept in a council agenda, not an approved design
   licence: unknown
   source: Bayside Council ordinary meeting, 26 August 2026, item 13.3. The agenda link is not confirmed public, so the meeting, item and date name it. The image and drawing are not copied.
+  map_source: OpenStreetMap, snapshot-au-nsw-bayside-2026-10-22 (network.osm.gz, backdrop.json and places.json).
+  trips:
+    origin:
+      id: node/6576039170
+      name: Bexley North station
+    stations:
+      - id: node/6620600106
+        name: Rockdale station
+      - id: node/1685405588
+        name: Kogarah station
+        outside_council: Georges River Council
+      - id: node/634218113
+        name: Carlton station
+        outside_council: Georges River Council
+    source: Station IDs are the railway stations in places.json. The outside destinations follow FR-22.27.
   steps:
     - order: 1
       name: Shaw Street
@@ -14,111 +29,201 @@
       treatment: quietway
       note: Starts the route near Bexley North.
       street: Shaw Street
+      extent: {from: 1836629011, to: Caldwell Lane}
+      map_source: >
+        Network way 172811271 runs between the node where the Bexley Road approaches
+        split and the Caldwell Lane junction (node 2863833667). This is the part
+        between the station approach and the next named step. The agenda does not
+        identify a rideable link from the station to Shaw Street.
     - order: 2
       name: Coldwell Lane
       kind: street
-      treatment: liaise
-      note: A lane; council to say what works it allows.
+      treatment: quietway
+      note: Council shows a quiet street or a contraflow lane.
       street: Coldwell Lane
+      map_name: Caldwell Lane
+      extent: {from: Shaw Street, to: Fortescue Street}
+      map_source: >
+        Network ways 282453386 and 172811307 share the Demaine Avenue junction
+        and meet Shaw Street at node 2863833667 and Fortescue Street at node 1836629101.
     - order: 3
       name: Fortescue Street
       kind: street
       treatment: quietway
       note: A local street.
       street: Fortescue Street
+      extent: {from: Caldwell Lane, to: Lynesta Avenue}
+      map_source: >
+        Network way 172811272 goes from Caldwell Lane to Lynesta Avenue
+        (node 1836629144). Lynesta Avenue also meets Oliver Street at node
+        1873101157. The two named steps do not meet directly.
     - order: 4
       name: Oliver Street
       kind: street
       treatment: separated
       note: A wide street.
       street: Oliver Street
+      unresolved: I found the turn from Lynesta Avenue, but the map does not show where this step meets the creek route.
+      map_source: >
+        Network way 176822682 shares node 1873101157 with Lynesta Avenue.
+        No named creek way gives the other end, and Oliver Street has more than one southbound section.
     - order: 5
       name: Bardwell Creek
-      kind: path
+      kind: water
       treatment: shared_path
       note: The creek path.
-      street: Bardwell Creek
+      map_name: Bardwell Creek Reserve
+      unresolved: The reserve is marked on the map. I could not place the creek path or its ends.
+      map_source: >
+        Backdrop node 10685815032 names Bardwell Creek Reserve. Backdrop has no
+        Bardwell Creek line, and the network has no path by that name.
     - order: 6
       name: Preddys Road crossing
       kind: crossing
       treatment: crossing
       note: A crossing of Preddys Road.
       street: Preddys Road
+      unresolved: I found more than one crossing on the road and could not tell which one the council means.
+      map_source: >
+        Network shows signals at Stoney Creek Road and Forest Road. It does not
+        join the preceding creek step or the next step on Highgate Street to a
+        single crossing.
     - order: 7
       name: Highgate Street
       kind: street
       treatment: quietway
       note: A local street.
       street: Highgate Street
+      unresolved: The street has a gap in the map, and I could not match a continuous stretch to Kingsland Road South.
+      map_source: >
+        Network node 416305146 joins a bike-legal path to Highgate Street. Ways
+        174003603 and 174003569 end at different nodes, 1847460312 and 1847460314.
+        At the far end, way 644673508 leads away from Highgate Street but is tagged
+        bicycle=no. There is no direct junction with Kingsland Road South.
     - order: 8
       name: Kingsland Road South
       kind: street
-      treatment: quietway
-      note: A local street.
+      treatment: shared_path
+      note: Council shows a shared path to Forest Road.
       street: Kingsland Road South
+      unresolved: I found the Forest Road end. The map does not identify the turn onto this street from Highgate Street.
+      map_source: >
+        Network way 361217521 meets Forest Road at node 1847460401. The other
+        end could be reached from more than one local street, including Godwin
+        Street and Abercorn Street. There is no shared node with Highgate Street.
     - order: 9
       name: Forest Road
-      kind: street
-      treatment: separated
-      note: A main street.
+      kind: crossing
+      treatment: crossing
+      note: The crossing at the lights near Kingsland Road South.
       street: Forest Road
+      point: [151.1264721, -33.9499813]
+      extent: {radius_setting: corridor_match_m}
+      map_source: >
+        Network signal node 11270634637 is on way 571038759 next to the junction
+        with Kingsland Road South. Use the profile's corridor match radius to
+        check the area at the lights.
     - order: 10
       name: Dunmore Street
       kind: street
       treatment: separated
       note: A wide street.
       street: Dunmore Street
+      extent: {from: 6071899238, to: 1828028002}
+      map_source: >
+        Network way 646130327 enters from Forest Road at node 6071899238.
+        Way 4759965 ends at node 1828028002 on the approach to Seaforth Park.
+        The park has no mapped bike-legal through link from this end.
     - order: 11
       name: Seaforth Park
       kind: park_path
       treatment: shared_path
       note: A park link not mapped as bike-legal; council decision.
-      street: Seaforth Park
+      map_source: >
+        Backdrop way 187642361 gives the park outline. Network footways
+        187642363 and 187642364 cross the park with no tag allowing bikes.
     - order: 12
       name: Watkin Street
       kind: street
-      treatment: quietway
-      note: A local street.
+      treatment: separated
+      note: Council shows a separated lane to St Joseph's Primary School.
       street: Watkin Street
+      extent: {from: Park Avenue, to: Walz Street}
+      map_source: >
+        Park Avenue meets the side of Seaforth Park and joins Watkin Street
+        at node 1828027607. Watkin Street meets Walz Street at node 1847460429.
+        The ways include the short section across Frederick Street.
     - order: 13
       name: Waltz Street
       kind: street
       treatment: quietway
       note: A local street.
       street: Waltz Street
+      map_name: Walz Street
+      extent: {from: Watkin Street, to: Railway Street}
+      map_source: >
+        Network way 174003587 meets Watkin Street at node 1847460429 and ends
+        at Railway Street at node 15182204 on the Rockdale station branch.
+        It has no direct junction with Dunmore Street South.
     - order: 14
       name: Dunmore Street South
       kind: street
       treatment: separated
-      note: The southern part of Dunmore Street.
-      street: Dunmore Street
+      note: The local street between the park side and the turn near the school.
+      street: Dunmore Street South
+      extent: {from: Beaconsfield Street, to: Wolseley Street}
+      map_source: >
+        Network way 174002029 runs from Beaconsfield Street beside Seaforth Park
+        (node 1828027394) to Wolseley Street at Washington Street
+        (node 1847443127), the turn toward the school. No school gate is assumed.
     - order: 15
       name: Marist College Kogarah
-      kind: street
+      kind: stop
       treatment: liaise
       note: The school on the route.
-      street: Marist College Kogarah
+      place_id: way/630869551
+      map_source: School centre for way 630869551 in places.json, with no school gate assumed.
     - order: 16
       name: The path to Warialda Street
       kind: path
       treatment: shared_path
       note: A path leading to Warialda Street.
-      street: Warialda Street
+      unresolved: I could not identify which path from the school the council means.
+      map_source: >
+        The network shows footways across and along Wolseley Street but no tagged
+        bike-legal path I can tie to both the school and the Warialda crossing.
     - order: 17
       name: The crossings over Warialda, Cadia and Railway Streets
       kind: crossing
       treatment: crossing
       note: Three crossings in a row.
-      street: Warialda Street
+      point: [151.132095, -33.959696]
+      unresolved: I found the Warialda Street crossing. I could not place the crossings at Cadia Street and Railway Street.
+      map_source: >
+        Network way 1243403865 crosses Warialda Street at node 1996150403 and
+        connects to the bike-legal path toward Fry's Reserve. Cadia Street joins
+        Warialda Street at a different node (1827905363). No sequence of all three
+        crossings can be identified in the snapshot.
     - order: 18
       name: Robertson and Station Streets
       kind: street
       treatment: liaise
       note: A lane and a street near the station.
       street: Robertson Street
+      point: [151.1324894, -33.9607439]
+      unresolved: I found where the two streets meet, but could not match both ends of the council step.
+      map_source: >
+        Network node 1827905417 joins Robertson Street to Station Street and
+        to the bike route into Fry's Reserve. The other end is unclear, and
+        Robertson Street has disconnected sections.
     - order: 19
       name: Frys Reserve
       kind: park_path
       treatment: shared_path
       note: The end of the route, in a park.
-      street: Frys Reserve
+      map_name: Fry's Reserve
+      map_source: >
+        Backdrop way 188979118 gives the park outline. Network ways 34458340,
+        34458341, 34458342, 995151123 and 995151124 allow bikes and connect
+        from the Warialda Street side to the Robertson and Station Street
+        junction. The agenda does not say which part of the reserve it ends in.
