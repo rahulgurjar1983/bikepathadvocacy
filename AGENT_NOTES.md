@@ -1783,3 +1783,5 @@ The street card lives in `showStreet`, `showWork` and `workCard` in `report_temp
 On the `test_checks_map.py` fixture the paths layer shows 1.2 km while its drawn lines measure 1.4 km. The check of W2.1 therefore covers the today layer only. Bringing the paths and lanes counts to their drawn lines needs a row of its own.
 
 - K2.2 part 2: `build_options(..., concept=)` adds the "Council concept" option on the `council_plan_factor` weight. `concept_data` in `edition.py` matches steps against the pick; `run.py` puts `concept` and `concept_source` in the report data, which `map_data` passes to the map page and KML. The map layer's swatch colour is `#db2777` in the page script, not a `:root` token, because `test_fr21_3_the_page_has_the_target_colour_tokens` compares tokens with the design file. Layer lines are lon/lat pairs; `match_steps` rows hold metres.
+
+- K2.2: `EXTRA_OPTIONS` in `checks.py` lists every option beyond the four; add a name there whenever a new option ships.
