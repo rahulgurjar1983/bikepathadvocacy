@@ -133,11 +133,11 @@ def test_fr22_24_the_layer_lines_are_longitude_latitude_pairs(tmp_path):
     rows = match_steps(graph, load_concepts("t", tmp_path)[0], PICK_LINES, NETWORK)
     found = concept_lines(rows, graph.graph["crs"])
     assert [row["id"] for row in found] == ["C1", "C2", "C3"]
-    for row in found:
-        for line in row["lines"]:
-            for lon, lat in line:
-                assert 150 < lon < 152
-                assert -35 < lat < -33
+    from pyproj import Transformer
+
+    lon, lat = Transformer.from_crs(graph.graph["crs"], 4326, always_xy=True).transform(0, 0)
+    assert found[0]["lines"][0][0] == [round(lon, 5), round(lat, 5)]
+    assert all(len(point) == 2 for row in found for line in row["lines"] for point in line)
 
 
 PICK_LINES = {"links": [[0, 0, 100, 0]]}
