@@ -1,6 +1,7 @@
 import html
 from dataclasses import dataclass, field
-from itertools import pairwise
+from itertools import groupby, pairwise
+from math import isclose
 from pathlib import Path
 
 import networkx as nx
@@ -245,8 +246,9 @@ def match_step(graph, step, pick, network, backdrop, places) -> dict:
         )
         if place is not None:
             point = [place["lon"], place["lat"]]
-    if step.get("unresolved"):
-        return unresolved_row(step["unresolved"]) | ({"point": list(point)} if point else {})
+    unknown = step.get("unresolved")
+    if unknown and not step.get("osm_ways"):
+        return unresolved_row(unknown) | ({"point": list(point)} if point else {})
     if kind in ("park_path", "water", "stop") and not step.get("osm_ways"):
         edges, error = [], None
     else:
@@ -262,7 +264,10 @@ def match_step(graph, step, pick, network, backdrop, places) -> dict:
             row["km"] = nearby.length / 1000
         return row
     if shape.length and not error:
-        return verdict_row(shape, pick, network) | ({"point": list(point)} if point else {})
+        row = verdict_row(shape, pick, network)
+        if unknown:
+            row.update(verdict="partly", reason=f"{row['reason']} {unknown}")
+        return row | ({"point": list(point)} if point else {})
     if error:
         return unresolved_row(error)
     if point is None:
@@ -319,7 +324,9 @@ def concept_link_keys(graph, concepts: list[Concept]) -> set:
     keys = set()
     for concept in concepts:
         for step in concept.steps:
-            if step.get("unresolved") or step["kind"] in ("stop", "water"):
+            if step["kind"] in ("stop", "water") or (
+                step.get("unresolved") and not step.get("osm_ways")
+            ):
                 continue
             if step["kind"] in ("crossing", "park_path") and not step.get("osm_ways"):
                 continue
@@ -328,60 +335,70 @@ def concept_link_keys(graph, concepts: list[Concept]) -> set:
     return keys
 
 
-def trip_distance(route: dict) -> str:
-    if route["metres"] is None:
-        return "distance and all-ages result unknown"
-    result = "meets the all-ages test" if route["all_ages"] else "falls short of the all-ages test"
-    return f"{route['metres'] / 1000:.2f} km, {result}"
-
-
-def trip_section(comparison: dict | None) -> str:
-    if not comparison:
-        return ""
-    parts = []
-    parts.append(
-        "<p>I use each place's join to the bike map to measure the rides. "
-        "Schools are checked near the parts of the route I could map.</p>"
+def all_ages_result(route: dict, planned: bool) -> str:
+    if route["all_ages"]:
+        return "Meets the all-ages test" + (" with works" if planned else "")
+    gaps = route["gaps"]
+    where = max(gaps, key=gaps.get)
+    if len(gaps) == 1:
+        return f"{gaps[where]:,.0f} m {where} still needs work for all ages"
+    total = sum(gaps.values())
+    work = (
+        "The whole ride needs work for all ages"
+        if isclose(total, route["metres"])
+        else f"{total:,.0f} m still need work for all ages"
     )
-    for scope in ("inside", "outside"):
-        trips = comparison[scope]
-        if scope == "outside" and trips:
-            count = len(trips)
-            parts.append(
-                f"<h3>Outside the council area</h3><p>{count} outside "
-                f"{'trip' if count == 1 else 'trips'}</p>"
+    return f"{work}, including {gaps[where]:,.0f} m {where}"
+
+
+def crossing_count(route: dict) -> str:
+    count = route["crossings"]
+    return f"{count} {'crossing' if count == 1 else 'crossings'}, {route['lights']} with lights"
+
+
+def trip_section(trip: dict, *, lead=False) -> str:
+    heading = f"{trip['origin']} to {trip['destination']}" if lead else trip["destination"]
+    parts = [f"<h4>{html.escape(heading)}</h4><ul>"]
+    for key, title in (
+        ("concept", "Council route"),
+        ("pick", "My plan"),
+        ("shortest", "Shortest legal ride"),
+    ):
+        route = trip[key]
+        if route["metres"] is None:
+            parts.append(f"<li><b>{title}</b> I could not trace a full ride.</li>")
+            continue
+        distance = f"{route['metres'] / 1000:.2f} km"
+        if trip.get("label") and route["outside_metres"]:
+            distance += f", {route['outside_metres'] / 1000:.2f} km outside"
+        if route["off_plan_metres"]:
+            distance += f", {route['off_plan_metres'] / 1000:.2f} km off my plan"
+        details = [distance, all_ages_result(route, key != "shortest")]
+        if route["access_check_metres"]:
+            details.append(
+                f"Bike access needs checking on {route['access_check_metres']:.0f} m of path"
             )
-        for trip in trips:
-            heading = f"{trip['origin']} to {trip['destination']}"
-            parts.append(f"<h4>{html.escape(heading)}</h4>")
-            if trip.get("label"):
-                label = html.escape(trip["label"], quote=False)
-                if trip.get("report"):
-                    label += f' <a href="{html.escape(trip["report"])}">Read its report</a>.'
-                parts.append(f"<p>{label}</p>")
-            lines = []
-            for key, title in (
-                ("concept", "Council route"),
-                ("pick", "My plan"),
-                ("shortest", "Shortest legal ride"),
-            ):
-                route = trip[key]
-                outside = (
-                    f", {route['outside_metres'] / 1000:.2f} km outside"
-                    if scope == "outside" and route["metres"] is not None
-                    else ""
-                )
-                details = " · ".join(route["steps"])
-                lines.append(
-                    f"<li><b>{title}</b> {trip_distance(route)}{outside}"
-                    + (
-                        f"<br>{html.escape(details)}</li>"
-                        if details and key != "shortest"
-                        else "</li>"
-                    )
-                )
-            parts.append("<ul>" + "".join(lines) + "</ul>")
-            parts.append(f"<p>{html.escape(trip['reason'])}</p>")
+        details.append(crossing_count(route))
+        if route["steps"] and key != "shortest":
+            details.append(" · ".join(route["steps"]))
+        parts.append(f"<li><b>{title}</b> {html.escape('. '.join(details), quote=False)}.</li>")
+    parts.append("</ul>")
+    if lead or trip["concept"]["metres"] is not None:
+        parts.append(f"<p>{html.escape(trip['reason'], quote=False)}</p>")
+    return "".join(parts)
+
+
+def grouped_trips(trips: list[dict]) -> str:
+    parts = []
+    for (label, report), group in groupby(
+        trips, lambda trip: (trip.get("label"), trip.get("report"))
+    ):
+        if label:
+            note = html.escape(label, quote=False)
+            if report:
+                note += f' <a href="{html.escape(report)}">Read its report</a>.'
+            parts.append(f"<p>{note}</p>")
+        parts.extend(trip_section(trip) for trip in group)
     return "".join(parts)
 
 
@@ -396,6 +413,25 @@ def concept_section(concept: Concept | None, rows: list[dict], comparison=None) 
     if concept is None:
         return ""
     source = concept.source
+    comparison = comparison or {"inside": [], "outside": []}
+    inside = [trip for trip in comparison["inside"] if not trip.get("school")]
+    outside = [trip for trip in comparison["outside"] if not trip.get("school")]
+    schools = [
+        trip for scope in ("inside", "outside") for trip in comparison[scope] if trip.get("school")
+    ]
+    lead = ""
+    if inside:
+        lead = trip_section(inside[0], lead=True)
+    elif outside or schools:
+        origin = (outside or schools)[0]["origin"]
+        lead = f"<h3>Rides from {html.escape(origin)}</h3>"
+    more = grouped_trips(inside[1:])
+    if outside:
+        count = len(outside)
+        rides = "ride" if count == 1 else "rides"
+        more += f"<h3>{count} {rides} outside the council area</h3>" + grouped_trips(outside)
+    if schools:
+        more += "<h3>Schools near the route</h3>" + grouped_trips(schools)
     control = (
         '<button type="button" id="ly-concept" aria-pressed="false">Show on the map</button>'
         if any(row["links"] or row.get("point") for row in rows)
@@ -411,10 +447,10 @@ def concept_section(concept: Concept | None, rows: list[dict], comparison=None) 
     return (
         '<section id="council-concept"><details><summary>The council concept, step by step'
         "</summary>"
+        f"{lead}"
         f"<p>{html.escape(source['title'])} comes from a council agenda. "
-        "It is not an approved design. Here is where I would ride "
-        "and where the route needs work.</p>"
-        f"{control}{trip_section(comparison)}<ol>{''.join(items)}</ol></details></section>"
+        "It is not an approved design.</p>"
+        f"{control}<ol>{''.join(items)}</ol>{more}</details></section>"
     )
 
 
