@@ -224,3 +224,15 @@ def test_fr17_12_the_four_options_plus_each_built_extra_have_no_problem(tmp_path
 def test_fr17_12_any_other_option_count_fails(tmp_path, extras, said):
     make_release(tmp_path, options=[*options_four(), *[extra(name) for name in extras]])
     assert any(said in line for line in opening_problems(tmp_path))
+
+
+def test_fr17_12_the_council_concept_is_a_built_extra_option(tmp_path):
+    names = ["Corridors first", "Council plan first", "Council concept"]
+    make_release(tmp_path, options=[*options_four(), *[extra(name) for name in names]])
+    assert opening_problems(tmp_path) == []
+
+
+def test_fr17_12_a_planted_extra_beside_the_council_concept_still_fails(tmp_path):
+    names = ["Council concept", "Other first"]
+    make_release(tmp_path, options=[*options_four(), *[extra(name) for name in names]])
+    assert any("6 options, not 5" in line for line in opening_problems(tmp_path))

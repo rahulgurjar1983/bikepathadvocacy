@@ -129,7 +129,8 @@ def recipe_problems(figures: list[dict], folder: Path) -> list[str]:
 
 COUNCIL_FIRST = "Council plan first"
 CORRIDORS_FIRST = "Corridors first"
-EXTRA_OPTIONS = (CORRIDORS_FIRST, COUNCIL_FIRST)
+COUNCIL_CONCEPT = "Council concept"
+EXTRA_OPTIONS = (CORRIDORS_FIRST, COUNCIL_FIRST, COUNCIL_CONCEPT)
 
 
 def opening_of(text: str) -> str:
