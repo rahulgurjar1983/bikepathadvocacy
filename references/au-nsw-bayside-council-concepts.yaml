@@ -63,7 +63,8 @@
       treatment: separated
       note: A wide street.
       street: Oliver Street
-      unresolved: I found the turn from Lynesta Avenue, but the map does not show where this step meets the creek route.
+      osm_ways: [176822682]
+      unresolved: The map does not show where it meets the creek path.
       map_source: >
         Network way 176822682 shares node 1873101157 with Lynesta Avenue.
         No named creek way gives the other end, and Oliver Street has more than one southbound section.
@@ -94,7 +95,8 @@
       treatment: quietway
       note: A local street.
       street: Highgate Street
-      unresolved: The street has a gap in the map, and I could not match a continuous stretch to Kingsland Road South.
+      osm_ways: [174003603, 174003569]
+      unresolved: The map shows a break in the street. The link to Kingsland Road South is unclear.
       map_source: >
         Network node 416305146 joins a bike-legal path to Highgate Street. Ways
         174003603 and 174003569 end at different nodes, 1847460312 and 1847460314.
@@ -106,7 +108,8 @@
       treatment: shared_path
       note: Council shows a shared path to Forest Road.
       street: Kingsland Road South
-      unresolved: I found the Forest Road end. The map does not identify the turn onto this street from Highgate Street.
+      osm_ways: [361217521]
+      unresolved: The map shows the Forest Road end. The way from Highgate Street is unclear.
       map_source: >
         Network way 361217521 meets Forest Road at node 1847460401. The other
         end could be reached from more than one local street, including Godwin
