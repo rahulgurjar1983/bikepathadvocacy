@@ -10,6 +10,7 @@ from pyproj import Transformer
 from shapely.geometry import LineString
 
 from bikeplan.access import in_scope_places, places
+from bikeplan.concepts import concept_link_keys, load_concepts, match_steps
 from bikeplan.corridors import OutsideBox, corridor_report, load_corridors
 from bikeplan.council import (
     council_report,
@@ -212,7 +213,9 @@ def build_options_report(graph, region, profile, snapshot, scores) -> tuple[list
     if plan is not None:
         routes = plan_routes(plan, graph.graph["crs"], graph.graph["boundary"])
         near = plan_links(graph, routes, profile.network)
-    options = build_options(graph, joined, ratings, profile.network, candidates, near)
+    concepts = load_concepts(region.id)
+    kept = None if concepts is None else concept_link_keys(graph, concepts)
+    options = build_options(graph, joined, ratings, profile.network, candidates, near, kept or None)
     table = link_table(graph, ratings, profile.network, joined.outside or (), candidates or ())
     area = region.name.split(",")[0].removesuffix(" Council")
     label = f"outside {area}"
@@ -657,6 +660,15 @@ def council_data(graph, region, profile, options) -> dict | None:
         return None
     pick, choice = pick_of(options, profile)
     return council_report(graph, plan, graph.graph["ratings"], pick, choice, profile.network)
+
+
+def concept_data(graph, region, profile, options) -> tuple | None:
+    found = load_concepts(region.id)
+    if found is None:
+        return None
+    pick, _ = pick_of(options, profile)
+    rows = match_steps(graph, found[0], pick, profile.network)
+    return found[0], rows
 
 
 def ward_data(graph, region, profile, options, marks, snapshot) -> dict | None:

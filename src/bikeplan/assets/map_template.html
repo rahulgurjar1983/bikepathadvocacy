@@ -189,7 +189,7 @@ $("#facts").textContent=fmt(D.changes.length)+" street changes on "+fmt(kmAll,1)
 const R=L.canvas({padding:.5,tolerance:8});
 const map=L.map("map",{renderer:R,zoomSnap:.25,fadeAnimation:false,preferCanvas:true,attributionControl:true});
 map.attributionControl.setPrefix(false).addAttribution("© OpenStreetMap contributors");
-const panes=["base","council","tfnsw","paths","today","plan","hi"];
+const panes=["base","council","concept","tfnsw","paths","today","plan","hi"];
 panes.forEach((p,i)=>{map.createPane(p).style.zIndex=300+i*10});
 
 const C={};
@@ -223,6 +223,7 @@ const LAYERS=[
   {id:"blockers",label:"Not fixed yet",sw:"--notyet",dash:true,on:true},
   {id:"places",label:"Schools, stations, town centres",sw:"--station",dot:true,on:true},
   {id:"council",label:"Council's 2024 bike plan",sw:"--council",on:false},
+  {id:"concept",label:"Council concept",sw:"#db2777",on:false},
   {id:"tfnsw",label:"TfNSW strategic corridors",sw:"--tfnsw",on:false},
   {id:"wards",label:"Wards",sw:"--ink-3",area:true,on:false}
 ];
@@ -282,6 +283,11 @@ D.council.forEach(r=>{
   pl.bindPopup('<div class="pop"><h3>'+r.id+': '+esc(r.name)+'</h3><p class="fx">'+esc(D.area)+' Bike Plan 2024 route</p><dl><dt>Length</dt><dd>'+fmt(r.km,1)+' km</dd><dt>On my pick</dt><dd>'+Math.round(r.share*100)+'% within 100 m · '+r.v+'</dd></dl></div>',{maxWidth:280});
   councilLayer[r.id]=pl;groups.council.addLayer(pl);
 });
+(D.concept||[]).forEach(r=>{
+  const pl=L.polyline(r.lines.map(lls),{pane:"concept",color:"#db2777",weight:7,opacity:.5,lineCap:"round"});
+  pl.bindPopup('<div class="pop"><h3>'+esc(r.name)+'</h3><p class="fx">Council concept, not an approved design</p><dl><dt>Length</dt><dd>'+fmt(r.km,1)+' km</dd><dt>On my pick</dt><dd>'+esc(r.verdict)+'</dd></dl></div>',{maxWidth:280});
+  groups.concept.addLayer(pl);
+});
 D.corridors.forEach(r=>{
   const pl=L.polyline(r.lines.map(lls),{pane:"tfnsw",color:C["--tfnsw"],weight:9,opacity:.22,lineCap:"round"});
   pl.bindTooltip("TfNSW corridor "+r.id,{sticky:true});
@@ -292,10 +298,10 @@ D.wards.forEach(w=>{
   groups.wards.addLayer(L.marker(ll(w.at),{icon:L.divIcon({className:"",html:'<div class="wlab">'+esc(w.name)+'</div>',iconSize:null}),interactive:false,keyboard:false}));
 });
 
-const size={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:D.today.length,paths:D.paths.length,lanes:D.lanes.length,spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,tfnsw:D.corridors.length,wards:D.wards.length};
+const size={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:D.today.length,paths:D.paths.length,lanes:D.lanes.length,spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,concept:(D.concept||[]).length,tfnsw:D.corridors.length,wards:D.wards.length};
 const SHOWN=LAYERS.filter(l=>size[l.id]);
-const counts={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:fmt(D.today_km,1)+" km",paths:fmt(D.paths_km,1)+" km",lanes:fmt(D.lanes_km,1)+" km",spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,tfnsw:D.corridors.length,wards:D.wards.length};
-$("#layers").innerHTML=SHOWN.map(l=>'<label class="layer"><input type="checkbox" id="L-'+l.id+'"'+(l.on?" checked":"")+'><span class="sw'+(l.dash?" dash":"")+(l.dot?" dot":"")+(l.area?" area":"")+'" style="'+(l.dot?"background:":l.area?"border-color:":"border-top-color:")+'var('+l.sw+')"></span><span class="lab">'+l.label+'</span><span class="n">'+counts[l.id]+'</span></label>').join("");
+const counts={plan1:D.changes.filter(c=>c.stage===1).length,plan2:D.changes.filter(c=>c.stage===2).length,today:fmt(D.today_km,1)+" km",paths:fmt(D.paths_km,1)+" km",lanes:fmt(D.lanes_km,1)+" km",spots:D.spots.length,blockers:D.blockers.length,places:D.places.length,council:D.council.length,concept:(D.concept||[]).length,tfnsw:D.corridors.length,wards:D.wards.length};
+$("#layers").innerHTML=SHOWN.map(l=>'<label class="layer"><input type="checkbox" id="L-'+l.id+'"'+(l.on?" checked":"")+'><span class="sw'+(l.dash?" dash":"")+(l.dot?" dot":"")+(l.area?" area":"")+'" style="'+(l.dot?"background:":l.area?"border-color:":"border-top-color:")+(l.sw[0]=="#"?l.sw:"var("+l.sw+")")+'"></span><span class="lab">'+l.label+'</span><span class="n">'+counts[l.id]+'</span></label>').join("");
 SHOWN.forEach(l=>{
   const box=$("#L-"+l.id);
   const set=()=>box.checked?groups[l.id].addTo(map):groups[l.id].remove();

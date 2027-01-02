@@ -16,6 +16,7 @@ LAYER_NAMES = {
     "painted-lanes-today": "Painted bike lanes today",
     "places": "Schools, stations, town centres",
     "council-plan": "Council's 2024 bike plan",
+    "council-concept": "Council concept",
     "tfnsw-corridors": "TfNSW strategic corridors",
 }
 COLOURS = {
@@ -26,6 +27,7 @@ COLOURS = {
     "lane": "a16207",
     "spot": "c2410c",
     "council": "7c3aed",
+    "concept": "db2777",
     "tfnsw": "343a40",
     "place": "16213a",
 }
@@ -235,6 +237,24 @@ def council_marks(data: dict) -> list:
     ]
 
 
+def concept_marks(data: dict) -> list:
+    status = data.get("concept_source", {}).get("status", "")
+    return [
+        line_mark(
+            f"{route['id']}: {route['name']}",
+            words(
+                f"{route['id']}: {route['name']}",
+                f"{data['area']} council concept; {status}",
+                [("Length", f"{route['km']:.1f} km"), ("Verdict", route["verdict"])],
+                [],
+            ),
+            route["lines"],
+            line_style(COLOURS["concept"], 6, "73"),
+        )
+        for route in data["concept"]
+    ]
+
+
 def corridor_marks(data: dict) -> list:
     return [
         line_mark(
@@ -256,6 +276,7 @@ def layer_marks(data: dict) -> dict:
         "painted-lanes-today": path_marks(data["lanes"], COLOURS["lane"], data["area"], False),
         "places": place_marks(data),
         "council-plan": council_marks(data),
+        "council-concept": concept_marks(data),
         "tfnsw-corridors": corridor_marks(data),
     }
 

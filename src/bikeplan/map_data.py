@@ -202,6 +202,7 @@ def map_data(report: dict, pick: dict, paths: list, region, tag: str) -> dict:
         "lanes_km": round(sum(item["km"] for item in lane_list), 1),
         "places": report["places"],
         "council": report.get("council", []),
+        "concept": report.get("concept", []),
         "corridors": report["corridors"],
         "wards": report.get("wards", []),
         "stages": report["stages"],
@@ -217,7 +218,7 @@ def map_data(report: dict, pick: dict, paths: list, region, tag: str) -> dict:
     }
     data["council_km"] = report.get("council_km", 0.0)
     data["council_share"] = report.get("council_share", 0.0)
-    for key in ("corridor_counts", "corridor_source", "school_credits"):
+    for key in ("corridor_counts", "corridor_source", "school_credits", "concept_source"):
         if key in report:
             data[key] = report[key]
     return data

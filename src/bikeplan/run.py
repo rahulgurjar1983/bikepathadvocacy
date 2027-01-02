@@ -15,11 +15,13 @@ from bikeplan.change import (
     frontier_data,
 )
 from bikeplan.community_figures import community_figures, community_section, delivery_figures
+from bikeplan.concepts import concept_lines, concept_section
 from bikeplan.config import ConfigError, config_hash
 from bikeplan.cost import load_rates
 from bikeplan.council import compact_council, compact_wards
 from bikeplan.edition import (
     build_options_report,
+    concept_data,
     corridor_data,
     council_data,
     edition,
@@ -323,6 +325,7 @@ def build_all(
     drop_unstepped(options)
     corridor = corridor_data(graph, region, profile, snapshot, options)
     council = council_data(graph, region, profile, options)
+    concept = concept_data(graph, region, profile, options)
     wards = ward_data(graph, region, profile, options, marks, snapshot)
     council_json = None if council is None else compact_council(council)
     wards_json = None if wards is None else compact_wards(wards)
@@ -389,6 +392,9 @@ def build_all(
         confirmed_gates(frontier),
     )
     data["school_credits"] = [row["line"] for row in school_credits]
+    if concept is not None:
+        data["concept"] = concept_lines(concept[1], graph.graph["crs"])
+        data["concept_source"] = {"status": concept[0].source["status"]}
     page_text = five_minute_page(
         region,
         data,
@@ -401,6 +407,7 @@ def build_all(
             + school_section(frontier, f"F{school_number}")
             + neighbourhood_section(proposal, f"F{school_number + 1}", f"F{school_number + 2}")
             + option_section(frontier, option_number)
+            + ("" if concept is None else concept_section(*concept))
             + community_section(community)
             + f"<script>{(ASSETS / 'option_view.js').read_text()}</script>"
             + method_section()

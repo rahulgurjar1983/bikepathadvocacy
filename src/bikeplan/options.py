@@ -19,6 +19,7 @@ NAMES = {
     "mesh": "Mesh",
     "corridors": "Corridors first",
     "council": "Council plan first",
+    "concept": "Council concept",
 }
 PATH_HIGHWAYS = {"cycleway", "path", "footway"}
 UNPAVED = {
@@ -258,8 +259,8 @@ def link_weight(option: str, link: dict, network: Network) -> float:
     length = link["length_m"]
     if option == "corridors" and (link.get("path") or link.get("new_path")):
         return length * PATH_FACTOR
-    near_plan = option == "council" and link.get("council")
-    if option in ("corridors", "council"):
+    near_plan = option in ("council", "concept") and link.get(option)
+    if option in ("corridors", "council", "concept"):
         option = "calm"
     if option == "shortest" or (option == "separated" and link["separated"]):
         return length
@@ -340,11 +341,13 @@ def build_options(
     network: Network,
     corridors: list | None = None,
     council: set | None = None,
+    concept: set | None = None,
 ) -> list[dict]:
     full = link_table(graph, ratings, network, joined.outside or (), corridors or ())
-    for key in council or ():
-        if key in full:
-            full[key]["council"] = True
+    for name, keys in (("council", council), ("concept", concept)):
+        for key in keys or ():
+            if key in full:
+                full[key][name] = True
     table = {key: link for key, link in full.items() if not link.get("new_path")}
     terminals = sorted({item["node"] for item in joined.joined})
     found = [
@@ -356,6 +359,8 @@ def build_options(
         found.append(("corridors", tree_links(full, "corridors", terminals, network)))
     if council is not None:
         found.append(("council", tree_links(table, "council", terminals, network)))
+    if concept is not None:
+        found.append(("concept", tree_links(table, "concept", terminals, network)))
     options = []
     for name, links in found:
         same = next((item["id"] for item in options if item["links"] == links), None)
