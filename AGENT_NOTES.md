@@ -1785,3 +1785,10 @@ On the `test_checks_map.py` fixture the paths layer shows 1.2 km while its drawn
 - K2.2 part 2: `build_options(..., concept=)` adds the "Council concept" option on the `council_plan_factor` weight. `concept_data` in `edition.py` matches steps against the pick; `run.py` puts `concept` and `concept_source` in the report data, which `map_data` passes to the map page and KML. The map layer's swatch colour is `#db2777` in the page script, not a `:root` token, because `test_fr21_3_the_page_has_the_target_colour_tokens` compares tokens with the design file. Layer lines are lon/lat pairs; `match_steps` rows hold metres.
 
 - K2.2: `EXTRA_OPTIONS` in `checks.py` lists every option beyond the four; add a name there whenever a new option ships.
+
+## K2.2 corridor trips
+
+- Each Bayside street end has an OSM join and a note in the concept file. Check those joins on the graph we build, since OSM can have two nodes at one junction. A park pin or school pin does not join the route.
+- The snapshot shows paths that allow bikes at Fry's Reserve. It shows footways at Seaforth Park with no tag that allows bikes. The creek reserve pin marks a place. It gives no line for the creek path.
+- The order check reads the verdicts and layer from the build. The Motion 13.3 entry stays pending until there is release proof.
+- The local probe measures the shortest route. The release still needs to show the picked route and prove the page limits. Add a link to the Georges River report once its published page is confirmed.

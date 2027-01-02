@@ -1,0 +1,31 @@
+OpenStreetMap snapshot inputs and SHA-256
+network.osm.gz 1e093db312baffa51c11cf5c3656fbfdebdc1d0cb983412a8db33436138655ba
+backdrop.json 1f7f73b53223642330c2ce0baeecbfe240b948c9af0efa3f827f100ff3ef9c66
+places.json 48fee80e9cfdc1f717273b9f5c74a1a7150be4e5dd35c7f93929b176ac586985
+boundary.geojson ac3759ea1b3cfbefc117487220db2b242e7add55c0a7a2afe448697410037ce2
+
+Matched extents and located points, without a plan for comparison
+ 1 Shaw Street | line | 67 m
+ 2 Coldwell Lane | line | 250 m
+ 3 Fortescue Street | line | 389 m
+ 4 Oliver Street | unplaced | I found the turn from Lynesta Avenue, but the map does not show where this step meets the creek route.
+ 5 Bardwell Creek | point | The reserve is marked on the map. I could not place the creek path or its ends.
+ 6 Preddys Road crossing | unplaced | I found more than one crossing on the road and could not tell which one the council means.
+ 7 Highgate Street | unplaced | The street has a gap in the map, and I could not match a continuous stretch to Kingsland Road South.
+ 8 Kingsland Road South | unplaced | I found the Forest Road end. The map does not identify the turn onto this street from Highgate Street.
+ 9 Forest Road | point
+10 Dunmore Street | line | 434 m
+11 Seaforth Park | point | A path through the park is not mapped for bikes. Council needs to decide.
+12 Watkin Street | line | 547 m
+13 Waltz Street | line | 173 m
+14 Dunmore Street South | line | 283 m
+15 Marist College Kogarah | point
+16 The path to Warialda Street | unplaced | I could not identify which path from the school the council means.
+17 The crossings over Warialda, Cadia and Railway Streets | point | I found the Warialda Street crossing. I could not place the crossings at Cadia Street and Railway Street.
+18 Robertson and Station Streets | point | I found where the two streets meet, but could not match both ends of the council step.
+19 Frys Reserve | point | I found bike paths here. The council's route is unclear.
+
+Shortest bike-legal station ride on this snapshot
+Bexley North station | joined at OSM node 6335041476
+Rockdale station | joined at OSM node 2039209382
+3090 m
