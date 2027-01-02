@@ -1,3 +1,4 @@
+import html
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from shapely.geometry import LineString, Point
 
 from bikeplan.config import Network
 from bikeplan.corridors import edge_shape, verdict_of
+from bikeplan.options import link_id
 
 REFERENCES = Path(__file__).resolve().parents[2] / "references"
 SOURCE_FIELDS = ("title", "document", "publisher", "read_on", "status", "licence")
@@ -169,3 +171,60 @@ def match_steps(graph, concept: Concept, pick: dict, network: Network) -> list[d
 
 def concept_links(rows: list[dict]) -> list:
     return [line for row in rows for line in row["links"]]
+
+
+def concept_link_keys(graph, concepts: list[Concept]) -> set:
+    wanted = {
+        step["street"].casefold()
+        for concept in concepts
+        for step in concept.steps
+        if step.get("street")
+    }
+    return {
+        link_id(u, v, k)
+        for u, v, k, data in graph.edges(keys=True, data=True)
+        if u != v and data.get("bike_ok") and wanted & names_of(data)
+    }
+
+
+def concept_section(concept: Concept | None, rows: list[dict]) -> str:
+    if concept is None:
+        return ""
+    source = concept.source
+    items = "".join(
+        f'<li data-verdict="{row["verdict"]}"><b>{html.escape(row["name"])}</b>: '
+        f"{row['verdict']}. {html.escape(row['reason'])}</li>"
+        for row in rows
+    )
+    return (
+        '<section id="council-concept"><details><summary>The council concept, step by step'
+        "</summary>"
+        f"<p>{html.escape(source['title'])} ({html.escape(source['publisher'])}, "
+        f"{html.escape(source['document'])}). It is {html.escape(source['status'])}.</p>"
+        f"<ol>{items}</ol></details></section>"
+    )
+
+
+def lonlat_lines(flat_lines: list, crs) -> list:
+    project = Transformer.from_crs(crs, 4326, always_xy=True).transform
+    return [
+        [
+            [round(value, 5) for value in project(x, y)]
+            for x, y in zip(flat[0::2], flat[1::2], strict=True)
+        ]
+        for flat in flat_lines
+    ]
+
+
+def concept_lines(rows: list[dict], crs) -> list[dict]:
+    return [
+        {
+            "id": f"C{row['order']}",
+            "name": row["name"],
+            "km": round(row["km"], 2),
+            "verdict": row["verdict"],
+            "lines": lonlat_lines(row["links"], crs),
+        }
+        for row in rows
+        if row["links"]
+    ]

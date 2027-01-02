@@ -74,6 +74,7 @@ def expected_counts(data: dict) -> dict[str, str]:
         "blockers": len(data["blockers"]),
         "places": len(data["places"]),
         "council": len(data["council"]),
+        "concept": len(data.get("concept", [])),
         "tfnsw": len(data["corridors"]),
         "wards": len(data["wards"]),
     }

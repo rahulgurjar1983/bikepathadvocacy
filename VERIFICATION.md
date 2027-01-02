@@ -2986,3 +2986,8 @@ uv run pytest tests/test_layer_km.py -q | tail -3
 
 Expect: 4 tests pass; `today_km` is the drawn length of the all-ages lines and differs from the council figure `stages.*.km`.
 Artifact: `artifacts/W2.1/local.txt`
+
+### K2.2 part 2
+Command: `uv run pytest tests/test_concept_option.py -q`, then a run of `regions/test-grid.yaml` with a temporary `references/test-grid-council-concepts.yaml` naming Main Road and one street that is not there.
+Expect: the test grid report holds a closed "council-concept" section with one verdict per step and the words "not an approved design"; a region with no concept file has no option, layer or section and no error.
+Artifact: `artifacts/K2.2/concept-section.html`. It is the section from the toy run, not a Bayside build. The Bayside, Camden and Inner West proof waits for the GitHub builds.
