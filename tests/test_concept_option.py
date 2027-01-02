@@ -123,3 +123,21 @@ def test_fr22_26_no_concept_gives_no_section():
     from bikeplan.concepts import concept_section
 
     assert concept_section(None, []) == ""
+
+
+def test_fr22_24_the_layer_lines_are_longitude_latitude_pairs(tmp_path):
+    from bikeplan.concepts import concept_lines, load_concepts, match_steps
+
+    write(tmp_path)
+    graph, _ = concept_graph()
+    rows = match_steps(graph, load_concepts("t", tmp_path)[0], PICK_LINES, NETWORK)
+    found = concept_lines(rows, graph.graph["crs"])
+    assert [row["id"] for row in found] == ["C1", "C2", "C3"]
+    for row in found:
+        for line in row["lines"]:
+            for lon, lat in line:
+                assert 150 < lon < 152
+                assert -35 < lat < -33
+
+
+PICK_LINES = {"links": [[0, 0, 100, 0]]}
