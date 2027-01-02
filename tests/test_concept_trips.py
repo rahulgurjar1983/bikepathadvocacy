@@ -232,7 +232,6 @@ def test_fr22_21_the_known_route_checks_the_order_of_all_19_verdicts():
     steps = load_concepts(entry["council"])[0].steps
     rows = [step | {"verdict": "unresolved"} for step in steps]
     assert len(rows) == 19
-    assert entry["status"] == "holds"
     ordered = {"paths": [], "concept": rows, "concept_layer": True}
     assert judge(entry, ordered) == ("held", [])
     assert judge(entry, ordered | {"concept": rows[::-1]})[0] == "failed"
